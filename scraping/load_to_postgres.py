@@ -253,21 +253,31 @@ def load_pit_stops(engine):
         r'(\d{2}\.\d{3})'
     )
 
+    # Driver-to-car mapping for orphaned pit stops (PDF page split lost the car number header)
+    # These were manually identified from the extracted PDF text
+    driver_to_car = {
+        "B. KEATING": "33", "N. VARRONE": "33", "J. EDGAR": "33",       # TF Sport
+        "S. YOLUÇ": "34", "P. DEMPSEY": "34", "C. EASTWOOD": "34",     # Racing Team Turkey
+        "F. MAKOWIECKI": "36", "V. MARTINS": "36", "J. GOUNON": "36",  # Alpine #36
+        "P. UMBRÄRESCU": "87", "C. SCHMID": "87", "J. LÓPEZ": "87",   # Akkodis ASP
+        "R. ANDRADE": "61", "M. MARTIN": "61", "M. BERRY": "61",      # AF Corse #61
+    }
+
     rows = []
     current_car = None
 
     with open(filepath, "r", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
-            if not line or line.startswith("---"):
+            if line.startswith("---"):
+                continue  # Skip page headers but DON'T reset current_car
+            if not line:
+                current_car = None  # Blank line = end of car block
                 continue
 
             # Car number line — standalone number (or "007"/"009")
             if re.match(r'^\d{1,3}$', line):
                 current_car = line
-                continue
-
-            if not current_car:
                 continue
 
             # Skip continuation lines like "COSTA" from "FÉLIX DA\nCOSTA"
@@ -284,8 +294,18 @@ def load_pit_stops(engine):
             if match:
                 stop_num, time_in, driver_in, time_out, driver_out, duration, cumulative = match.groups()
 
+                # If we lost the car number (PDF page split), look up from driver name
+                car = current_car
+                if car is None:
+                    car = driver_to_car.get(driver_in.strip())
+                    if car:
+                        current_car = car  # Set for subsequent stops of this car
+
+                if car is None:
+                    continue  # Skip if we can't identify the car
+
                 rows.append({
-                    "car_number": current_car,
+                    "car_number": car,
                     "stop_number": int(stop_num),
                     "time_in_raw": time_in,
                     "driver_in": driver_in.strip(),
