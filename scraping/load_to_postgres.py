@@ -63,6 +63,23 @@ def clean_key(key):
     return key.strip().lstrip("\ufeff").replace("\xef\xbb\xbf", "").replace("ï»¿", "")
 
 
+def fix_double_encoding(text):
+    """Fix double-encoded UTF-8 strings from Al Kamel CSVs.
+
+    The CSV contains names like 'AntÃ³nio FÃ‰LIX DA COSTA' where
+    the original UTF-8 bytes were re-encoded through Latin-1.
+    This function reverses that double encoding.
+    """
+    if not text:
+        return text
+    try:
+        # Encode back to Latin-1 (reversing the wrong decode) then decode as UTF-8
+        fixed = text.encode("latin-1").decode("utf-8")
+        return fixed
+    except (UnicodeDecodeError, UnicodeEncodeError):
+        return text  # Return original if it's not double-encoded
+
+
 def load_analysis_csv(engine):
     """Load the main Analysis CSV (8000+ rows of lap-by-lap data)."""
     filepath = os.path.join(DATA_DIR, "race", "06_hour_6", "23_Analysis_Race_Hour_6.CSV")
@@ -102,12 +119,12 @@ def load_analysis_csv(engine):
                 "elapsed_s": elapsed_s,
                 "hour": row.get("HOUR", ""),
                 "top_speed": safe_float(row.get("TOP_SPEED", "")),
-                "driver_name": row.get("DRIVER_NAME", ""),
+                "driver_name": fix_double_encoding(row.get("DRIVER_NAME", "")),
                 "pit_time_raw": row.get("PIT_TIME", ""),
                 "pit_time_s": pit_time_s,
                 "class": row.get("CLASS", ""),
-                "team": row.get("TEAM", ""),
-                "manufacturer": row.get("MANUFACTURER", ""),
+                "team": fix_double_encoding(row.get("TEAM", "")),
+                "manufacturer": fix_double_encoding(row.get("MANUFACTURER", "")),
                 "flag_at_fl": row.get("FLAG_AT_FL", ""),
             })
 
