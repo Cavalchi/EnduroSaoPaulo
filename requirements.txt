@@ -1,0 +1,27 @@
+# ============================================
+# EnduroMetrics — Python Dependencies
+# ============================================
+
+# Data Processing
+pandas>=2.0.0
+
+# Database
+psycopg2-binary>=2.9.0
+sqlalchemy>=2.0.0
+
+# Scraping & HTTP
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+
+# PDF Extraction
+pdfplumber>=0.10.0
+
+# Visualization
+plotly>=5.18.0
+streamlit>=1.30.0
+
+# dbt (install separately via pip install dbt-postgres)
+# dbt-postgres>=1.7.0
+
+# Environment
+python-dotenv>=1.0.0
