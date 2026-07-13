@@ -205,11 +205,53 @@ def load_classification_csvs(engine):
 
 
 def load_pit_stops(engine):
-    """Load pit stop data from the extracted PDF text."""
+    """Load pit stop data from the extracted PDF text.
+
+    Format per line:
+      stop_num time_in(hh:mm:ss.mmm) DRIVER_IN time_out(hh:mm:ss.mmm) DRIVER_OUT duration(m:ss.mmm) cumulative(m:ss.mmm)
+
+    Car numbers appear as standalone lines between blocks.
+    Some driver names span multiple lines (e.g. "FÉLIX DA" / "COSTA").
+    """
+    import re
     filepath = os.path.join(DATA_DIR, "race", "06_hour_6", "20_PitStops_Race_Hour_6.txt")
     if not os.path.exists(filepath):
         print("  [SKIP] Pit Stops text not found")
         return 0
+
+    # Regex: stop_num  time_in(h:mm:ss.mmm)  DRIVER_IN  time_out(h:mm:ss.mmm)  DRIVER_OUT  duration(m:ss.mmm or ss.mmm)  cumulative(m:ss.mmm or h:mm:ss.mmm)
+    # Time formats: "12:32:31.016" (h:mm:ss), "1:16.681" (m:ss), "23.993" (ss)
+    pit_line_re = re.compile(
+        r'^(\d+)\s+'                          # stop number
+        r'(\d{1,2}:\d{2}:\d{2}\.\d{3})\s+'   # time_in (hh:mm:ss.mmm)
+        r'(.+?)\s+'                            # driver_in (greedy minimal)
+        r'(\d{1,2}:\d{2}:\d{2}\.\d{3})\s+'   # time_out (hh:mm:ss.mmm)
+        r'(.+?)\s+'                            # driver_out (greedy minimal)
+        r'(\d{1,2}:\d{2}\.\d{3})\s+'          # duration (m:ss.mmm or mm:ss.mmm)
+        r'(\d{1,2}:\d{2}\.\d{3})'             # cumulative (m:ss.mmm or mm:ss.mmm)
+    )
+
+    # Some short durations like "23.993" or "52.342"
+    pit_line_short_re = re.compile(
+        r'^(\d+)\s+'                          # stop number
+        r'(\d{1,2}:\d{2}:\d{2}\.\d{3})\s+'   # time_in
+        r'(.+?)\s+'                            # driver_in
+        r'(\d{1,2}:\d{2}:\d{2}\.\d{3})\s+'   # time_out
+        r'(.+?)\s+'                            # driver_out
+        r'(\d{2}\.\d{3})\s+'                   # duration (ss.mmm — under 1 min)
+        r'(\d{1,2}:\d{2}\.\d{3})'             # cumulative
+    )
+
+    # Even shorter cumulative for first stops like "52.342 52.342"
+    pit_line_both_short_re = re.compile(
+        r'^(\d+)\s+'
+        r'(\d{1,2}:\d{2}:\d{2}\.\d{3})\s+'
+        r'(.+?)\s+'
+        r'(\d{1,2}:\d{2}:\d{2}\.\d{3})\s+'
+        r'(.+?)\s+'
+        r'(\d{2}\.\d{3})\s+'
+        r'(\d{2}\.\d{3})'
+    )
 
     rows = []
     current_car = None
@@ -220,59 +262,38 @@ def load_pit_stops(engine):
             if not line or line.startswith("---"):
                 continue
 
-            # Car number line (just a number alone)
-            parts = line.split()
-            if len(parts) == 1 and parts[0].isdigit():
-                current_car = parts[0]
-                continue
-            if len(parts) == 1 and parts[0] in ("007", "009"):
-                current_car = parts[0]
+            # Car number line — standalone number (or "007"/"009")
+            if re.match(r'^\d{1,3}$', line):
+                current_car = line
                 continue
 
-            # Pit stop data line: stop_num time_in driver_in time_out driver_out duration cumulative
-            if current_car and len(parts) >= 6:
-                try:
-                    stop_num = int(parts[0])
-                    time_in_raw = parts[1]
-                    # Find driver names (can be multi-word)
-                    # Format: stop_num time_in DRIVER_IN time_out DRIVER_OUT duration cumulative
-                    # We need to parse carefully since driver names can have spaces
-                    # The pattern is: number, timestamp, name(s), timestamp, name(s), duration, cumulative
-                    remaining = " ".join(parts[1:])
+            if not current_car:
+                continue
 
-                    # Try to extract using known time format patterns
-                    import re
-                    time_pattern = r'(\d{1,2}:\d{2}:\d{2}\.\d{3})'
-                    times = re.findall(time_pattern, remaining)
+            # Skip continuation lines like "COSTA" from "FÉLIX DA\nCOSTA"
+            if not line[0].isdigit():
+                continue
 
-                    if len(times) >= 4:
-                        time_in = times[0]
-                        time_out = times[1]
-                        duration = times[2]
-                        cumulative = times[3]
+            # Try each regex pattern
+            match = pit_line_re.match(line)
+            if not match:
+                match = pit_line_short_re.match(line)
+            if not match:
+                match = pit_line_both_short_re.match(line)
 
-                        # Extract driver names between timestamps
-                        after_time_in = remaining.split(time_in, 1)[1]
-                        driver_in = after_time_in.split(time_out, 1)[0].strip()
+            if match:
+                stop_num, time_in, driver_in, time_out, driver_out, duration, cumulative = match.groups()
 
-                        after_time_out = remaining.split(time_out, 1)[1]
-                        driver_out = after_time_out.split(duration, 1)[0].strip()
-
-                        duration_s = parse_time_to_seconds(duration)
-                        cumulative_s = parse_time_to_seconds(cumulative)
-
-                        rows.append({
-                            "car_number": current_car,
-                            "stop_number": stop_num,
-                            "time_in_raw": time_in,
-                            "driver_in": driver_in,
-                            "time_out_raw": time_out,
-                            "driver_out": driver_out,
-                            "pit_duration_s": duration_s,
-                            "cumulative_s": cumulative_s,
-                        })
-                except (ValueError, IndexError):
-                    continue
+                rows.append({
+                    "car_number": current_car,
+                    "stop_number": int(stop_num),
+                    "time_in_raw": time_in,
+                    "driver_in": driver_in.strip(),
+                    "time_out_raw": time_out,
+                    "driver_out": driver_out.strip(),
+                    "pit_duration_s": parse_time_to_seconds(duration),
+                    "cumulative_s": parse_time_to_seconds(cumulative),
+                })
 
     if not rows:
         print("  [SKIP] No pit stop data parsed")
