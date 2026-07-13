@@ -1,0 +1,61 @@
+--- PAGE 1 ---
+1 Jonny EDGAR 76 18 4 50 4
+2 Nicky CATSBURG 72 18 4 50 /
+3 Ben KEATING 54 / / 50 4
+4 Riccardo PERA 49 15 15 4 15
+4 Richard LIETZ 49 15 15 4 15
+4 Yasser SHAHIN 49 15 15 4 15
+5 Anthony MCINTOSH 43 25 0 * 18
+5 Daniel HARPER 43 25 0 * 18
+5 Parker THOMPSON 43 25 0 * 18
+6 Charlie EASTWOOD 43 * 2 16 25
+6 Peter DEMPSEY 43 * 2 16 25
+6 Salih YOLUÇ 43 * 2 16 25
+7 Alessio ROVERA 42 8 12 20 2
+7 François HÉRIAU 42 8 12 20 2
+7 Simon MANN 42 8 12 20 2
+8 Clemens SCHMID 38 * 8 24 6
+8 José María LÓPEZ 38 * 8 24 6
+8 Petru UMBRÄRESCU 38 * 8 24 6
+9 Hadrien DAVID 37 0 1 * 36 0
+9 Tom VAN ROMPUY 37 0 1 * 36 0
+10 Jack HAWKSWORTH 36 / / 36 /
+11 Antares AU 34 1 0 25 8 0
+11 Marvin KIRCHHÖFER 34 1 0 25 8 0
+11 Thomas FLEMING 34 1 0 25 8 0
+12 Gray NEWELL 33 2 0 30 1 0
+12 Jonny ADAM 33 2 0 30 1 0
+13 Eduardo BARRICHELLO 30 / 0 30 /
+14 Ayhancan GÜVEN 30 12 6 * 12
+14 James COTTINGHAM 30 12 6 * 12
+14 Timur BOGUSLAVSKIY 30 12 6 * 12
+15 Blake MCDONALD 22 18 4 / /
+16 Augusto FARFUS 22 10 0 12 0
+16 Darren LEUNG 22 10 0 12 0
+16 Sean GELAEL 22 10 0 12 0
+17 Ian JAMES 19 * 18 1 * 0
+17 Mattia DRUDI 19 * 18 1 * 0
+17 Zacharie ROBICHON 19 * 18 1 * 0
+18 Alexander WEST 18 6 10 2 0
+18 Benjamin GOETHE 18 6 10 2 0
+18 Finn GEHRSITZ 18 6 10 2 0
+19 Giammarco LEVORATO 14 4 0 0 10
+19 Logan SARGEANT 14 4 0 0 10
+19 Stefano GATTUSO 14 4 0 0 10
+20 Martin BERRY 9 * 1 * 8
+
+--- PAGE 2 ---
+20 Maxime MARTIN 9 * 1 * 8
+20 Rui ANDRADE 9 * 1 * 8
+21 Nicolás VARRONE 4 / / / 4
+22 Kobe PAUWELS 3 2 / / 1 0
+23 Ben TUCK 2 1 0 * 1
+23 Eric POWELL 2 1 0 * 1
+23 Sebastian PRIAULX 2 1 0 * 1
+24 Esteban MASSON 1 0 1 * / 0
+25 Davide RIGON 0 0 0 * 0
+25 Francesco CASTELLACCI 0 0 0 * 0
+25 Thomas FLOHR 0 0 0 * 0
+26 Johannes ZELGER 0 0 * * 0
+26 Lin HODENIUS 0 0 * * 0
+26 Matteo CRESSONI 0 0 * * 0

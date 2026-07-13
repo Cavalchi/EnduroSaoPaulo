@@ -1,0 +1,251 @@
+--- PAGE 1 ---
+007 Harry TINCKNELL Aston Martin Thor Team 1 1 T7 47 12:41:11.538
+007 Harry TINCKNELL Aston Martin Thor Team 4 2 T4 170 15:44:21.199
+007 Harry TINCKNELL Aston Martin Thor Team 5 3 T4 173 15:48:43.330
+007 Harry TINCKNELL Aston Martin Thor Team 6 4 T11 194 16:19:43.707
+
+ | 4
+007 Tom GAMBLE Aston Martin Thor Team 2 1 T4 100 13:59:38.226 | 
+007 Tom GAMBLE Aston Martin Thor Team 3 2 T2 108 14:10:57.684 | 
+
+8 Ryo HIRAKAWA Toyota Racing 1 1 T7 124 14:53:13.658
+8 Ryo HIRAKAWA Toyota Racing 2 2 T4 128 14:58:52.678
+8 Ryo HIRAKAWA Toyota Racing 3 3 T7 142 15:19:31.724
+
+10 Antares AU Garage 59 1 1 T4 18 11:59:31.934
+10 Antares AU Garage 59 2 2 T3 22 12:05:50.644
+
+ | 2
+10 Thomas FLEMING Garage 59 3 1 T11 71 13:32:01.589 | 
+10 Thomas FLEMING Garage 59 4 2 T4 106 14:27:27.732 | 
+10 Thomas FLEMING Garage 59 5 3 T4 111 14:36:51.667 | 
+
+ | 3
+10 Marvin KIRCHHÖFER Garage 59 6 1 T11 195 16:55:41.086 | 
+10 Marvin KIRCHHÖFER Garage 59 7 2 T4 197 16:58:11.199 | 
+10 Marvin KIRCHHÖFER Garage 59 8 3 T11 202 17:06:50.624 | 
+
+15 Raffaele MARCIELLO BMW M Team WRT 1 1 T11 107 14:09:51.535
+15 Raffaele MARCIELLO BMW M Team WRT 2 2 T4 145 15:05:33.205
+15 Raffaele MARCIELLO BMW M Team WRT 3 3 T11 164 15:33:52.487
+
+ | 3
+15 Dries VANTHOOR BMW M Team WRT 4 1 T4 219 16:55:46.991 | 
+
+ | 1
+17 Luis Felipe DERANI Genesis Magma Racing 3 1 T4 163 15:35:21.677 | 
+
+ | 1
+17 Mathys JAUBERT Genesis Magma Racing 2 1 T4 87 13:40:59.932 | 
+
+--- PAGE 2 ---
+19 Daniel JUNCADELLA Genesis Magma Racing 1 1 T3 43 12:32:43.385
+19 Daniel JUNCADELLA Genesis Magma Racing 2 2 T7 52 12:48:41.144
+19 Daniel JUNCADELLA Genesis Magma Racing 3 3 T2 81 13:30:42.608
+
+20 Robin FRIJNS BMW M Team WRT 2 1 T4 159 15:27:37.872
+20 Robin FRIJNS BMW M Team WRT 3 2 T4 200 16:28:35.925
+
+ | 2
+20 René RAST BMW M Team WRT 1 1 T4 64 13:05:28.868 | 
+
+21 François HÉRIAU Vista AF Corse 1 1 T4 10 11:46:35.533
+21 François HÉRIAU Vista AF Corse 2 2 T12 57 13:05:56.817
+
+ | 2
+21 Simon MANN Vista AF Corse 3 1 T3 88 13:56:18.519 | 
+21 Simon MANN Vista AF Corse 4 2 T4 90 13:59:45.074 | 
+21 Simon MANN Vista AF Corse 5 3 T4 97 14:11:03.472 | 
+
+23 Gray NEWELL Heart of Racing Team 1 1 T4 10 11:46:27.000
+23 Gray NEWELL Heart of Racing Team 2 2 T4 11 11:48:04.607
+23 Gray NEWELL Heart of Racing Team 3 3 T4 23 12:07:39.470
+23 Gray NEWELL Heart of Racing Team 4 4 T12 29 12:18:20.512
+
+ | 4
+23 Kobe PAUWELS Heart of Racing Team 5 1 T4 93 14:05:09.529 | 
+23 Kobe PAUWELS Heart of Racing Team 6 2 T4 106 14:26:18.466 | 
+23 Kobe PAUWELS Heart of Racing Team 7 3 T4 128 15:03:29.872 | 
+
+ | 3
+23 Jonny ADAM Heart of Racing Team 8 1 T4 186 16:39:34.061 | 
+
+27 Ian JAMES Heart of Racing Team 1 1 T4 35 12:27:19.205
+27 Ian JAMES Heart of Racing Team 2 2 T4 83 13:47:42.076
+
+ | 2
+27 Zacharie ROBICHON Heart of Racing Team 3 1 T4 92 14:03:36.332 | 
+27 Zacharie ROBICHON Heart of Racing Team 4 2 T4 105 14:24:28.995 | 
+
+ | 2
+27 Mattia DRUDI Heart of Racing Team 5 1 T12 215 17:26:52.307 | 
+
+ | 1
+32 Sean GELAEL Team WRT 2 1 T3 77 13:38:11.194 | 
+32 Sean GELAEL Team WRT 3 2 T4 87 13:54:32.336 | 
+32 Sean GELAEL Team WRT 4 3 T4 101 14:17:21.930 | 
+32 Sean GELAEL Team WRT 5 4 T4 107 14:28:22.737 | 
+
+ | 4
+32 Augusto FARFUS Team WRT 6 1 T11 161 15:57:43.694 | 
+32 Augusto FARFUS Team WRT 7 2 T11 169 16:10:38.224 | 
+
+--- PAGE 3 ---
+33 Ben KEATING TF Sport 1 1 T3 18 11:59:15.177
+33 Ben KEATING TF Sport 2 2 T4 34 12:25:34.663
+33 Ben KEATING TF Sport 3 3 T4 52 12:57:03.127
+
+ | 3
+33 Jonny EDGAR TF Sport 5 1 T4 139 15:20:14.938 | 
+33 Jonny EDGAR TF Sport 6 2 T12 167 16:07:17.516 | 
+
+ | 2
+33 Nicolás VARRONE TF Sport 4 1 T4 72 13:31:03.741 | 
+33 Nicolás VARRONE TF Sport 7 2 T4 183 16:33:27.478 | 
+
+34 Peter DEMPSEY Racing Team Turkey by TF 4 1 T4 73 13:31:37.665
+34 Peter DEMPSEY Racing Team Turkey by TF 5 2 T4 81 13:44:25.947
+34 Peter DEMPSEY Racing Team Turkey by TF 6 3 T4 107 14:26:24.745
+
+ | 3
+34 Salih YOLUÇ Racing Team Turkey by TF 1 1 T4 32 12:21:54.673 | 
+34 Salih YOLUÇ Racing Team Turkey by TF 2 2 T4 33 12:23:31.408 | 
+34 Salih YOLUÇ Racing Team Turkey by TF 3 3 T4 24 12:08:56.875 | 
+
+ | 1
+35 Charles MILESI Alpine Endurance Team 2 1 T4 156 15:23:06.080 | 
+
+ | 1
+38 Sébastien BOURDAIS Cadillac Hertz Team Jota 2 1 T4 111 14:15:23.080 | 
+38 Sébastien BOURDAIS Cadillac Hertz Team Jota 3 2 T4 142 15:01:44.139 | 
+
+ | 1
+54 Francesco CASTELLACCI Vista AF Corse 2 1 T4 113 14:39:55.940 | 
+
+ | 1
+54 Davide RIGON Vista AF Corse 3 1 T7 197 16:58:34.099 | 
+
+--- PAGE 4 ---
+ | 2
+58 Finn GEHRSITZ Garage 59 6 1 T11 147 15:35:20.701 | 
+
+ | 1
+58 Benjamin GOETHE Garage 59 3 1 T4 71 13:29:17.072 | 
+58 Benjamin GOETHE Garage 59 4 2 T12 78 13:41:18.819 | 
+58 Benjamin GOETHE Garage 59 5 3 T11 81 13:46:01.726 | 
+58 Benjamin GOETHE Garage 59 7 4 T11 187 16:41:00.624 | 
+
+61 Martin BERRY Iron Lynx 1 1 T4 8 11:43:10.597
+61 Martin BERRY Iron Lynx 2 2 T4 11 11:48:02.938
+61 Martin BERRY Iron Lynx 3 3 T4 51 12:54:55.531
+
+ | 3
+61 Rui ANDRADE Iron Lynx 4 1 T4 91 14:01:01.487 | 
+61 Rui ANDRADE Iron Lynx 5 2 T12 93 14:05:05.288 | 
+61 Rui ANDRADE Iron Lynx 6 3 T12 103 14:22:41.803 | 
+61 Rui ANDRADE Iron Lynx 7 4 T12 104 14:24:17.355 | 
+
+ | 4
+61 Maxime MARTIN Iron Lynx 8 1 T4 178 16:25:29.661 | 
+61 Maxime MARTIN Iron Lynx 9 2 T4 214 17:23:07.114 | 
+61 Maxime MARTIN Iron Lynx 10 3 T4 215 17:24:42.646 | 
+
+ | 1
+69 Parker THOMPSON Team WRT 2 1 T4 124 14:55:11.603 | 
+69 Parker THOMPSON Team WRT 3 2 T4 125 14:56:51.004 | 
+
+77 Eric POWELL Proton Competition 1 1 T3 15 11:54:07.908
+77 Eric POWELL Proton Competition 2 2 T4 58 13:06:22.197
+77 Eric POWELL Proton Competition 3 3 T11 67 13:21:39.991
+
+ | 3
+77 Ben TUCK Proton Competition 4 1 T4 90 13:59:47.603 | 
+77 Ben TUCK Proton Competition 5 2 T4 111 14:33:35.067 | 
+77 Ben TUCK Proton Competition 6 3 T4 147 15:33:11.273 | 
+77 Ben TUCK Proton Competition 7 4 T11 169 16:09:15.904 | 
+
+ | 4
+77 Sebastian PRIAULX Proton Competition 8 1 T4 180 16:27:46.192 | 
+77 Sebastian PRIAULX Proton Competition 9 2 T12 180 16:28:33.974 | 
+77 Sebastian PRIAULX Proton Competition 10 3 T3 205 17:07:50.879 | 
+77 Sebastian PRIAULX Proton Competition 11 4 T3 206 17:09:28.277 | 
+77 Sebastian PRIAULX Proton Competition 12 5 T4 207 17:11:19.063 | 
+
+ | 1
+78 Hadrien DAVID Akkodis ASP Team 2 1 T4 113 14:38:00.463 | 
+78 Hadrien DAVID Akkodis ASP Team 3 2 T4 121 14:50:56.737 | 
+
+ | 2
+78 Esteban MASSON Akkodis ASP Team 4 1 T11 138 15:20:38.620 | 
+
+--- PAGE 5 ---
+79 Johannes ZELGER Iron Lynx 1 1 T3 31 12:20:19.847
+79 Johannes ZELGER Iron Lynx 2 2 T3 30 12:18:42.449
+79 Johannes ZELGER Iron Lynx 3 3 T3 44 12:42:37.381
+79 Johannes ZELGER Iron Lynx 4 4 T4 51 12:55:22.209
+79 Johannes ZELGER Iron Lynx 5 5 T4 62 13:13:13.266
+
+ | 5
+79 Matteo CRESSONI Iron Lynx 8 1 T12 157 15:52:15.726 | 
+79 Matteo CRESSONI Iron Lynx 9 2 T4 201 17:03:33.661 | 
+79 Matteo CRESSONI Iron Lynx 10 3 T11 216 17:28:25.349 | 
+
+ | 3
+79 Lin HODENIUS Iron Lynx 6 1 T4 98 14:13:31.936 | 
+79 Lin HODENIUS Iron Lynx 7 2 T11 109 14:31:58.669 | 
+
+83 Yifei YE AF Corse 1 1 T4 48 12:42:14.330
+83 Yifei YE AF Corse 2 2 T3 61 13:00:57.122
+83 Yifei YE AF Corse 3 3 T3 84 13:34:26.658
+
+ | 1
+87 Clemens SCHMID Akkodis ASP Team 2 1 T4 73 13:31:38.667 | 
+87 Clemens SCHMID Akkodis ASP Team 3 2 T4 78 13:39:50.339 | 
+87 Clemens SCHMID Akkodis ASP Team 4 3 T4 81 13:44:40.531 | 
+87 Clemens SCHMID Akkodis ASP Team 5 4 T4 88 13:55:58.879 | 
+
+ | 4
+87 José María LÓPEZ Akkodis ASP Team 6 1 T4 194 16:51:00.061 | 
+87 José María LÓPEZ Akkodis ASP Team 7 2 T4 213 17:21:33.317 | 
+87 José María LÓPEZ Akkodis ASP Team 8 3 T11 216 17:27:05.285 | 
+
+ | 1
+88 Giammarco LEVORATO Proton Competition 2 1 T4 91 14:00:39.074 | 
+88 Giammarco LEVORATO Proton Competition 3 2 T11 107 14:27:16.267 | 
+88 Giammarco LEVORATO Proton Competition 4 3 T4 124 14:55:17.877 | 
+
+ | 3
+88 Logan SARGEANT Proton Competition 5 1 T4 152 15:41:37.737 | 
+88 Logan SARGEANT Proton Competition 6 2 T4 213 17:21:05.057 | 
+
+91 James COTTINGHAM Manthey DK Engineering 1 1 T4 39 12:34:37.067
+91 James COTTINGHAM Manthey DK Engineering 2 2 T4 49 12:51:42.612
+91 James COTTINGHAM Manthey DK Engineering 3 3 T4 57 13:04:47.601
+
+ | 3
+91 Timur BOGUSLAVSKIY Manthey DK Engineering 4 1 T4 123 14:53:55.875 | 
+91 Timur BOGUSLAVSKIY Manthey DK Engineering 5 2 T4 125 14:57:09.400 | 
+
+--- PAGE 6 ---
+91 Ayhancan GÜVEN Manthey DK Engineering 6 1 T11 138 15:20:14.894
+91 Ayhancan GÜVEN Manthey DK Engineering 7 2 T4 184 16:34:34.470
+
+92 Yasser SHAHIN The Bend Manthey 1 1 T4 21 12:04:23.396
+92 Yasser SHAHIN The Bend Manthey 2 2 T3 23 12:07:24.586
+
+ | 2
+92 Riccardo PERA The Bend Manthey 4 1 T4 154 15:44:44.271 | 
+92 Riccardo PERA The Bend Manthey 5 2 T12 159 15:53:31.440 | 
+
+ | 2
+92 Richard LIETZ The Bend Manthey 3 1 T4 119 14:47:11.665 | 
+
+93 Paul DI RESTA Peugeot Totalenergies 1 1 T3 23 12:03:37.440
+93 Paul DI RESTA Peugeot Totalenergies 2 2 T4 38 12:25:33.925
+
+ | 2
+93 Stoffel VANDOORNE Peugeot Totalenergies 5 1 T7 165 15:38:40.911 | 
+
+ | 1
+93 Nick CASSIDY Peugeot Totalenergies 3 1 T3 82 13:33:11.593 | 
+93 Nick CASSIDY Peugeot Totalenergies 4 2 T4 126 14:39:24.811 | 

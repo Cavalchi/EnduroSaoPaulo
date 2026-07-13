@@ -1,0 +1,9 @@
+--- PAGE 1 ---
+1 Toyota 132 40 12 80 0
+2 BMW 127 16 43 1 36 31
+3 Ferrari 88 1 26 15 20 26
+4 Cadillac 60 4 4 24 1 27
+5 Alpine 41 13 1 24 3
+6 Aston Martin 40 2 12 12 14
+7 Peugeot 15 0 1 8 6 0
+8 Genesis 6 0 6 0 0

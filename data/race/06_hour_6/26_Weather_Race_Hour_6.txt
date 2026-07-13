@@ -1,0 +1,74 @@
+--- PAGE 1 ---
+FIA WEC
+Rolex 6 Hours of Sao Paulo
+Race
+Weather Report
+Air Temperature Track Temperature
+24 32
+30
+22
+28
+20
+26
+18
+24
+16
+22
+14 20
+Session Time Session Time
+Humidity Pressure
+92 928.8
+88 928.4
+84
+928.0
+80
+927.6
+76
+927.2
+72
+926.8
+68
+64 926.4
+60 926.0
+Session Time Session Time
+Wind Direction
+Wind Speed North=0º/360º East=90º South=180º West=270º
+16 360
+14 320
+280 12
+240
+10
+200
+8
+160
+6 120
+4 80
+2 40
+0 0
+Session Time Session Time
+)Cº(
+erutarepmeT
+)%(
+ytidimuH
+)hpK(
+deepS
+)seergeD(
+noitceriD
+)Cº(
+erutarepmeT
+)raBm(
+erusserP
+6
+4
+2
+0
+-2
+-4
+-6
+Session Time
+)h/mm(
+level
+niaR
+Rain Level
+Track Status: WET
+12/07/2026 Page 1 / 1

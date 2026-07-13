@@ -1,0 +1,36 @@
+--- PAGE 1 ---
+12 Cadillac Hertz Team Jota Cadillac V-Series.R HYPERCAR Will STEVENS 287.1 54 Race
+83 AF Corse Ferrari 499P HYPERCAR Robert KUBICA 287.1 7 HP HYPERCAR
+17 Genesis Magma Racing Genesis GMR-001-Hypercar HYPERCAR Luis Felipe DERANI 286.3 7 QP HC
+35 Alpine Endurance Team Alpine A424 HYPERCAR Ferdinand HABSBURG 284.1 17 Free Practice 1
+7 Toyota Racing Toyota TR010 Hybrid HYPERCAR Kamui KOBAYASHI 284.1 169 Race
+38 Cadillac Hertz Team Jota Cadillac V-Series.R HYPERCAR Earl BAMBER 282.6 52 Race
+15 BMW M Team WRT BMW M Hybrid V8 HYPERCAR Dries VANTHOOR 281.9 6 HP HYPERCAR
+20 BMW M Team WRT BMW M Hybrid V8 HYPERCAR Sheldon VAN DER LINDE 281.1 7 Free Practice 2
+50 Ferrari AF Corse Ferrari 499P HYPERCAR Nicklas NIELSEN 281.1 20 Free Practice 3
+8 Toyota Racing Toyota TR010 Hybrid HYPERCAR Ryo HIRAKAWA 281.1 7 QP HC
+51 Ferrari AF Corse Ferrari 499P HYPERCAR James CALADO 279.0 43 Free Practice 1
+007 Aston Martin Thor Team Aston Martin Valkyrie HYPERCAR Harry TINCKNELL 278.3 5 Free Practice 2
+94 Peugeot Totalenergies Peugeot 9X8 HYPERCAR Loïc DUVAL 277.6 47 Free Practice 2
+009 Aston Martin Thor Team Aston Martin Valkyrie HYPERCAR Marco SØRENSEN 276.9 15 Free Practice 1
+19 Genesis Magma Racing Genesis GMR-001-Hypercar HYPERCAR Paul-Loup CHATIN 275.5 42 Free Practice 2
+36 Alpine Endurance Team Alpine A424 HYPERCAR Frédéric MAKOWIECKI 272.7 16 Free Practice 3
+93 Peugeot Totalenergies Peugeot 9X8 HYPERCAR Stoffel VANDOORNE 272.7 237 Race
+61 Iron Lynx Mercedes-AMG LMGT3 LMGT3 Martin BERRY 259.7 3 QP LMGT3
+34 Racing Team Turkey by TF Corvette Z06 LMGT3.R LMGT3 Salih YOLUÇ 259.1 8 Free Practice 3
+27 Heart of Racing Team Aston Martin Vantage AMR LMGT3 LMGT3 Zacharie ROBICHON 258.5 34 Free Practice 2
+88 Proton Competition Ford Mustang LMGT3 LMGT3 Giammarco LEVORATO 258.5 4 HP LMGT3
+79 Iron Lynx Mercedes-AMG LMGT3 LMGT3 Matteo CRESSONI 257.9 4 Free Practice 3
+87 Akkodis ASP Team Lexus RC F LMGT3 LMGT3 Clemens SCHMID 257.9 4 HP LMGT3
+23 Heart of Racing Team Aston Martin Vantage AMR LMGT3 LMGT3 Gray NEWELL 257.3 6 QP LMGT3
+54 Vista AF Corse Ferrari 296 LMGT3 Evo LMGT3 Francesco CASTELLACCI 257.3 54 Race
+69 Team WRT BMW M4 LMGT3 Evo LMGT3 Parker THOMPSON 257.3 73 Race
+78 Akkodis ASP Team Lexus RC F LMGT3 LMGT3 Hadrien DAVID 257.3 18 Free Practice 3
+21 Vista AF Corse Ferrari 296 LMGT3 Evo LMGT3 François HÉRIAU 256.7 6 Race
+32 Team WRT BMW M4 LMGT3 Evo LMGT3 Darren LEUNG 256.7 5 QP LMGT3
+33 TF Sport Corvette Z06 LMGT3.R LMGT3 Ben KEATING 256.1 52 Race
+58 Garage 59 McLaren 720S LMGT3 Evo LMGT3 Alexander WEST 256.1 12 Free Practice 3
+77 Proton Competition Ford Mustang LMGT3 LMGT3 Ben TUCK 256.1 16 Free Practice 3
+91 Manthey DK Engineering Porsche 911 GT3 R LMGT3 LMGT3 Ayhancan GÜVEN 256.1 14 Free Practice 1
+92 The Bend Manthey Porsche 911 GT3 R LMGT3 LMGT3 Richard LIETZ 255.5 47 Free Practice 2
+10 Garage 59 McLaren 720S LMGT3 Evo LMGT3 Antares AU 254.9 4 Free Practice 3

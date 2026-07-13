@@ -1,0 +1,19 @@
+--- PAGE 1 ---
+1 33 TF Sport GBR 76 18 4 50 4
+2 92 The Bend Manthey GER 49 15 15 4 15
+3 69 Team WRT BEL 43 25 0 * 18
+4 34 Racing Team Turkey by TF TUR 43 * 2 16 25
+5 21 Vista AF Corse ITA 42 8 12 20 2
+6 87 Akkodis ASP Team FRA 38 * 8 24 6
+7 78 Akkodis ASP Team FRA 37 0 1 * 36 0
+8 10 Garage 59 GBR 34 1 0 25 8 0
+9 23 Heart of Racing Team USA 33 2 0 30 1 0
+10 91 Manthey DK Engineering GER 30 12 6 * 12
+11 32 Team WRT BEL 22 10 0 12 0
+12 27 Heart of Racing Team USA 19 * 18 1 * 0
+13 58 Garage 59 GBR 18 6 10 2 0
+14 88 Proton Competition GER 14 4 0 0 10
+15 61 Iron Lynx ITA 9 * 1 * 8
+16 77 Proton Competition GER 2 1 0 * 1
+17 54 Vista AF Corse ITA 0 0 0 * 0
+18 79 Iron Lynx ITA 0 0 * * 0

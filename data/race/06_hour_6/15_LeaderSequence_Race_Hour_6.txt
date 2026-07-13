@@ -1,0 +1,35 @@
+--- PAGE 1 ---
+HYPERCAR
+12 Cadillac Hertz Team Jota Cadillac V-Series.R 1 41 41 41
+15 BMW M Team WRT BMW M Hybrid V8 42 43 2 2
+83 AF Corse Ferrari 499P 44 44 1 1
+20 BMW M Team WRT BMW M Hybrid V8 45 45 1 1
+35 Alpine Endurance Team Alpine A424 46 69 24 24
+15 BMW M Team WRT BMW M Hybrid V8 70 85 16 18
+17 Genesis Magma Racing Genesis GMR-001-Hypercar 86 86 1 1
+35 Alpine Endurance Team Alpine A424 87 111 25 49
+15 BMW M Team WRT BMW M Hybrid V8 112 127 16 34
+35 Alpine Endurance Team Alpine A424 128 152 25 74
+15 BMW M Team WRT BMW M Hybrid V8 153 169 17 51
+35 Alpine Endurance Team Alpine A424 170 194 25 99
+51 Ferrari AF Corse Ferrari 499P 195 200 6 6
+15 BMW M Team WRT BMW M Hybrid V8 201 209 9 60
+35 Alpine Endurance Team Alpine A424 210 212 3 102
+15 BMW M Team WRT BMW M Hybrid V8 213 242 30 90
+LMGT3
+79 Iron Lynx Mercedes-AMG LMGT3 1 2 2 2
+87 Akkodis ASP Team Lexus RC F LMGT3 3 18 16 16
+88 Proton Competition Ford Mustang LMGT3 19 43 25 25
+77 Proton Competition Ford Mustang LMGT3 44 45 2 2
+87 Akkodis ASP Team Lexus RC F LMGT3 46 54 9 25
+34 Racing Team Turkey by TF Corvette Z06 LMGT3.R 55 69 15 15
+77 Proton Competition Ford Mustang LMGT3 70 86 17 19
+34 Racing Team Turkey by TF Corvette Z06 LMGT3.R 87 112 26 41
+77 Proton Competition Ford Mustang LMGT3 113 130 18 37
+34 Racing Team Turkey by TF Corvette Z06 LMGT3.R 131 150 20 61
+77 Proton Competition Ford Mustang LMGT3 151 174 24 61
+92 The Bend Manthey Porsche 911 GT3 R LMGT3 175 176 2 2
+34 Racing Team Turkey by TF Corvette Z06 LMGT3.R 177 178 2 63
+69 Team WRT BMW M4 LMGT3 Evo 179 181 3 3
+87 Akkodis ASP Team Lexus RC F LMGT3 182 185 4 29
+34 Racing Team Turkey by TF Corvette Z06 LMGT3.R 186 219 34 97
