@@ -1,0 +1,12 @@
+endurometrics:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5433
+      user: enduro
+      password: enduro2026
+      dbname: endurometrics
+      schema: staging
+      threads: 4

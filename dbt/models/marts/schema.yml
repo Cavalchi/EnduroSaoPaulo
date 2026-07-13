@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: dim_cars
+    description: "Car dimension with team, position, pit strategy summary"
+    config:
+      materialized: table
+      schema: marts
+
+  - name: fct_stints
+    description: "Race stints (sequences between pit stops) with pace and degradation stats"
+    config:
+      materialized: table
+      schema: marts
+
+  - name: fct_gap_evolution
+    description: "Lap-by-lap gap evolution for all cars (key for Alpine case study)"
+    config:
+      materialized: table
+      schema: marts
+
+  - name: fct_pit_strategy
+    description: "Pit stop strategy comparison for Hypercar class"
+    config:
+      materialized: table
+      schema: marts

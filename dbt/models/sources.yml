@@ -1,0 +1,52 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw data ingested from Al Kamel FIA WEC timing system"
+    tables:
+      - name: laps
+        description: "Lap-by-lap timing data for all 35 cars across 242 laps"
+        columns:
+          - name: car_number
+            description: "Car number (e.g. '35', '15', '007')"
+          - name: lap_number
+            description: "Sequential lap number (1-242)"
+          - name: lap_time_s
+            description: "Lap time in seconds"
+          - name: pit_entry
+            description: "True if car entered pit lane on this lap"
+          - name: pit_time_s
+            description: "Time spent in pit lane (seconds), present on pit exit lap"
+          - name: flag_at_fl
+            description: "Flag status: GF=Green, FCY=Full Course Yellow, FF=Finish"
+          - name: driver_name
+            description: "Full driver name"
+          - name: s1_seconds
+            description: "Sector 1 time in seconds"
+          - name: s2_seconds
+            description: "Sector 2 time in seconds"
+          - name: s3_seconds
+            description: "Sector 3 time in seconds"
+
+      - name: classification
+        description: "Hourly classification snapshots (6 hours × 35 cars = 210 rows)"
+        columns:
+          - name: hour
+            description: "Hour number (1-6)"
+          - name: position
+            description: "Classification position at end of that hour"
+          - name: car_number
+            description: "Car number"
+
+      - name: pit_stops
+        description: "Detailed pit stop records from official PDF (184 records, 35 cars)"
+        columns:
+          - name: car_number
+            description: "Car number"
+          - name: stop_number
+            description: "Sequential stop number for this car"
+          - name: pit_duration_s
+            description: "Pit stop duration in seconds"
+          - name: cumulative_s
+            description: "Cumulative pit time for this car"

@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg_laps
+    description: "Cleaned lap timing data with derived flags (is_clean_lap, is_pit_in, is_pit_out)"
+    config:
+      materialized: view
+      schema: staging
+
+  - name: stg_pit_stops
+    description: "Normalized pit stop records with driver change detection"
+    config:
+      materialized: view
+      schema: staging
+
+  - name: stg_classification
+    description: "Hourly classification with numeric gap parsing"
+    config:
+      materialized: view
+      schema: staging
