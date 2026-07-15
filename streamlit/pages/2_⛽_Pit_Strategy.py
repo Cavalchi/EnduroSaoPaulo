@@ -16,13 +16,16 @@ from utils.charts import (
     ALPINE_HIGHLIGHT, BMW_HIGHLIGHT, PIT_MARKER_COLOR,
     GRID_COLOR, format_time, format_gap,
 )
+from utils.components import setup_page, render_footer
 
-st.set_page_config(page_title="Pit Strategy — EnduroMetrics", page_icon="⛽", layout="wide")
+st.set_page_config(page_title="Pit Strategy — 6H São Paulo Analysis", page_icon="⛽", layout="wide", initial_sidebar_state="collapsed")
+
+lang = setup_page("strategy")
 
 # ---------------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------------
-st.markdown("## ⛽ Pit Strategy Comparison")
+st.markdown("## Pit Strategy Comparison")
 st.markdown("*How pit stop strategy defined the race outcome*")
 st.markdown("---")
 
@@ -36,7 +39,7 @@ cars = get_dim_cars()
 # ---------------------------------------------------------------------------
 # Key Metrics
 # ---------------------------------------------------------------------------
-st.markdown("### 📊 Hypercar Pit Strategy Overview")
+st.markdown("### Hypercar Pit Strategy Overview")
 
 col1, col2, col3, col4 = st.columns(4)
 
@@ -62,7 +65,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 1. Total Pit Time — Horizontal Bar Chart
 # ---------------------------------------------------------------------------
-st.markdown("### ⏱️ Total Pit Time by Car")
+st.markdown("### Total Pit Time by Car")
 
 # Filter out Toyota #8 (extreme outlier with 23min pit)
 strategy_clean = strategy[strategy["car_number"] != "8"].copy()
@@ -116,7 +119,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 2. Pit Stop Timeline — When each Hypercar stopped
 # ---------------------------------------------------------------------------
-st.markdown("### 📅 Pit Stop Timeline")
+st.markdown("### Pit Stop Timeline")
 st.markdown("*When each car made their pit stops during the race*")
 
 # Get pit entry laps from gap evolution
@@ -162,7 +165,7 @@ if len(alpine_6th) >= 6:
     sixth_pit_lap = alpine_6th.iloc[5]["lap_number"]
     fig_timeline.add_annotation(
         x=sixth_pit_lap, y=f"P10 #35",
-        text="💀 Fatal 6th Pit",
+        text="FATAL 6th Pit",
         showarrow=True, arrowhead=2,
         arrowcolor=PIT_MARKER_COLOR,
         font=dict(color=PIT_MARKER_COLOR, size=12, family="Inter"),
@@ -185,7 +188,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 3. Pit Stop Duration Breakdown
 # ---------------------------------------------------------------------------
-st.markdown("### 🔧 Individual Pit Stop Durations")
+st.markdown("### Individual Pit Stop Durations")
 
 # Car selector
 selected_cars = st.multiselect(
@@ -232,7 +235,7 @@ if selected_cars:
     st.plotly_chart(fig_pits, use_container_width=True)
 
     # Driver changes table
-    st.markdown("#### 🔄 Driver Rotations")
+    st.markdown("#### Driver Rotations")
 
     for car in selected_cars:
         car_pits = pit_raw[pit_raw["car_number"] == car].sort_values("stop_number")
@@ -246,7 +249,7 @@ if selected_cars:
             display_pits["Duration"] = display_pits["Duration (s)"].apply(format_time)
             display_pits["Cumulative"] = display_pits["Cumulative (s)"].apply(format_time)
             display_pits["Driver Change"] = display_pits.apply(
-                lambda r: "✅ Yes" if r["Driver In"] != r["Driver Out"] else "—",
+                lambda r: "Yes" if r["Driver In"] != r["Driver Out"] else "—",
                 axis=1
             )
             st.dataframe(
@@ -261,7 +264,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 4. Strategy Summary Table
 # ---------------------------------------------------------------------------
-st.markdown("### 📋 Strategy Comparison Table")
+st.markdown("### Strategy Comparison Table")
 
 display_strat = strategy_clean[["final_position", "car_number", "team",
                                  "total_pit_stops", "total_pit_time_s",
@@ -283,3 +286,5 @@ st.dataframe(
     use_container_width=True,
     hide_index=True,
 )
+
+render_footer(lang)

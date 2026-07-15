@@ -17,66 +17,12 @@ from utils.charts import (
     PIT_MARKER_COLOR, FCY_COLOR, GRID_COLOR, PLOT_BG,
     format_time, format_gap,
 )
+from utils.components import setup_page, render_footer
 
-st.set_page_config(page_title="Alpine Case Study — EnduroMetrics", page_icon="🔍", layout="wide")
+st.set_page_config(page_title="Alpine Case Study — 6H São Paulo Analysis", page_icon="🔍", layout="wide", initial_sidebar_state="collapsed")
 
-# ---------------------------------------------------------------------------
-# CSS for this page
-# ---------------------------------------------------------------------------
-st.markdown("""
-<style>
-    .alpine-hero {
-        background: linear-gradient(135deg, #001830 0%, #003366 40%, #0085CA 100%);
-        border-radius: 16px;
-        padding: 32px;
-        margin-bottom: 24px;
-        border: 1px solid rgba(0,133,202,0.3);
-    }
-    .alpine-hero h2 {
-        color: white;
-        margin: 0;
-        font-size: 2rem;
-    }
-    .alpine-hero p {
-        color: rgba(255,255,255,0.7);
-        font-size: 1.1rem;
-        margin-top: 8px;
-    }
-    .phase-card {
-        background: linear-gradient(135deg, #1A1D29 0%, #1E2235 100%);
-        border-radius: 12px;
-        padding: 20px;
-        border: 1px solid #2A2D3A;
-        margin-bottom: 12px;
-    }
-    .phase-card h4 {
-        margin: 0 0 8px 0;
-    }
-    .phase-card p {
-        color: #B0B0B0;
-        margin: 0;
-        font-size: 0.9rem;
-    }
-    .verdict-box {
-        background: linear-gradient(135deg, #1A0A0A 0%, #2D0A0A 100%);
-        border: 2px solid #E63946;
-        border-radius: 16px;
-        padding: 28px;
-        text-align: center;
-        margin: 24px 0;
-    }
-    .verdict-box h2 {
-        color: #E63946;
-        font-size: 1.8rem;
-        margin: 0;
-    }
-    .verdict-box p {
-        color: #B0B0B0;
-        font-size: 1rem;
-        margin-top: 12px;
-    }
-</style>
-""", unsafe_allow_html=True)
+lang = setup_page("alpine")
+
 
 # ---------------------------------------------------------------------------
 # Data
@@ -96,7 +42,7 @@ cars = get_dim_cars()
 # ---------------------------------------------------------------------------
 st.markdown("""
 <div class="alpine-hero">
-    <h2>🔍 Alpine A424 #35 — The Race That Got Away</h2>
+    <h2>Alpine A424 #35 — The Race That Got Away</h2>
     <p>Led 102 of 242 laps. Finished P10, +57 seconds behind the winner.
     A data-driven autopsy of one of the most dramatic strategy collapses in WEC 2026.</p>
 </div>
@@ -121,7 +67,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 1. THE MAIN CHART — Gap Evolution Alpine #35 vs BMW #15
 # ---------------------------------------------------------------------------
-st.markdown("### 📈 Gap Evolution: Alpine #35 vs BMW #15")
+st.markdown("### Gap Evolution: Alpine #35 vs BMW #15")
 st.markdown("*Negative = Alpine AHEAD. The moment the gap turns positive, Alpine loses the race.*")
 
 fig_gap = go.Figure()
@@ -183,10 +129,10 @@ for i, lap in enumerate(alpine_pit_laps):
             symbol="x" if is_fatal else "triangle-down",
             line=dict(width=2, color="white") if is_fatal else dict(width=1, color="white"),
         ),
-        name=f"PIT {i+1}" + (" 💀" if is_fatal else ""),
+        name=f"PIT {i+1}" + (" [FATAL]" if is_fatal else ""),
         showlegend=True,
         hovertemplate=(
-            f"<b>{'💀 FATAL ' if is_fatal else ''}PIT STOP #{i+1}</b><br>"
+            f"<b>{'FATAL ' if is_fatal else ''}PIT STOP #{i+1}</b><br>"
             f"Lap {lap}<br>"
             f"Gap: {gap_at_pit:.1f}s<extra></extra>"
         ),
@@ -254,7 +200,7 @@ if len(alpine_pit_laps) >= 6:
     final_projected = whatif_data.iloc[-1]["projected_gap"]
     fig_gap.add_annotation(
         x=242, y=final_projected,
-        text=f"<b>PROJECTED: {final_projected:.1f}s</b><br>Alpine WINS! 🏆",
+        text=f"<b>PROJECTED: {final_projected:.1f}s</b><br>Alpine WINS!",
         showarrow=True,
         arrowhead=2,
         arrowcolor="#4CAF50",
@@ -298,14 +244,14 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 2. Race Phases — Narrative
 # ---------------------------------------------------------------------------
-st.markdown("### 📖 Race Phases — The Complete Story")
+st.markdown("### Race Phases — The Complete Story")
 
 phase_col1, phase_col2, phase_col3 = st.columns(3)
 
 with phase_col1:
     st.markdown("""
     <div class="phase-card">
-        <h4>🟢 Phase 1: The Genius Strategy (V1-V194)</h4>
+        <h4>Phase 1: The Genius Strategy (V1-V194)</h4>
         <p>Alpine used an aggressive "stop first, lead longer" approach.
         Stopping ~14 laps before BMW gave them fresh tires while rivals ran on old rubber.
         The pattern was clockwork: Alpine leads ~25 laps → pits → BMW leads ~16 laps → Alpine retakes.
@@ -316,7 +262,7 @@ with phase_col1:
 with phase_col2:
     st.markdown("""
     <div class="phase-card">
-        <h4>🟡 Phase 2: The Crumble (V195-V213)</h4>
+        <h4>Phase 2: The Crumble (V195-V213)</h4>
         <p>Alpine's 5th pit at V195 seemed routine. Milesi came out flying —
         best lap of 1:25.718, faster than BMW's Vanthoor.
         He retook the lead at V210 for 3 glorious laps.
@@ -327,7 +273,7 @@ with phase_col2:
 with phase_col3:
     st.markdown("""
     <div class="phase-card">
-        <h4>🔴 Phase 3: The Collapse (V214-V242)</h4>
+        <h4>Phase 3: The Collapse (V214-V242)</h4>
         <p>The 6th pit lasted 46s — likely an emergency fuel splash.
         Milesi returned with a 2:10 outlap and never recovered.
         The gap ballooned from -2.9s (LEADING) to +57s (P10).
@@ -340,7 +286,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 3. Stint Comparison Table
 # ---------------------------------------------------------------------------
-st.markdown("### 📊 Stint-by-Stint Comparison")
+st.markdown("### Stint-by-Stint Comparison")
 
 tab_alpine, tab_bmw, tab_sidebyside = st.tabs(["Alpine #35", "BMW #15", "Side by Side"])
 
@@ -431,7 +377,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 4. Lap-by-Lap Pace Overlay
 # ---------------------------------------------------------------------------
-st.markdown("### 🏎️ Lap-by-Lap Pace: Alpine #35 vs BMW #15")
+st.markdown("### Lap-by-Lap Pace: Alpine #35 vs BMW #15")
 
 gap_alpine_clean = gap_alpine[gap_alpine["is_clean_lap"]].copy()
 gap_bmw_clean = gap_bmw[gap_bmw["is_clean_lap"]].copy()
@@ -495,11 +441,11 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 5. ROOT CAUSE ANALYSIS — Data-driven forensics
 # ---------------------------------------------------------------------------
-st.markdown("### 🔬 Root Cause Analysis: Why Did Alpine Need the 6th Pit?")
+st.markdown("### Root Cause Analysis: Why Did Alpine Need the 6th Pit?")
 st.markdown("*The data tells a story far deeper than 'they stopped one extra time'.*")
 
 # ── 5a. Pace Pressure Chart (V140-V213) ──
-st.markdown("#### 📉 The Pressure Trap (V140 → V213)")
+st.markdown("#### The Pressure Trap (V140 → V213)")
 st.markdown(
     "Around **lap 148-152**, the gap dropped to just **0.4 seconds**. "
     "Under this pressure, Alpine couldn't afford to manage pace — they had to push. "
@@ -552,11 +498,12 @@ fig_pressure.add_trace(go.Scatter(
     hovertemplate="Lap %{x}<br>Gap: %{y:.1f}s<extra></extra>",
 ))
 
-# Annotations
+# Annotations — point to the gap line (yaxis2)
 fig_pressure.add_annotation(
-    x=152, y=-2, text="Gap = 0.4s<br>MAXIMUM PRESSURE",
+    x=152, y=-0.4, yref="y2",
+    text="<b>Gap = 0.4s</b><br>MAXIMUM PRESSURE",
     showarrow=True, arrowhead=2, arrowcolor=PIT_MARKER_COLOR,
-    font=dict(color=PIT_MARKER_COLOR, size=11), ax=0, ay=-40,
+    font=dict(color=PIT_MARKER_COLOR, size=11), ax=60, ay=-50,
 )
 
 fig_pressure = apply_theme(fig_pressure)
@@ -573,7 +520,7 @@ fig_pressure.update_layout(
 st.plotly_chart(fig_pressure, use_container_width=True)
 
 # ── 5b. The Pushing-Too-Hard Evidence ──
-st.markdown("#### 🔥 How Much Did Alpine Over-Push?")
+st.markdown("#### How Much Did Alpine Over-Push?")
 st.markdown(
     "The table below shows Alpine's pace advantage vs BMW in each stint. "
     "**Positive = Alpine was faster than necessary.** "
@@ -616,9 +563,9 @@ push_display["Delta/Lap"] = push_display["pace_delta"].apply(
 push_display["Total Push"] = push_display["cumulative_push"].apply(
     lambda x: f"+{x:.1f}s" if x > 0 else f"{x:.1f}s")
 push_display["Assessment"] = push_display["pace_delta"].apply(
-    lambda x: "🔥 PUSHING HARD" if x > 0.3 else
-              ("✅ Slightly faster" if x > 0 else
-               ("⚠️ BMW catching" if x > -0.3 else "🔴 BMW faster")))
+    lambda x: "PUSHING HARD" if x > 0.3 else
+              ("Slightly faster" if x > 0 else
+               ("BMW catching" if x > -0.3 else "BMW faster")))
 
 st.dataframe(
     push_display[["Stint", "driver", "Laps", "Alpine Avg", "BMW Avg",
@@ -638,7 +585,7 @@ st.warning(
 st.markdown("---")
 
 # ── 5c. The Cause Chain ──
-st.markdown("### 🔗 The Complete Cause Chain")
+st.markdown("### The Complete Cause Chain")
 
 st.markdown("""
 <div class="phase-card">
@@ -688,7 +635,7 @@ projected = actual_gap - pit_cost
 
 st.markdown(f"""
 <div class="verdict-box">
-    <h2>💀 THE VERDICT</h2>
+    <h2>THE VERDICT</h2>
     <p>
         <strong>Result:</strong> P10, +{actual_gap:.1f}s behind BMW #15<br>
         <strong>6th pit cost:</strong> ~{pit_cost:.1f}s (46s stop + slow outlap)<br>
@@ -702,3 +649,5 @@ st.markdown(f"""
     </p>
 </div>
 """, unsafe_allow_html=True)
+
+render_footer(lang)

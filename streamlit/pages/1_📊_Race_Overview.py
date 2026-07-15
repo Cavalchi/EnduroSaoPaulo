@@ -15,20 +15,23 @@ from utils.charts import (
     ALPINE_HIGHLIGHT, BMW_HIGHLIGHT, PIT_MARKER_COLOR,
     GRID_COLOR, PLOT_BG, format_time, format_gap,
 )
+from utils.components import setup_page, render_footer
 
-st.set_page_config(page_title="Race Overview — EnduroMetrics", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Race Overview — 6H São Paulo Analysis", page_icon="📊", layout="wide", initial_sidebar_state="collapsed")
+
+lang = setup_page("overview")
 
 # ---------------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------------
-st.markdown("## 📊 Race Overview")
+st.markdown("## Race Overview")
 st.markdown("*Final classification, hourly position evolution, and race leaders*")
 st.markdown("---")
 
 # ---------------------------------------------------------------------------
 # 1. Final Classification
 # ---------------------------------------------------------------------------
-st.markdown("### 🏆 Final Classification")
+st.markdown("### Final Classification")
 
 cars = get_dim_cars()
 
@@ -79,7 +82,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 2. Position Evolution (Hour by Hour)
 # ---------------------------------------------------------------------------
-st.markdown("### 📈 Position Evolution (Hour by Hour)")
+st.markdown("### Position Evolution (Hour by Hour)")
 
 hourly = get_classification_hourly()
 
@@ -145,7 +148,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 3. Race Leaders — Who led and for how many laps
 # ---------------------------------------------------------------------------
-st.markdown("### 🏎️ Race Leaders")
+st.markdown("### Race Leaders")
 st.markdown("*Cars that led at least 1 lap during the race*")
 
 # Calculate laps led from gap_evolution data
@@ -243,3 +246,5 @@ fig_timeline.update_layout(
 )
 
 st.plotly_chart(fig_timeline, use_container_width=True)
+
+render_footer(lang)

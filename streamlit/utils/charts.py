@@ -12,8 +12,8 @@ import plotly.io as pio
 
 # Primary team colors (key cars)
 TEAM_COLORS = {
-    "15":  "#1E88E5",   # BMW — Vibrant blue
-    "35":  "#0085CA",   # Alpine — Vivid cyan-blue
+    "15":  "#1565C0",   # BMW — Deep blue
+    "35":  "#00BCD4",   # Alpine — Teal/Cyan (distinct from BMW)
     "36":  "#00AEEF",   # Alpine #36 — Lighter cyan
     "51":  "#DC0000",   # Ferrari — Scuderia red
     "83":  "#FF2D2D",   # Ferrari #83 — Lighter red
@@ -35,8 +35,8 @@ TEAM_COLORS = {
 DEFAULT_COLOR = "#8E8E93"
 
 # Special highlight colors
-ALPINE_HIGHLIGHT = "#0085CA"
-BMW_HIGHLIGHT = "#1E88E5"
+ALPINE_HIGHLIGHT = "#00BCD4"
+BMW_HIGHLIGHT = "#1565C0"
 PIT_MARKER_COLOR = "#E63946"
 FCY_COLOR = "#FFD700"
 GRID_COLOR = "#2A2D3A"

@@ -16,13 +16,16 @@ from utils.charts import (
     apply_theme, get_team_color, CLASS_COLORS,
     GRID_COLOR, PLOT_BG, format_time, format_gap,
 )
+from utils.components import setup_page, render_footer
 
-st.set_page_config(page_title="Pace Analysis — EnduroMetrics", page_icon="📈", layout="wide")
+st.set_page_config(page_title="Pace Analysis — 6H São Paulo Analysis", page_icon="📈", layout="wide", initial_sidebar_state="collapsed")
+
+lang = setup_page("pace")
 
 # ---------------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------------
-st.markdown("## 📈 Pace Analysis")
+st.markdown("## Pace Analysis")
 st.markdown("*Deep-dive into lap times, sector performance, and tire degradation*")
 st.markdown("---")
 
@@ -59,7 +62,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 1. Lap Time Scatter Plot
 # ---------------------------------------------------------------------------
-st.markdown("### 🏁 Lap Times")
+st.markdown("### Lap Times")
 
 # Filter options
 show_clean_only = st.checkbox("Show clean laps only (hide pit in/out, FCY, formation)", value=True)
@@ -123,7 +126,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 2. Stint Degradation Analysis
 # ---------------------------------------------------------------------------
-st.markdown("### 📉 Stint Degradation")
+st.markdown("### Stint Degradation")
 st.markdown("*Positive = getting slower (tire degradation). Negative = getting faster (fuel burn / grip improvement).*")
 
 fig_deg = go.Figure()
@@ -175,7 +178,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 3. Sector Analysis
 # ---------------------------------------------------------------------------
-st.markdown("### 🔵🟡🔴 Sector Performance")
+st.markdown("### Sector Performance")
 
 # Calculate best sectors per car (clean laps only)
 clean_laps = laps[laps["is_clean_lap"]].copy()
@@ -283,7 +286,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 4. Speed Analysis
 # ---------------------------------------------------------------------------
-st.markdown("### 🏎️ Speed Analysis")
+st.markdown("### Speed Analysis")
 
 clean_with_speed = clean_laps[clean_laps["top_speed_kph"].notna()].copy()
 
@@ -361,7 +364,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 5. Stint Performance Summary
 # ---------------------------------------------------------------------------
-st.markdown("### 📋 Stint Performance Summary")
+st.markdown("### Stint Performance Summary")
 
 stint_display = stints[stints["car_number"].isin(selected_cars)].copy()
 stint_display["Car"] = stint_display["car_number"].apply(lambda x: f"#{x}")
@@ -382,3 +385,5 @@ st.dataframe(
     hide_index=True,
     height=500,
 )
+
+render_footer(lang)
