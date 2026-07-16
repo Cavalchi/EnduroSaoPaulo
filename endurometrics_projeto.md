@@ -73,28 +73,52 @@ Diretórios da Al Kamel Systems (CSVs Crus de Cronometragem da WEC)
 ## Estrutura de pastas
 
 ```
-endurometrics-pipeline/
-├── docker-compose.yml           # Sobe o banco Postgres + Airflow local
-├── .env.example                 # Modelo de strings de conexão
-├── README.md                    # Documentação técnica de alto impacto em inglês
-├── requirements.txt             # Dependências (pandas, bs4, dbt-postgres, plotly, streamlit, etc.)
-├── dags/
-│   └── wec_pipeline_dag.py      # A DAG que comanda o fluxo de ponta a ponta
+EnduroSaoPaulo/
+├── docker-compose.yml           # Sobe o PostgreSQL 16 (Alpine) com health check
+├── .env / .env.example          # Variáveis de conexão ao banco
+├── README.md                    # Documentação técnica em inglês (case study + quick start)
+├── requirements.txt             # pandas, sqlalchemy, plotly, streamlit, dbt-postgres, etc.
+├── download_race_data.py        # Downloader dos CSVs/PDFs da Al Kamel Systems
+├── extract_pdfs.py              # Extrator PDF → texto (pit stops, lap charts)
+├── alpine_analysis.py           # Script standalone de análise lap-by-lap Alpine #35
+├── db/
+│   └── init.sql                 # Schema PostgreSQL (raw / staging / marts)
+├── data/
+│   ├── race/                    # CSVs e PDFs organizados por hora (01_hour_1 → 06_hour_6)
+│   ├── championship/            # Standings do campeonato
+│   └── 00_event_info/           # Informações do evento
 ├── scraping/
-│   ├── scraper_alkamel.py       # Coleta os CSVs de cronometragem no fiawec.alkamelsystems.com
-│   └── parser_timing.py         # Converte e padroniza formatos de tempo (ex: "1:36.421" -> 96.421)
+│   └── load_to_postgres.py      # CSV/PDF → PostgreSQL loader (8000+ linhas de laps, 184 pits, 210 classification)
 ├── dbt/
 │   ├── dbt_project.yml
+│   ├── profiles.yml
 │   └── models/
+│       ├── sources.yml          # Definição das raw tables (laps, classification, pit_stops)
 │       ├── staging/
-│       │   ├── stg_wec_laps.sql # Limpeza de voltas, remoção de nulos e tipagem correta
-│       │   └── stg_wec_pits.sql # Janelas, marcas temporais e durações de paradas
+│       │   ├── stg_laps.sql         # Limpeza + is_clean_lap flag + conversão de tipos
+│       │   ├── stg_pit_stops.sql    # Normalização de pit stops com driver change detection
+│       │   ├── stg_classification.sql # Classificação hora a hora com gaps numéricos
+│       │   └── schema.yml
 │       └── marts/
-│           ├── race_stints.sql  # Identifica e agrupa sequências de voltas entre pit stops por carro
-│           ├── team_pace.sql    # Ritmo de corrida puro filtrando Safety Car e Full Course Yellow
-│           └── pit_strategy.sql # Análise comparativa de estratégia de paradas por equipe
-└── app/
-    └── streamlit_dashboard.py   # Dashboard de análise visual com Plotly interativo
+│           ├── dim_cars.sql         # Dimensão: equipe, posição final, resumo de pits
+│           ├── fct_stints.sql       # Fato: stints com pace, degradação, FCY laps
+│           ├── fct_gap_evolution.sql # Fato: gap lap-a-lap ao líder e à BMW #15
+│           ├── fct_pit_strategy.sql # Fato: comparativo de estratégia Hypercar
+│           └── schema.yml
+└── streamlit/
+    ├── .streamlit/config.toml   # Tema dark + porta 8501
+    ├── app.py                   # Landing page (hero, stats, case study preview)
+    ├── pages/
+    │   ├── 1_📊_Race_Overview.py    # Classificação, evolução por hora, líderes
+    │   ├── 2_⛽_Pit_Strategy.py     # Timeline de pits, comparativo, durações
+    │   ├── 3_🔍_Alpine_Case_Study.py # Gap evolution, root cause, what-if, veredicto
+    │   └── 4_📈_Pace_Analysis.py    # Lap times, degradação, setores, velocidade
+    └── utils/
+        ├── charts.py            # Paleta de cores (17 carros), tema Plotly, formatadores
+        ├── components.py        # Header, footer, CSS glassmorphism, setup_page()
+        ├── db.py                # SQLAlchemy engine, queries aos marts e staging
+        ├── i18n.py              # Internacionalização (7 idiomas: EN, PT, IT, DE, ES, FR, JA)
+        └── icons.py             # Biblioteca SVG inline (Lucide-style, sem emojis)
 ```
 
 ---

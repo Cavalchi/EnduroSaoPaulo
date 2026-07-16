@@ -11,13 +11,14 @@ import plotly.graph_objects as go
 import pandas as pd
 import numpy as np
 
-from utils.db import get_gap_evolution, get_stints, get_pit_stops_raw, get_dim_cars
+from utils.db import get_gap_evolution, get_stints, get_pit_stops_raw, get_dim_cars, query, SCHEMA_STAGING, SCHEMA_MARTS
 from utils.charts import (
     apply_theme, get_team_color, ALPINE_HIGHLIGHT, BMW_HIGHLIGHT,
     PIT_MARKER_COLOR, FCY_COLOR, GRID_COLOR, PLOT_BG,
     format_time, format_gap,
 )
 from utils.components import setup_page, render_footer
+from utils.i18n import t
 
 st.set_page_config(page_title="Alpine Case Study — 6H São Paulo Analysis", page_icon="🔍", layout="wide", initial_sidebar_state="collapsed")
 
@@ -31,44 +32,42 @@ gap_alpine = get_gap_evolution(["35"])
 gap_bmw = get_gap_evolution(["15"])
 stints_alpine = get_stints(["35"])
 stints_bmw = get_stints(["15"])
-pits_alpine = get_pit_stops_raw()
-pits_alpine = pits_alpine[pits_alpine["car_number"] == "35"].sort_values("stop_number")
-pits_bmw = get_pit_stops_raw()
-pits_bmw = pits_bmw[pits_bmw["car_number"] == "15"].sort_values("stop_number")
+all_pits = get_pit_stops_raw()
+pits_alpine = all_pits[all_pits["car_number"] == "35"].sort_values("stop_number")
+pits_bmw = all_pits[all_pits["car_number"] == "15"].sort_values("stop_number")
 cars = get_dim_cars()
 
 # ---------------------------------------------------------------------------
 # Hero
 # ---------------------------------------------------------------------------
-st.markdown("""
+st.markdown(f"""
 <div class="alpine-hero">
-    <h2>Alpine A424 #35 — The Race That Got Away</h2>
-    <p>Led 102 of 242 laps. Finished P10, +57 seconds behind the winner.
-    A data-driven autopsy of one of the most dramatic strategy collapses in WEC 2026.</p>
+    <h2>{t('cs_hero_title', lang)}</h2>
+    <p>{t('cs_hero_text', lang)}</p>
 </div>
 """, unsafe_allow_html=True)
 
 # Key metrics row
 c1, c2, c3, c4, c5 = st.columns(5)
 with c1:
-    st.metric("Laps Led", "102", "Most in the race")
+    st.metric(t("ro_laps_led", lang), "102", t("cs_most_race", lang))
 with c2:
-    st.metric("Final Position", "P10", "+57.0s")
+    st.metric(t("cs_final_pos", lang), "P10", "+57.0s")
 with c3:
-    st.metric("Pit Stops", "6", "1 more than rivals", delta_color="inverse")
+    st.metric(t("ro_pit_stops", lang), "6", t("cs_one_more", lang), delta_color="inverse")
 with c4:
-    st.metric("Total Pit Time", format_time(428.3), "+40.8s vs P1", delta_color="inverse")
+    st.metric(t("cs_total_pit", lang), format_time(428.3), "+40.8s vs P1", delta_color="inverse")
 with c5:
     best_lap = stints_alpine["best_lap_s"].min()
-    st.metric("Best Lap", format_time(best_lap), "2nd fastest theoretical")
+    st.metric(t("pa_best_lap", lang), format_time(best_lap), t("cs_2nd_fastest", lang))
 
 st.markdown("---")
 
 # ---------------------------------------------------------------------------
 # 1. THE MAIN CHART — Gap Evolution Alpine #35 vs BMW #15
 # ---------------------------------------------------------------------------
-st.markdown("### Gap Evolution: Alpine #35 vs BMW #15")
-st.markdown("*Negative = Alpine AHEAD. The moment the gap turns positive, Alpine loses the race.*")
+st.markdown(f"### {t('cs_gap_title', lang)}")
+st.markdown(f"*{t('cs_gap_sub', lang)}*")
 
 fig_gap = go.Figure()
 
@@ -100,14 +99,14 @@ fig_gap.add_hline(
 # Shade regions: Alpine leading (below 0) vs BMW leading (above 0)
 # Add subtle annotations for who's leading
 fig_gap.add_annotation(
-    x=120, y=-12,
+    x=80, y=-25,
     text="← ALPINE LEADS",
     showarrow=False,
     font=dict(color=ALPINE_HIGHLIGHT, size=11, family="Inter"),
     opacity=0.6,
 )
 fig_gap.add_annotation(
-    x=230, y=45,
+    x=235, y=80,
     text="BMW LEADS →",
     showarrow=False,
     font=dict(color=BMW_HIGHLIGHT, size=11, family="Inter"),
@@ -155,7 +154,7 @@ for i, lap in enumerate(bmw_pit_laps):
         hovertemplate=f"<b>BMW #15 PIT #{i+1}</b><br>Lap {lap}<extra></extra>",
     ))
 
-# Fatal pit annotation
+# Fatal pit annotation — arrow points UP and to the RIGHT (away from what-if line)
 if len(alpine_pit_laps) >= 6:
     fatal_lap = alpine_pit_laps[5]
     fatal_gap = gap_alpine.loc[gap_alpine["lap_number"] == fatal_lap, "gap_to_bmw15_s"].values[0]
@@ -166,8 +165,8 @@ if len(alpine_pit_laps) >= 6:
         arrowhead=2,
         arrowsize=1.5,
         arrowcolor=PIT_MARKER_COLOR,
-        ax=80, ay=-60,
-        font=dict(color=PIT_MARKER_COLOR, size=12),
+        ax=90, ay=-80,
+        font=dict(color=PIT_MARKER_COLOR, size=11),
         bordercolor=PIT_MARKER_COLOR,
         borderwidth=1,
         borderpad=6,
@@ -196,7 +195,7 @@ if len(alpine_pit_laps) >= 6:
         ),
     ))
 
-    # Final what-if annotation
+    # Final what-if annotation — positioned LEFT of the endpoint (away from fatal pit)
     final_projected = whatif_data.iloc[-1]["projected_gap"]
     fig_gap.add_annotation(
         x=242, y=final_projected,
@@ -204,8 +203,8 @@ if len(alpine_pit_laps) >= 6:
         showarrow=True,
         arrowhead=2,
         arrowcolor="#4CAF50",
-        ax=-70, ay=-30,
-        font=dict(color="#4CAF50", size=12),
+        ax=-90, ay=50,
+        font=dict(color="#4CAF50", size=11),
         bordercolor="#4CAF50",
         borderwidth=1,
         borderpad=6,
@@ -244,7 +243,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 2. Race Phases — Narrative
 # ---------------------------------------------------------------------------
-st.markdown("### Race Phases — The Complete Story")
+st.markdown(f"### {t('cs_phases_title', lang)}")
 
 phase_col1, phase_col2, phase_col3 = st.columns(3)
 
@@ -286,7 +285,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 3. Stint Comparison Table
 # ---------------------------------------------------------------------------
-st.markdown("### Stint-by-Stint Comparison")
+st.markdown(f"### {t('cs_stint_comparison', lang)}")
 
 tab_alpine, tab_bmw, tab_sidebyside = st.tabs(["Alpine #35", "BMW #15", "Side by Side"])
 
@@ -377,7 +376,7 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 4. Lap-by-Lap Pace Overlay
 # ---------------------------------------------------------------------------
-st.markdown("### Lap-by-Lap Pace: Alpine #35 vs BMW #15")
+st.markdown(f"### {t('cs_lap_pace', lang)}")
 
 gap_alpine_clean = gap_alpine[gap_alpine["is_clean_lap"]].copy()
 gap_bmw_clean = gap_bmw[gap_bmw["is_clean_lap"]].copy()
@@ -441,8 +440,8 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 5. ROOT CAUSE ANALYSIS — Data-driven forensics
 # ---------------------------------------------------------------------------
-st.markdown("### Root Cause Analysis: Why Did Alpine Need the 6th Pit?")
-st.markdown("*The data tells a story far deeper than 'they stopped one extra time'.*")
+st.markdown(f"### {t('cs_root_cause', lang)}")
+st.markdown(f"*{t('cs_root_cause_sub', lang)}*")
 
 # ── 5a. Pace Pressure Chart (V140-V213) ──
 st.markdown("#### The Pressure Trap (V140 → V213)")
@@ -452,9 +451,8 @@ st.markdown(
     "Meanwhile, BMW knew they'd retake the lead at the next pit window and could cruise."
 )
 
-from utils.db import query
 
-pressure_data = query("""
+pressure_data = query(f"""
     SELECT
         l35.lap_number,
         l35.lap_time_s as alpine_pace,
@@ -462,10 +460,10 @@ pressure_data = query("""
         (l15.lap_time_s - l35.lap_time_s) as delta,
         g35.gap_to_bmw15_s as gap,
         l35.driver_name as alpine_driver
-    FROM staging_staging.stg_laps l35
-    JOIN staging_staging.stg_laps l15
+    FROM {SCHEMA_STAGING}.stg_laps l35
+    JOIN {SCHEMA_STAGING}.stg_laps l15
         ON l35.lap_number = l15.lap_number AND l15.car_number = '15'
-    JOIN staging_marts.fct_gap_evolution g35
+    JOIN {SCHEMA_MARTS}.fct_gap_evolution g35
         ON g35.car_number = '35' AND g35.lap_number = l35.lap_number
     WHERE l35.car_number = '35'
       AND l35.lap_number BETWEEN 140 AND 213
@@ -527,7 +525,7 @@ st.markdown(
     "Every tenth of a second faster burns more fuel on a wet track."
 )
 
-push_data = query("""
+push_data = query(f"""
     WITH stint_comparison AS (
         SELECT
             s35.stint_number, s35.driver,
@@ -535,11 +533,11 @@ push_data = query("""
             s35.avg_pace_s as alpine_avg,
             s35.best_lap_s as alpine_best,
             (SELECT avg(l15.lap_time_s)
-             FROM staging_staging.stg_laps l15
+             FROM {SCHEMA_STAGING}.stg_laps l15
              WHERE l15.car_number = '15' AND l15.is_clean_lap
                AND l15.lap_number BETWEEN s35.stint_start_lap AND s35.stint_end_lap
             ) as bmw_avg_same_laps
-        FROM staging_marts.fct_stints s35
+        FROM {SCHEMA_MARTS}.fct_stints s35
         WHERE s35.car_number = '35'
     )
     SELECT stint_number, driver, stint_start_lap, stint_end_lap,
@@ -585,7 +583,7 @@ st.warning(
 st.markdown("---")
 
 # ── 5c. The Cause Chain ──
-st.markdown("### The Complete Cause Chain")
+st.markdown(f"### {t('cs_cause_chain', lang)}")
 
 st.markdown("""
 <div class="phase-card">

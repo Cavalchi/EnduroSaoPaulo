@@ -6,21 +6,133 @@ models:
     config:
       materialized: table
       schema: marts
+    columns:
+      - name: car_number
+        description: "Car number identifier (e.g. '35', '15', '007')"
+      - name: team
+        description: "Team name"
+      - name: class
+        description: "Car class: HYPERCAR or LMGT3"
+      - name: manufacturer
+        description: "Car manufacturer"
+      - name: num_drivers
+        description: "Number of distinct drivers who drove this car"
+      - name: drivers
+        description: "Comma-separated list of driver names"
+      - name: final_position
+        description: "Final classification position (from hour 6)"
+      - name: total_laps
+        description: "Total laps completed in the race"
+      - name: gap_first
+        description: "Gap to race winner as raw string"
+      - name: total_pit_stops
+        description: "Total number of pit stops made"
+      - name: total_pit_time_s
+        description: "Total time spent in pit lane (seconds)"
+      - name: driver_changes
+        description: "Number of pit stops with a driver change"
 
   - name: fct_stints
     description: "Race stints (sequences between pit stops) with pace and degradation stats"
     config:
       materialized: table
       schema: marts
+    columns:
+      - name: car_number
+        description: "Car number identifier"
+      - name: stint_number
+        description: "Sequential stint number per car (starts at 1)"
+      - name: driver
+        description: "Primary driver during this stint"
+      - name: team
+        description: "Team name"
+      - name: class
+        description: "Car class: HYPERCAR or LMGT3"
+      - name: stint_start_lap
+        description: "First lap number of the stint"
+      - name: stint_end_lap
+        description: "Last lap number of the stint"
+      - name: total_laps
+        description: "Total laps in this stint"
+      - name: clean_laps
+        description: "Number of clean racing laps (no FCY, no pit, no outlier)"
+      - name: avg_pace_s
+        description: "Average clean lap time in seconds"
+      - name: best_lap_s
+        description: "Fastest clean lap time in seconds"
+      - name: worst_lap_s
+        description: "Slowest clean lap time in seconds"
+      - name: fcy_laps
+        description: "Number of laps under Full Course Yellow in this stint"
+      - name: pit_exit_time_s
+        description: "Pit lane time on the pit-out lap (seconds), null if no pit"
+      - name: avg_first_3_s
+        description: "Average of the first 3 clean laps (for degradation calc)"
+      - name: avg_last_3_s
+        description: "Average of the last 3 clean laps (for degradation calc)"
+      - name: degradation_s
+        description: "Tire degradation: avg_last_3 - avg_first_3 (positive = slower)"
 
   - name: fct_gap_evolution
     description: "Lap-by-lap gap evolution for all cars (key for Alpine case study)"
     config:
       materialized: table
       schema: marts
+    columns:
+      - name: car_number
+        description: "Car number identifier"
+      - name: lap_number
+        description: "Sequential lap number"
+      - name: driver_name
+        description: "Driver on this lap"
+      - name: lap_time_s
+        description: "Lap time in seconds"
+      - name: flag
+        description: "Flag status: GF=Green, FCY=Full Course Yellow"
+      - name: is_clean_lap
+        description: "True if lap is a valid racing lap"
+      - name: is_pit_in
+        description: "True if car entered pit on this lap"
+      - name: is_pit_out
+        description: "True if car exited pit on this lap"
+      - name: team
+        description: "Team name"
+      - name: class
+        description: "Car class"
+      - name: cumulative_s
+        description: "Cumulative race time in seconds"
+      - name: gap_to_leader_s
+        description: "Gap to the race leader in seconds (per lap)"
+      - name: gap_to_bmw15_s
+        description: "Gap to BMW #15 in seconds (for Alpine case study)"
 
   - name: fct_pit_strategy
     description: "Pit stop strategy comparison for Hypercar class"
     config:
       materialized: table
       schema: marts
+    columns:
+      - name: car_number
+        description: "Car number identifier"
+      - name: team
+        description: "Team name"
+      - name: class
+        description: "Car class (filtered to HYPERCAR)"
+      - name: final_position
+        description: "Final classification position"
+      - name: total_pit_stops
+        description: "Total number of pit stops"
+      - name: driver_changes
+        description: "Number of driver changes during pit stops"
+      - name: total_pit_time_s
+        description: "Total time spent in pit lane (seconds)"
+      - name: avg_pit_duration_s
+        description: "Average pit stop duration (seconds)"
+      - name: fastest_pit_s
+        description: "Fastest individual pit stop (seconds)"
+      - name: slowest_pit_s
+        description: "Slowest individual pit stop (seconds)"
+      - name: pit_time_delta_vs_p1_s
+        description: "Difference in total pit time vs race winner (seconds)"
+      - name: total_laps
+        description: "Total laps completed"

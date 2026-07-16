@@ -17,6 +17,7 @@ st.set_page_config(
 
 from utils.components import setup_page, render_footer
 from utils.i18n import t
+from utils.icons import icon_search, icon_trophy, icon_cloud_rain
 
 # ── Setup ──
 lang = setup_page("home")
@@ -50,7 +51,7 @@ for col, (num, label) in zip(cols, stats):
 
 st.markdown("---")
 
-svg_search = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00BCD4" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>'
+svg_search = icon_search(22, '#00BCD4')
 st.markdown(f"""
 <div class="case-study-box">
     <h3>{svg_search} {t('case_study_title', lang)}</h3>
@@ -65,8 +66,8 @@ st.markdown(f"""
 st.markdown("")
 
 # ── Race Winner + Conditions ──
-svg_trophy = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'
-svg_cloud = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64B5F6" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/></svg>'
+svg_trophy = icon_trophy(20, '#FFD700')
+svg_cloud = icon_cloud_rain(20, '#64B5F6')
 
 col_a, col_b = st.columns(2, gap="medium")
 

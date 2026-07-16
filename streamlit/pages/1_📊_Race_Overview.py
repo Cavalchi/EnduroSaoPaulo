@@ -16,6 +16,7 @@ from utils.charts import (
     GRID_COLOR, PLOT_BG, format_time, format_gap,
 )
 from utils.components import setup_page, render_footer
+from utils.i18n import t
 
 st.set_page_config(page_title="Race Overview — 6H São Paulo Analysis", page_icon="📊", layout="wide", initial_sidebar_state="collapsed")
 
@@ -24,14 +25,14 @@ lang = setup_page("overview")
 # ---------------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------------
-st.markdown("## Race Overview")
-st.markdown("*Final classification, hourly position evolution, and race leaders*")
+st.markdown(f"## {t('ro_title', lang)}")
+st.markdown(f"*{t('ro_subtitle', lang)}*")
 st.markdown("---")
 
 # ---------------------------------------------------------------------------
 # 1. Final Classification
 # ---------------------------------------------------------------------------
-st.markdown("### Final Classification")
+st.markdown(f"### {t('ro_classification', lang)}")
 
 cars = get_dim_cars()
 
@@ -39,18 +40,21 @@ cars = get_dim_cars()
 hyper = cars[cars["class"] == "HYPERCAR"].copy()
 gt3 = cars[cars["class"] == "LMGT3"].copy()
 
-tab_hyper, tab_gt3, tab_all = st.tabs(["Hypercar", "LMGT3", "All Classes"])
+tab_hyper, tab_gt3, tab_all = st.tabs(["Hypercar", "LMGT3", t("ro_all_classes", lang)])
 
 def style_classification(df):
     """Prepare classification dataframe for display."""
     display_df = df[["final_position", "car_number", "team", "drivers", "total_laps",
                       "gap_first", "total_pit_stops", "total_pit_time_s"]].copy()
-    display_df.columns = ["Pos", "Car #", "Team", "Drivers", "Laps", "Gap",
-                           "Pit Stops", "Pit Time (s)"]
-    display_df["Pit Time (s)"] = display_df["Pit Time (s)"].apply(
+    display_df.columns = [t("ro_pos", lang), t("ro_car", lang), t("ro_team", lang),
+                           t("ro_drivers", lang), t("ro_laps", lang), t("ro_gap", lang),
+                           t("ro_pit_stops", lang), t("ro_pit_time", lang)]
+    pit_time_col = t("ro_pit_time", lang)
+    display_df[pit_time_col] = display_df[pit_time_col].apply(
         lambda x: format_time(x) if pd.notna(x) else "—"
     )
-    display_df["Gap"] = display_df["Gap"].fillna("WINNER")
+    gap_col = t("ro_gap", lang)
+    display_df[gap_col] = display_df[gap_col].fillna(t("ro_winner", lang))
     return display_df
 
 with tab_hyper:
@@ -82,23 +86,23 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 2. Position Evolution (Hour by Hour)
 # ---------------------------------------------------------------------------
-st.markdown("### Position Evolution (Hour by Hour)")
+st.markdown(f"### {t('ro_position_evolution', lang)}")
 
 hourly = get_classification_hourly()
 
 # Focus selector
-focus_options = ["Top 5 Hypercar", "Alpine vs BMW", "All Hypercar", "Custom"]
-focus = st.selectbox("Focus", focus_options, index=0)
+focus_options = [t("ro_top5", lang), t("ro_alpine_bmw", lang), t("ro_all_hyper", lang), t("ro_custom", lang)]
+focus = st.selectbox(t("ro_focus", lang), focus_options, index=0)
 
-if focus == "Top 5 Hypercar":
+if focus == t("ro_top5", lang):
     highlight_cars = ["15", "51", "12", "38", "83"]
-elif focus == "Alpine vs BMW":
+elif focus == t("ro_alpine_bmw", lang):
     highlight_cars = ["35", "36", "15", "20"]
-elif focus == "All Hypercar":
+elif focus == t("ro_all_hyper", lang):
     highlight_cars = hyper["car_number"].tolist()
 else:
     all_cars = sorted(cars["car_number"].unique().tolist())
-    highlight_cars = st.multiselect("Select cars", all_cars, default=["35", "15"])
+    highlight_cars = st.multiselect(t("ro_select_cars", lang), all_cars, default=["35", "15"])
 
 fig_pos = go.Figure()
 
@@ -134,11 +138,11 @@ fig_pos.update_layout(
     height=550,
     yaxis=dict(
         autorange="reversed",
-        title="Position",
+        title=t("ro_position", lang),
         dtick=1,
         range=[0.5, 20.5],
     ),
-    xaxis=dict(title="Hour", dtick=1),
+    xaxis=dict(title=t("ro_hour", lang), dtick=1),
 )
 
 st.plotly_chart(fig_pos, use_container_width=True)
@@ -148,8 +152,8 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 3. Race Leaders — Who led and for how many laps
 # ---------------------------------------------------------------------------
-st.markdown("### Race Leaders")
-st.markdown("*Cars that led at least 1 lap during the race*")
+st.markdown(f"### {t('ro_leaders', lang)}")
+st.markdown(f"*{t('ro_leaders_sub', lang)}*")
 
 # Calculate laps led from gap_evolution data
 gap_data = get_gap_evolution()
@@ -162,6 +166,8 @@ laps_led = leader_per_lap.groupby(["car_number", "team"]).size().reset_index(nam
 laps_led = laps_led.sort_values("laps_led", ascending=True)
 
 fig_leaders = go.Figure()
+
+laps_led_label = t("ro_laps_led", lang)
 
 fig_leaders.add_trace(go.Bar(
     y=[f"#{row['car_number']} {row['team']}" for _, row in laps_led.iterrows()],
@@ -180,7 +186,7 @@ fig_leaders.add_trace(go.Bar(
 fig_leaders = apply_theme(fig_leaders)
 fig_leaders.update_layout(
     height=max(300, len(laps_led) * 55),
-    xaxis=dict(title="Laps Led", showgrid=True),
+    xaxis=dict(title=laps_led_label, showgrid=True),
     yaxis=dict(title=""),
     showlegend=False,
     margin=dict(l=250),
@@ -189,8 +195,8 @@ fig_leaders.update_layout(
 st.plotly_chart(fig_leaders, use_container_width=True)
 
 # Leader sequence timeline
-st.markdown("#### Leader Sequence Timeline")
-st.markdown("*Which car was leading on each lap*")
+st.markdown(f"#### {t('ro_leader_timeline', lang)}")
+st.markdown(f"*{t('ro_leader_timeline_sub', lang)}*")
 
 leader_timeline = leader_per_lap.copy()
 leader_timeline["label"] = leader_timeline["car_number"].apply(lambda x: f"#{x}")
@@ -238,7 +244,7 @@ for car in leader_timeline["car_number"].unique():
 fig_timeline = apply_theme(fig_timeline)
 fig_timeline.update_layout(
     height=250,
-    xaxis=dict(title="Lap Number", range=[0, 245]),
+    xaxis=dict(title=t("ro_lap_number", lang), range=[0, 245]),
     yaxis=dict(title=""),
     barmode="stack",
     showlegend=False,

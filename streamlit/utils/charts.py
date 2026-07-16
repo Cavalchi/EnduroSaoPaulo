@@ -117,7 +117,7 @@ def apply_theme(fig: go.Figure) -> go.Figure:
 
 def format_time(seconds: float) -> str:
     """Format seconds to m:ss.mmm race timing format."""
-    if seconds is None or seconds <= 0:
+    if seconds is None or seconds < 0:
         return "—"
     minutes = int(seconds // 60)
     secs = seconds % 60

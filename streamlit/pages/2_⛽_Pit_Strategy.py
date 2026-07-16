@@ -17,6 +17,7 @@ from utils.charts import (
     GRID_COLOR, format_time, format_gap,
 )
 from utils.components import setup_page, render_footer
+from utils.i18n import t
 
 st.set_page_config(page_title="Pit Strategy — 6H São Paulo Analysis", page_icon="⛽", layout="wide", initial_sidebar_state="collapsed")
 
@@ -25,8 +26,8 @@ lang = setup_page("strategy")
 # ---------------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------------
-st.markdown("## Pit Strategy Comparison")
-st.markdown("*How pit stop strategy defined the race outcome*")
+st.markdown(f"## {t('ps_title', lang)}")
+st.markdown(f"*{t('ps_subtitle', lang)}*")
 st.markdown("---")
 
 # ---------------------------------------------------------------------------
@@ -39,37 +40,38 @@ cars = get_dim_cars()
 # ---------------------------------------------------------------------------
 # Key Metrics
 # ---------------------------------------------------------------------------
-st.markdown("### Hypercar Pit Strategy Overview")
+st.markdown(f"### {t('ps_overview', lang)}")
 
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
     avg_stops = strategy["total_pit_stops"].mean()
-    st.metric("Avg Pit Stops", f"{avg_stops:.1f}", help="Average across all Hypercar entries")
+    st.metric(t("ps_avg_stops", lang), f"{avg_stops:.1f}")
 
 with col2:
     avg_time = strategy["total_pit_time_s"].mean()
-    st.metric("Avg Total Pit Time", format_time(avg_time))
+    st.metric(t("ps_avg_time", lang), format_time(avg_time))
 
 with col3:
     fastest = strategy["fastest_pit_s"].min()
     fastest_car = strategy.loc[strategy["fastest_pit_s"].idxmin(), "car_number"]
-    st.metric("Fastest Single Pit", format_time(fastest), f"#{fastest_car}")
+    st.metric(t("ps_fastest", lang), format_time(fastest), f"#{fastest_car}")
 
 with col4:
     alpine_delta = strategy.loc[strategy["car_number"] == "35", "pit_time_delta_vs_p1_s"].values[0]
-    st.metric("Alpine #35 Δ vs P1", f"+{alpine_delta:.1f}s", delta=f"{alpine_delta:.0f}s penalty", delta_color="inverse")
+    st.metric(t("ps_alpine_delta", lang), f"+{alpine_delta:.1f}s", delta=f"{alpine_delta:.0f}s {t('ps_penalty', lang)}", delta_color="inverse")
 
 st.markdown("---")
 
 # ---------------------------------------------------------------------------
 # 1. Total Pit Time — Horizontal Bar Chart
 # ---------------------------------------------------------------------------
-st.markdown("### Total Pit Time by Car")
+st.markdown(f"### {t('ps_total_time', lang)}")
 
 # Filter out Toyota #8 (extreme outlier with 23min pit)
 strategy_clean = strategy[strategy["car_number"] != "8"].copy()
 strategy_clean = strategy_clean.sort_values("total_pit_time_s", ascending=True)
+st.caption(f"ℹ️ {t('ps_toyota_note', lang)}")
 
 fig_pit_time = go.Figure()
 
@@ -82,8 +84,8 @@ fig_pit_time.add_trace(go.Bar(
         line=dict(width=0),
     ),
     text=[
-        f"{format_time(t)}  ({int(s)} stops)"
-        for t, s in zip(strategy_clean["total_pit_time_s"], strategy_clean["total_pit_stops"])
+        f"{format_time(t_val)}  ({int(s)} stops)"
+        for t_val, s in zip(strategy_clean["total_pit_time_s"], strategy_clean["total_pit_stops"])
     ],
     textposition="outside",
     textfont=dict(size=11, color="#B0B0B0"),
@@ -106,7 +108,7 @@ fig_pit_time.add_vline(
 fig_pit_time = apply_theme(fig_pit_time)
 fig_pit_time.update_layout(
     height=max(400, len(strategy_clean) * 42),
-    xaxis=dict(title="Total Pit Time (seconds)"),
+    xaxis=dict(title=t("ps_duration_s", lang)),
     yaxis=dict(title=""),
     showlegend=False,
     margin=dict(l=250, r=120),
@@ -119,8 +121,8 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 2. Pit Stop Timeline — When each Hypercar stopped
 # ---------------------------------------------------------------------------
-st.markdown("### Pit Stop Timeline")
-st.markdown("*When each car made their pit stops during the race*")
+st.markdown(f"### {t('ps_timeline', lang)}")
+st.markdown(f"*{t('ps_timeline_sub', lang)}*")
 
 # Get pit entry laps from gap evolution
 gap_all = get_gap_evolution()
@@ -175,7 +177,7 @@ if len(alpine_6th) >= 6:
 fig_timeline = apply_theme(fig_timeline)
 fig_timeline.update_layout(
     height=650,
-    xaxis=dict(title="Lap Number", range=[0, 245]),
+    xaxis=dict(title=t("ro_lap_number", lang), range=[0, 245]),
     yaxis=dict(title=""),
     showlegend=False,
     margin=dict(l=100),
@@ -188,11 +190,11 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 3. Pit Stop Duration Breakdown
 # ---------------------------------------------------------------------------
-st.markdown("### Individual Pit Stop Durations")
+st.markdown(f"### {t('ps_durations', lang)}")
 
 # Car selector
 selected_cars = st.multiselect(
-    "Select cars to compare",
+    t("ps_select_compare", lang),
     sorted(hyper_cars),
     default=["15", "35", "51"],
     format_func=lambda x: f"#{x} — {cars.loc[cars['car_number']==x, 'team'].values[0]}",
@@ -213,7 +215,7 @@ if selected_cars:
                 color=get_team_color(car),
                 line=dict(width=1, color="rgba(255,255,255,0.1)"),
             ),
-            text=[format_time(t) for t in car_pits["pit_duration_s"]],
+            text=[format_time(t_val) for t_val in car_pits["pit_duration_s"]],
             textposition="outside",
             textfont=dict(size=10),
             hovertemplate=(
@@ -228,14 +230,14 @@ if selected_cars:
     fig_pits.update_layout(
         height=450,
         barmode="group",
-        xaxis=dict(title="Pit Stop"),
-        yaxis=dict(title="Duration (seconds)"),
+        xaxis=dict(title=t("ps_pit_stop", lang)),
+        yaxis=dict(title=t("ps_duration_s", lang)),
     )
 
     st.plotly_chart(fig_pits, use_container_width=True)
 
     # Driver changes table
-    st.markdown("#### Driver Rotations")
+    st.markdown(f"#### {t('ps_rotations', lang)}")
 
     for car in selected_cars:
         car_pits = pit_raw[pit_raw["car_number"] == car].sort_values("stop_number")
@@ -244,17 +246,20 @@ if selected_cars:
         with st.expander(f"#{car} — {team}", expanded=(car == "35")):
             display_pits = car_pits[["stop_number", "driver_in", "driver_out",
                                       "pit_duration_s", "cumulative_s"]].copy()
-            display_pits.columns = ["Stop #", "Driver In", "Driver Out",
-                                     "Duration (s)", "Cumulative (s)"]
-            display_pits["Duration"] = display_pits["Duration (s)"].apply(format_time)
-            display_pits["Cumulative"] = display_pits["Cumulative (s)"].apply(format_time)
-            display_pits["Driver Change"] = display_pits.apply(
-                lambda r: "Yes" if r["Driver In"] != r["Driver Out"] else "—",
+            display_pits.columns = [t("ps_stop_n", lang), t("ps_driver_in", lang),
+                                     t("ps_driver_out", lang), f"{t('ps_duration', lang)} (s)",
+                                     f"{t('ps_cumulative', lang)} (s)"]
+            dur_col = f"{t('ps_duration', lang)} (s)"
+            cum_col = f"{t('ps_cumulative', lang)} (s)"
+            display_pits[t("ps_duration", lang)] = display_pits[dur_col].apply(format_time)
+            display_pits[t("ps_cumulative", lang)] = display_pits[cum_col].apply(format_time)
+            display_pits[t("ps_driver_change", lang)] = display_pits.apply(
+                lambda r: t("ps_yes", lang) if r[t("ps_driver_in", lang)] != r[t("ps_driver_out", lang)] else "—",
                 axis=1
             )
             st.dataframe(
-                display_pits[["Stop #", "Driver In", "Driver Out", "Duration",
-                               "Cumulative", "Driver Change"]],
+                display_pits[[t("ps_stop_n", lang), t("ps_driver_in", lang), t("ps_driver_out", lang),
+                               t("ps_duration", lang), t("ps_cumulative", lang), t("ps_driver_change", lang)]],
                 use_container_width=True,
                 hide_index=True,
             )
@@ -264,25 +269,36 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 # 4. Strategy Summary Table
 # ---------------------------------------------------------------------------
-st.markdown("### Strategy Comparison Table")
+st.markdown(f"### {t('ps_strategy_table', lang)}")
 
 display_strat = strategy_clean[["final_position", "car_number", "team",
                                  "total_pit_stops", "total_pit_time_s",
                                  "avg_pit_duration_s", "fastest_pit_s",
                                  "slowest_pit_s", "pit_time_delta_vs_p1_s"]].copy()
-display_strat.columns = ["Pos", "Car #", "Team", "Stops", "Total Time (s)",
-                           "Avg Duration (s)", "Fastest (s)", "Slowest (s)", "Δ vs P1 (s)"]
-display_strat["Total Time"] = display_strat["Total Time (s)"].apply(format_time)
-display_strat["Avg"] = display_strat["Avg Duration (s)"].apply(format_time)
-display_strat["Fastest"] = display_strat["Fastest (s)"].apply(format_time)
-display_strat["Slowest"] = display_strat["Slowest (s)"].apply(format_time)
-display_strat["Δ vs P1"] = display_strat["Δ vs P1 (s)"].apply(
+display_strat.columns = [t("ro_pos", lang), t("ro_car", lang), t("ro_team", lang),
+                           t("ps_stops", lang), f"{t('ps_total', lang)} (s)",
+                           f"{t('ps_avg', lang)} (s)", f"{t('ps_fastest_col', lang)} (s)",
+                           f"{t('ps_slowest', lang)} (s)", f"{t('ps_delta_p1', lang)} (s)"]
+
+total_col = f"{t('ps_total', lang)} (s)"
+avg_col = f"{t('ps_avg', lang)} (s)"
+fast_col = f"{t('ps_fastest_col', lang)} (s)"
+slow_col = f"{t('ps_slowest', lang)} (s)"
+delta_col = f"{t('ps_delta_p1', lang)} (s)"
+
+display_strat[t("ps_total", lang)] = display_strat[total_col].apply(format_time)
+display_strat[t("ps_avg", lang)] = display_strat[avg_col].apply(format_time)
+display_strat[t("ps_fastest_col", lang)] = display_strat[fast_col].apply(format_time)
+display_strat[t("ps_slowest", lang)] = display_strat[slow_col].apply(format_time)
+display_strat[t("ps_delta_p1", lang)] = display_strat[delta_col].apply(
     lambda x: f"+{x:.1f}s" if x > 0 else ("—" if x == 0 else f"{x:.1f}s")
 )
 
+pos_col = t("ro_pos", lang)
 st.dataframe(
-    display_strat[["Pos", "Car #", "Team", "Stops", "Total Time",
-                     "Avg", "Fastest", "Slowest", "Δ vs P1"]].sort_values("Pos"),
+    display_strat[[pos_col, t("ro_car", lang), t("ro_team", lang), t("ps_stops", lang),
+                     t("ps_total", lang), t("ps_avg", lang), t("ps_fastest_col", lang),
+                     t("ps_slowest", lang), t("ps_delta_p1", lang)]].sort_values(pos_col),
     use_container_width=True,
     hide_index=True,
 )

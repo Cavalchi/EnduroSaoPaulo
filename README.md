@@ -20,14 +20,14 @@ Alpine Endurance Team's car #35 (Habsburg / Félix da Costa / Milesi) dominated 
 ## 🏗️ Architecture
 
 ```
-Al Kamel PDF/CSV → Python ETL → PostgreSQL → dbt → Streamlit (WIP)
+Al Kamel PDF/CSV → Python ETL → PostgreSQL → dbt → Streamlit Dashboard
 ```
 
 ### Tech Stack
 - **Data Collection**: Python (requests, pdfplumber)
 - **Storage**: PostgreSQL 16 (Docker)
 - **Transformation**: dbt-postgres
-- **Visualization**: Streamlit + Plotly *(coming soon)*
+- **Visualization**: Streamlit + Plotly (interactive dashboard)
 
 ### Data Pipeline
 
@@ -100,7 +100,15 @@ EnduroSaoPaulo/
 │   └── profiles.yml
 ├── scraping/
 │   └── load_to_postgres.py     # CSV/PDF → PostgreSQL loader
-├── alpine_analysis.py          # Standalone lap-by-lap analysis script
+├── scripts/
+│   └── alpine_analysis.py      # Standalone lap-by-lap analysis script
+├── streamlit/
+│   ├── app.py                  # Landing page
+│   ├── pages/
+│   │   ├── 1_📊_Race_Overview.py
+│   │   ├── 2_⛽_Pit_Strategy.py
+│   │   └── 3_🔍_Alpine_Case_Study.py
+│   └── utils/                  # db, charts, components, i18n, icons
 ├── download_race_data.py       # Al Kamel data downloader
 ├── extract_pdfs.py             # PDF → text extractor
 ├── docker-compose.yml

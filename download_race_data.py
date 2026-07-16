@@ -184,6 +184,5 @@ def main():
     print(f"📂 Data saved to: {DATA_DIR}")
     print("=" * 60)
 
-
 if __name__ == "__main__":
     main()

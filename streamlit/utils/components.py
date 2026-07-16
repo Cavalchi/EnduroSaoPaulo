@@ -1,5 +1,5 @@
 """
-6H São Paulo Analysis — Reusable UI components.
+EnduroMetrics — Reusable UI components.
 Architecture: Header with nav + lang | Content | Footer.
 No sidebar. Navigation lives in the header bar.
 """
@@ -30,38 +30,146 @@ def inject_global_css():
     .stAppDeployButton, button[title="Deploy"] { display: none !important; }
     header[data-testid="stHeader"] { background: transparent !important; height: 0 !important; min-height: 0 !important; }
 
-    /* ── Hide sidebar completely ── */
-    [data-testid="stSidebar"],
-    [data-testid="stSidebarNav"],
-    button[data-testid="stSidebarCollapseButton"],
-    [data-testid="collapsedControl"] {
+    /* ── Hide sidebar completely (prevent flash on page transition) ── */
+    [data-testid="stSidebar"] {
         display: none !important;
+        visibility: hidden !important;
         width: 0 !important;
         min-width: 0 !important;
+        max-width: 0 !important;
+        overflow: hidden !important;
+        position: fixed !important;
+        left: -9999px !important;
+        transition: none !important;
+        transform: none !important;
+    }
+    [data-testid="stSidebarNav"],
+    [data-testid="stSidebarContent"],
+    button[data-testid="stSidebarCollapseButton"],
+    [data-testid="collapsedControl"],
+    [data-testid="stSidebarNavSeparator"],
+    section[data-testid="stSidebar"],
+    div[data-testid="stSidebarCollapsedControl"] {
+        display: none !important;
+        visibility: hidden !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        transition: none !important;
+    }
+    /* Prevent main content from shifting when sidebar tries to open */
+    .stAppViewBlockContainer, [data-testid="stAppViewContainer"] {
+        margin-left: 0 !important;
+        transition: none !important;
     }
 
     /* ── Smooth scroll ── */
     html { scroll-behavior: smooth; }
 
     /* ── Style page_link as nav items ── */
-    [data-testid="stPageLink"] {
-        background: rgba(255,255,255,0.03) !important;
+    [data-testid="stPageLink"],
+    [data-testid="stPageLink"]:hover,
+    [data-testid="stPageLink"]:active,
+    [data-testid="stPageLink"]:focus,
+    [data-testid="stPageLink"]:focus-within {
+        background: transparent !important;
         border: 1px solid rgba(255,255,255,0.06) !important;
         border-radius: 10px !important;
-        transition: all 0.2s ease !important;
+        transition: none !important;
+        height: 38px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        margin: 0 !important;
     }
-    [data-testid="stPageLink"]:hover {
-        background: rgba(255,255,255,0.08) !important;
-        border-color: rgba(255,255,255,0.12) !important;
+    [data-testid="stPageLink"] a,
+    [data-testid="stPageLink"] a:hover,
+    [data-testid="stPageLink"] a:active,
+    [data-testid="stPageLink"] a:focus {
+        background: transparent !important;
     }
     [data-testid="stPageLink"] a {
         color: #94A3B8 !important;
         font-weight: 600 !important;
         font-size: 0.82rem !important;
         text-decoration: none !important;
+        display: flex !important;
+        align-items: center !important;
         justify-content: center !important;
+        width: 100% !important;
+        height: 100% !important;
+        padding: 0 16px !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
     }
     [data-testid="stPageLink"]:hover a { color: #F1F5F9 !important; }
+
+    /* Reset inner margins/paddings inside page links */
+    [data-testid="stPageLink"] span,
+    [data-testid="stPageLink"] div,
+    [data-testid="stPageLink"] p {
+        margin: 0 !important;
+        padding: 0 !important;
+        display: inline-block !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+    }
+
+    /* ── Navigation Header Alignment & Spacing ── */
+    /* Target the navigation block containing page links */
+    div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPageLink"]) {
+        align-items: flex-start !important;
+        margin-top: 18px !important; /* Push buttons down from the brand bar */
+        margin-bottom: 24px !important;
+        border-bottom: none !important; /* Remove the line completely */
+        padding-bottom: 0 !important;
+    }
+    /* Force columns in the nav bar to align their contents by the top edge */
+    div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPageLink"]) div[data-testid="column"] {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+    }
+    /* Reset margins/paddings on the vertical block inside nav bar columns */
+    div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPageLink"]) div[data-testid="column"] > div {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    /* Reset margins/paddings on element wrappers in nav bar to prevent vertical shift */
+    div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPageLink"]) div[data-testid="stElementContainer"] {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    /* Align selectbox widget and page links to the top and reset margins */
+    div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPageLink"]) [data-testid="stPageLink"] {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        padding-top: 0 !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPageLink"]) [data-testid="stSelectbox"] {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        padding-top: 0 !important;
+    }
+    /* Hide selectbox widget labels completely */
+    div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPageLink"]) [data-testid="stSelectbox"] label,
+    div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPageLink"]) [data-testid="stSelectbox"] [data-testid="stWidgetLabel"] {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 0 !important;
+        min-height: 0 !important;
+    }
+    /* Match selectbox height to page links & shift up by exactly 4px to align top edges */
+    div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPageLink"]) .e152jjix0 {
+        height: 38px !important;
+        min-height: 38px !important;
+        margin-top: -4px !important; /* Shift up by exactly 4px to align top edges */
+        margin-bottom: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+    }
 
     /* ── Container ── */
     .block-container {
@@ -380,7 +488,6 @@ _PAGE_LINKS = [
     ("overview",  "pages/1_\U0001f4ca_Race_Overview.py",     "nav_overview"),
     ("strategy",  "pages/2_\u26fd_Pit_Strategy.py",          "nav_strategy"),
     ("alpine",    "pages/3_\U0001f50d_Alpine_Case_Study.py", "nav_alpine"),
-    ("pace",      "pages/4_\U0001f4c8_Pace_Analysis.py",     "nav_pace"),
 ]
 
 
@@ -392,34 +499,34 @@ def setup_page(active_page: str = "home") -> str:
     if "selected_lang" not in st.session_state:
         st.session_state.selected_lang = "en"
 
-    # Brand bar
+    # ── Brand bar (full width HTML — never truncated) ──
     st.markdown(f"""
     <div style="display: flex; align-items: center; justify-content: space-between;
-                padding: 12px 0 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
+                padding: 12px 0 12px 0;">
         <div style="display: flex; align-items: center; gap: 10px;
                     font-size: 1.2rem; font-weight: 900; color: #F1F5F9;">
-            {icon_flag()} 6H S\u00e3o Paulo
+            {icon_flag()} 6H São Paulo
             <span style="background: linear-gradient(135deg, #E63946, #FF6B6B);
                          -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Analysis</span>
         </div>
-        <span class="site-badge">LIVE DATA</span>
+        <span class="site-badge">RACE DATA</span>
     </div>
     """, unsafe_allow_html=True)
 
-    # Navigation row: lang selector + page links
-    nav_cols = st.columns([0.8, 1, 1, 1, 1])
+    # ── Resolve language first (so nav labels translate correctly) ──
+    languages = get_available_languages()
+    lang_display = [f"{flag} {name}" for _, flag, name in languages]
+    lang_codes = [code for code, _, _ in languages]
 
-    # Language selector
-    with nav_cols[0]:
-        languages = get_available_languages()
-        lang_display = [f"{flag} {name}" for _, flag, name in languages]
-        lang_codes = [code for code, _, _ in languages]
+    current_idx = 0
+    if st.session_state.selected_lang in lang_codes:
+        current_idx = lang_codes.index(st.session_state.selected_lang)
 
-        # Find current index from session state
-        current_idx = 0
-        if st.session_state.selected_lang in lang_codes:
-            current_idx = lang_codes.index(st.session_state.selected_lang)
+    # ── Navigation row: Home + 3 pages + Language selector ──
+    nav_cols = st.columns([0.7, 1, 1, 1, 0.9])
 
+    # Language selector (column 5 — rightmost, rendered first to get lang)
+    with nav_cols[4]:
         selected_display = st.selectbox(
             "Language",
             lang_display,
@@ -427,12 +534,15 @@ def setup_page(active_page: str = "home") -> str:
             key="lang_selector",
             label_visibility="collapsed",
         )
-        # Map display back to code
         selected_idx = lang_display.index(selected_display)
         lang = lang_codes[selected_idx]
         st.session_state.selected_lang = lang
 
-    # Page links (labels translate based on selected lang)
+    # Home button (column 1)
+    with nav_cols[0]:
+        st.page_link("app.py", label=t("nav_home", lang))
+
+    # Page links (columns 2–4)
     for i, (page_id, page_file, i18n_key) in enumerate(_PAGE_LINKS):
         with nav_cols[i + 1]:
             st.page_link(page_file, label=t(i18n_key, lang))

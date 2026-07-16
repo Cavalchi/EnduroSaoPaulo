@@ -23,6 +23,13 @@ except ImportError:
 
 
 # ---------------------------------------------------------------------------
+# Schema names (set by dbt — update here if dbt config changes)
+# ---------------------------------------------------------------------------
+SCHEMA_STAGING = os.getenv("DBT_SCHEMA_STAGING", "staging_staging")
+SCHEMA_MARTS = os.getenv("DBT_SCHEMA_MARTS", "staging_marts")
+
+
+# ---------------------------------------------------------------------------
 # Database engine (cached to avoid re-creating on every rerun)
 # ---------------------------------------------------------------------------
 @st.cache_resource(show_spinner=False)
@@ -56,11 +63,11 @@ def query(sql: str) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 def get_dim_cars() -> pd.DataFrame:
     """All cars with team info, final position, and pit summary."""
-    return query("""
+    return query(f"""
         SELECT car_number, team, class, manufacturer, drivers,
                final_position, total_laps, gap_first,
                total_pit_stops, total_pit_time_s, driver_changes
-        FROM staging_marts.dim_cars
+        FROM {SCHEMA_MARTS}.dim_cars
         ORDER BY final_position
     """)
 
@@ -76,7 +83,7 @@ def get_stints(car_numbers: list[str] | None = None) -> pd.DataFrame:
                stint_start_lap, stint_end_lap, total_laps, clean_laps,
                avg_pace_s, best_lap_s, worst_lap_s, fcy_laps,
                pit_exit_time_s, degradation_s
-        FROM staging_marts.fct_stints
+        FROM {SCHEMA_MARTS}.fct_stints
         {where}
         ORDER BY car_number, stint_number
     """)
@@ -92,7 +99,7 @@ def get_gap_evolution(car_numbers: list[str] | None = None) -> pd.DataFrame:
         SELECT car_number, lap_number, driver_name, lap_time_s,
                flag, is_clean_lap, is_pit_in, is_pit_out,
                team, class, cumulative_s, gap_to_leader_s, gap_to_bmw15_s
-        FROM staging_marts.fct_gap_evolution
+        FROM {SCHEMA_MARTS}.fct_gap_evolution
         {where}
         ORDER BY car_number, lap_number
     """)
@@ -100,22 +107,22 @@ def get_gap_evolution(car_numbers: list[str] | None = None) -> pd.DataFrame:
 
 def get_pit_strategy() -> pd.DataFrame:
     """Pit strategy comparison for Hypercar entries."""
-    return query("""
+    return query(f"""
         SELECT car_number, team, class, final_position,
                total_pit_stops, driver_changes,
                total_pit_time_s, avg_pit_duration_s,
                fastest_pit_s, slowest_pit_s,
                pit_time_delta_vs_p1_s, total_laps
-        FROM staging_marts.fct_pit_strategy
+        FROM {SCHEMA_MARTS}.fct_pit_strategy
         ORDER BY final_position
     """)
 
 
 def get_classification_hourly() -> pd.DataFrame:
     """Hourly classification snapshots."""
-    return query("""
+    return query(f"""
         SELECT hour, car_number, position, team, class, laps, gap_first
-        FROM staging_staging.stg_classification
+        FROM {SCHEMA_STAGING}.stg_classification
         ORDER BY hour, position
     """)
 
@@ -132,7 +139,7 @@ def get_lap_times(car_numbers: list[str] | None = None) -> pd.DataFrame:
                kph, top_speed_kph,
                flag, is_clean_lap, is_pit_in, is_pit_out,
                class, team
-        FROM staging_staging.stg_laps
+        FROM {SCHEMA_STAGING}.stg_laps
         {where}
         ORDER BY car_number, lap_number
     """)
@@ -140,9 +147,9 @@ def get_lap_times(car_numbers: list[str] | None = None) -> pd.DataFrame:
 
 def get_pit_stops_raw() -> pd.DataFrame:
     """Raw pit stop records from the PDF extraction."""
-    return query("""
+    return query(f"""
         SELECT car_number, stop_number, time_in_raw, driver_in,
                time_out_raw, driver_out, pit_duration_s, cumulative_s
-        FROM staging_staging.stg_pit_stops
+        FROM {SCHEMA_STAGING}.stg_pit_stops
         ORDER BY car_number, stop_number
     """)

@@ -6,15 +6,98 @@ models:
     config:
       materialized: view
       schema: staging
+    columns:
+      - name: car_number
+        description: "Car number identifier (e.g. '35', '15', '007')"
+      - name: lap_number
+        description: "Sequential lap number (1–242)"
+      - name: driver_name
+        description: "Full driver name"
+      - name: lap_time_s
+        description: "Lap time in seconds"
+      - name: s1_s
+        description: "Sector 1 time in seconds"
+      - name: s2_s
+        description: "Sector 2 time in seconds"
+      - name: s3_s
+        description: "Sector 3 time in seconds"
+      - name: elapsed_s
+        description: "Elapsed race time in seconds"
+      - name: kph
+        description: "Average lap speed in km/h"
+      - name: top_speed_kph
+        description: "Top speed during the lap in km/h"
+      - name: pit_entry
+        description: "True if car entered pit lane on this lap"
+      - name: pit_time_s
+        description: "Time spent in pit lane (seconds), present on pit exit lap"
+      - name: flag
+        description: "Flag status at finish line: GF=Green, FCY=Full Course Yellow, FF=Finish"
+      - name: class
+        description: "Car class: HYPERCAR or LMGT3"
+      - name: team
+        description: "Team name"
+      - name: manufacturer
+        description: "Car manufacturer"
+      - name: is_clean_lap
+        description: "True if lap is a valid racing lap (no pit, no FCY, no outlier)"
+      - name: is_pit_in
+        description: "True if car entered pit lane on this lap"
+      - name: is_pit_out
+        description: "True if car exited pit lane on this lap (pit_time_s > 30)"
 
   - name: stg_pit_stops
     description: "Normalized pit stop records with driver change detection"
     config:
       materialized: view
       schema: staging
+    columns:
+      - name: car_number
+        description: "Car number identifier"
+      - name: stop_number
+        description: "Sequential stop number for this car"
+      - name: driver_in
+        description: "Driver entering the pit box"
+      - name: driver_out
+        description: "Driver leaving the pit box"
+      - name: pit_duration_s
+        description: "Pit stop duration in seconds"
+      - name: cumulative_s
+        description: "Cumulative pit time for this car across all stops"
+      - name: time_in_raw
+        description: "Raw timestamp of pit entry (hh:mm:ss.mmm)"
+      - name: time_out_raw
+        description: "Raw timestamp of pit exit (hh:mm:ss.mmm)"
+      - name: is_driver_change
+        description: "True if driver_in differs from driver_out"
 
   - name: stg_classification
     description: "Hourly classification with numeric gap parsing"
     config:
       materialized: view
       schema: staging
+    columns:
+      - name: hour
+        description: "Hour number (1–6)"
+      - name: position
+        description: "Classification position at end of that hour"
+      - name: car_number
+        description: "Car number identifier"
+      - name: team
+        description: "Team name"
+      - name: class
+        description: "Car class: HYPERCAR or LMGT3"
+      - name: laps
+        description: "Total laps completed at end of this hour"
+      - name: total_time_raw
+        description: "Total race time as raw string"
+      - name: gap_first
+        description: "Gap to leader as raw string"
+      - name: gap_previous
+        description: "Gap to car ahead as raw string"
+      - name: status
+        description: "Car status (e.g. Running, DNF)"
+      - name: fl_time_raw
+        description: "Fastest lap time as raw string"
+      - name: gap_first_s
+        description: "Gap to leader in seconds (numeric, parsed from gap_first)"
