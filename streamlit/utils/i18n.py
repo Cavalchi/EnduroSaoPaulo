@@ -148,7 +148,7 @@ TRANSLATIONS = {
         "cs_phase4_text": "The 6th pit lasted only 46s — a full tire change takes ~80s, so this was purely a fuel splash to finish the race. Milesi returned with a 2:10 outlap, the tank just enough to survive. The gap ballooned from -2.9s (LEADING) to +57s (P10).",
         "cs_phase4_hl": "29 laps of agony. Race lost.",
         # Alpine — Observations
-        "cs_obs_alpine": "**Key observation:** Stint 6 (V195-V213) was only 19 laps — just 29 minutes. Milesi drove at 1:26.771 avg with a best of 1:25.718 (the fastest of all his stints). This aggressive pace likely burned fuel faster than projected.",
+        "cs_obs_alpine": "**Key observation:** Stint 6 (V195-V213) lasted only 19 laps — just 29 minutes. Milesi drove at 1:26.771 avg with a best of 1:25.718 (the fastest of all his stints). That aggressive pace burned through the fuel budget faster than the team's model projected.",
         "cs_obs_bmw": "**Key observation:** BMW's stints were remarkably consistent — all between 33-43 laps. Vanthoor in Stint 5 posted a best of 1:26.173 while managing pace. No drama, no surprises. Pure execution.",
         # Alpine — Pressure/Push descriptions
         "cs_pressure_desc": "Around **lap 148-152**, the gap dropped to just **0.4 seconds**. Under this pressure, Alpine couldn't afford to manage pace — they had to push. Meanwhile, BMW knew they'd retake the lead at the next pit window and could cruise.",
@@ -312,7 +312,7 @@ TRANSLATIONS = {
         "cs_phase4_text": "O 6º pit durou apenas 46s — uma troca de pneu leva ~80s, então foi puramente um splash de combustível para terminar a corrida. Milesi voltou com uma outlap de 2:10, tanque no limite para sobreviver. O gap explodiu de -2.9s (LIDERANDO) para +57s (P10).",
         "cs_phase4_hl": "29 voltas de agonia. Corrida perdida.",
         # Alpine — Observations
-        "cs_obs_alpine": "**Observação chave:** O Stint 6 (V195-V213) durou apenas 19 voltas — apenas 29 minutos. Milesi dirigiu com média de 1:26.771 e melhor volta de 1:25.718 (a mais rápida de todos os seus stints). Esse ritmo agressivo provavelmente queimou combustível mais rápido do que o projetado.",
+        "cs_obs_alpine": "**Observação chave:** O Stint 6 (V195-V213) durou apenas 19 voltas — 29 minutos. Milesi pilotou com média de 1:26.771 e melhor volta de 1:25.718 (a mais rápida de todos os seus stints). Esse ritmo agressivo queimou o orçamento de combustível além do que o modelo da equipe havia projetado.",
         "cs_obs_bmw": "**Observação chave:** Os stints da BMW foram notavelmente consistentes — todos entre 33-43 voltas. Vanthoor no Stint 5 fez uma melhor volta de 1:26.173 enquanto administrava o ritmo. Sem drama, sem surpresas. Pura execução.",
         # Alpine — Pressure/Push descriptions
         "cs_pressure_desc": "Por volta da **volta 148-152**, o gap caiu para apenas **0.4 segundos**. Sob essa pressão, a Alpine não podia se dar ao luxo de administrar o ritmo — tinha que atacar. Enquanto isso, a BMW sabia que retomaria a liderança na próxima janela de pit e podia cruzar.",
