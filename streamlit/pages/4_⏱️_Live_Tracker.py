@@ -250,6 +250,16 @@ with col_play:
 if "sim_second" not in st.session_state or st.session_state.get("last_scen") != selected_scen_id:
     st.session_state.sim_second = 0.0
     st.session_state.last_scen = selected_scen_id
+    st.session_state.scrub_slider = 0.0
+
+# If Auto Play is active, increment BEFORE the slider widget is instantiated
+if auto_play:
+    next_sec = st.session_state.sim_second + (scen["step"] * speed_multiplier)
+    if next_sec > duration_seconds:
+        st.session_state.sim_second = 0.0
+    else:
+        st.session_state.sim_second = next_sec
+    st.session_state.scrub_slider = float(st.session_state.sim_second)
 
 with col_slider:
     # Interactive scrubbing slider
@@ -488,16 +498,6 @@ with col_telemetry:
 # Auto Play Execution Loop
 # ---------------------------------------------------------------------------
 if auto_play:
-    # Increment the second index based on step and multiplier
-    next_sec = st.session_state.sim_second + (scen["step"] * speed_multiplier)
-    if next_sec > duration_seconds:
-        st.session_state.sim_second = 0.0  # Loop back
-    else:
-        st.session_state.sim_second = next_sec
-        
-    # Synchronize the slider's session state key so the UI widget moves
-    st.session_state.scrub_slider = float(st.session_state.sim_second)
-        
     # Pause between steps
     time.sleep(scen["play_speed"])
     st.rerun()
