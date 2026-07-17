@@ -96,6 +96,7 @@ graph LR
 | **Race Overview** | Hourly leader progression, lap-time distributions, position evolution |
 | **Pit Strategy** | Side-by-side pit timeline, strategy comparison table across all Hypercars |
 | **Alpine Case Study** | 4-phase narrative, gap evolution charts, stint analysis, cause chain, what-if projection |
+| **Live Tracker** | Real-time animated track replay on Interlagos SVG spline with interactive telemetry board & physical gap interpolation |
 
 ### i18n Support
 The entire dashboard supports **7 languages**: 🇬🇧 English, 🇧🇷 Português, 🇮🇹 Italiano, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇯🇵 日本語
@@ -159,7 +160,8 @@ EnduroSaoPaulo/
 │   ├── pages/
 │   │   ├── 1_📊_Race_Overview.py   # Leader progression, lap distributions
 │   │   ├── 2_⛽_Pit_Strategy.py    # Pit timeline, strategy comparison table
-│   │   └── 3_🔍_Alpine_Case_Study.py  # 4-phase narrative, cause chain, verdict
+│   │   ├── 3_🔍_Alpine_Case_Study.py  # 4-phase narrative, cause chain, verdict
+│   │   └── 4_⏱️_Live_Tracker.py    # High-speed circuit replay & live telemetry
 │   └── utils/
 │       ├── db.py               # Database connection + query helper
 │       ├── charts.py           # Plotly chart builders

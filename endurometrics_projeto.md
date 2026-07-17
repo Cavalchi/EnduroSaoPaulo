@@ -148,7 +148,7 @@ EnduroSaoPaulo/
 
 ### Fase 3 — O Dashboard (Onde o Projeto Brilha) ⭐ *Aqui nasce o seu portfólio de automobilismo*
 **Objetivo:** Dar forma visual, interativa e narrativa aos dados processados.
-- Construir o `streamlit_dashboard.py` com **3 páginas principais**:
+- Construir o `streamlit_dashboard.py` com **4 páginas principais**:
 
 1. **Race Overview** — Classificação final, lap chart interativo mostrando a posição de cada carro ao longo das 242 voltas, e timeline de líderes.
 
@@ -159,6 +159,11 @@ EnduroSaoPaulo/
    - Visualização da evolução do gap volta a volta em relação à BMW #15.
    - Análise de causa raiz da parada extra (combustível) sob condições molhadas.
    - Cenário "what-if" dinâmico mostrando a vitória projetada de ~14 segundos sem a parada extra.
+
+4. **⏱️ Live Tracker — Simulador Visual de Pista**
+   - Rastreamento dos carros Alpine #35 e BMW #15 ao vivo em um mapa 2D realista do Autódromo de Interlagos extraído via SVG.
+   - Simulação acelerada com controle de timeline e botão Auto Play.
+   - Painel de telemetria em tempo real com cálculo dinâmico do Gap físico/temporal, velocidade (KPH) e tempos de setor da última volta.
 
 - **Dica crucial:** Hospede no Streamlit Cloud de graça, atualize seu GitHub e marque recrutadores técnicos. Isso prova de cara que você domina engenharia de dados aplicada a corridas.
 
@@ -177,8 +182,8 @@ EnduroSaoPaulo/
 ---
 
 ## v2 (Próximos Passos de Desenvolvimento)
+- **Live Timing Simulador (Concluído na v1.5):** Implementado diretamente no dashboard (`Live Tracker`) realizando o replay e interpolação física em tempo real das posições dos carros no traçado oficial do circuito de Interlagos extraído via SVG.
 - **AI Strategy RAG Advisor:** Adicionar uma camada de IA com pgvector + sentence-transformers + LLM API para criar um conselheiro tático que responde perguntas em linguagem natural sobre a corrida.
-- **Live Timing Simulador:** Desenvolver um script Python que consome os dados históricos da corrida e os injeta em um tópico do Kafka volta a volta, forçando o pipeline a processar e atualizar o dashboard em tempo real.
 - **Machine Learning de Janela de Box:** Implementar um modelo básico (como XGBoost) para prever a probabilidade de um carro entrar no box na volta seguinte baseado na perda de ritmo acumulada e no tempo de stint dos rivais.
 
 ---

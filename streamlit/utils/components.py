@@ -488,6 +488,7 @@ _PAGE_LINKS = [
     ("overview",  "pages/1_\U0001f4ca_Race_Overview.py",     "nav_overview"),
     ("strategy",  "pages/2_\u26fd_Pit_Strategy.py",          "nav_strategy"),
     ("alpine",    "pages/3_\U0001f50d_Alpine_Case_Study.py", "nav_alpine"),
+    ("live_tracker", "pages/4_\u23f1\ufe0f_Live_Tracker.py", "nav_live_tracker"),
 ]
 
 
