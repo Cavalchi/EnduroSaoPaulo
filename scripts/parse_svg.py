@@ -91,8 +91,8 @@ pts[:, 1] = (pts[:, 1] - y_mid) / scale
 # Save as a python file with coordinate array
 output_path = "streamlit/utils/track_data.py"
 os.makedirs(os.path.dirname(output_path), exist_ok=True)
-with open(output_path, "w") as f:
-    f.write('"""\nGenerated track coordinates for Autódromo de Interlagos.\n"""\n\n')
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write('"""\nGenerated track coordinates for Autodromo de Interlagos.\n"""\n\n')
     f.write('TRACK_POINTS = [\n')
     for pt in pts:
         f.write(f'    ({pt[0]:.6f}, {pt[1]:.6f}),\n')

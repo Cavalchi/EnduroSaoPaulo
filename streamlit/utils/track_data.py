@@ -1,5 +1,5 @@
 """
-Generated track coordinates for Autódromo de Interlagos.
+Generated track coordinates for Autodromo de Interlagos.
 """
 
 TRACK_POINTS = [
