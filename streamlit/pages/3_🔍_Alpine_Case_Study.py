@@ -245,9 +245,10 @@ st.markdown("---")
 # ---------------------------------------------------------------------------
 st.markdown(f"### {t('cs_phases_title', lang)}")
 
-phase_col1, phase_col2, phase_col3 = st.columns(3)
+phase_row1_col1, phase_row1_col2 = st.columns(2)
+phase_row2_col1, phase_row2_col2 = st.columns(2)
 
-with phase_col1:
+with phase_row1_col1:
     st.markdown(f"""
     <div class="phase-card">
         <h4>{t('cs_phase1_title', lang)}</h4>
@@ -256,7 +257,7 @@ with phase_col1:
     </div>
     """, unsafe_allow_html=True)
 
-with phase_col2:
+with phase_row1_col2:
     st.markdown(f"""
     <div class="phase-card">
         <h4>{t('cs_phase2_title', lang)}</h4>
@@ -265,12 +266,21 @@ with phase_col2:
     </div>
     """, unsafe_allow_html=True)
 
-with phase_col3:
+with phase_row2_col1:
     st.markdown(f"""
     <div class="phase-card">
         <h4>{t('cs_phase3_title', lang)}</h4>
         <p>{t('cs_phase3_text', lang)}
-        <br><br><strong style="color: #E63946;">{t('cs_phase3_hl', lang)}</strong></p>
+        <br><br><strong style="color: #FF6F00;">{t('cs_phase3_hl', lang)}</strong></p>
+    </div>
+    """, unsafe_allow_html=True)
+
+with phase_row2_col2:
+    st.markdown(f"""
+    <div class="phase-card">
+        <h4>{t('cs_phase4_title', lang)}</h4>
+        <p>{t('cs_phase4_text', lang)}
+        <br><br><strong style="color: #E63946;">{t('cs_phase4_hl', lang)}</strong></p>
     </div>
     """, unsafe_allow_html=True)
 
