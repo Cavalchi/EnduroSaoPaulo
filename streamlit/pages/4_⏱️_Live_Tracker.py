@@ -409,89 +409,82 @@ with col_map:
 with col_telemetry:
     # Styled Glassmorphic Telemetry Board
     st.markdown(
-        f"""
-        <div style="background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); 
-                    border: 1px solid rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 12px;">
-            <h4 style="margin-top:0; color:#F1F5F9; font-family:'Outfit'; text-align:center;">
-                ⏱️ LIVE TELEMETRY BOARD
-            </h4>
-            <div style="display: flex; justify-content: space-around; margin: 1rem 0;">
-                <div style="text-align: center;">
-                    <div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase;">{t('lt_lap', lang)}</div>
-                    <div style="font-size: 1.5rem; font-family: 'JetBrains Mono'; color: #00BCD4; font-weight: bold;">
-                        #{int(np.floor(pos_35)) + 1}
-                    </div>
-                    <div style="font-size: 0.75rem; color: #8A8F98;">Alpine #35</div>
-                </div>
-                <div style="border-left: 1px solid rgba(255,255,255,0.1); height: 40px; margin-top: 10px;"></div>
-                <div style="text-align: center;">
-                    <div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase;">{t('lt_lap', lang)}</div>
-                    <div style="font-size: 1.5rem; font-family: 'JetBrains Mono'; color: #FFD700; font-weight: bold;">
-                        #{int(np.floor(pos_15)) + 1}
-                    </div>
-                    <div style="font-size: 0.75rem; color: #8A8F98;">BMW #15</div>
-                </div>
-            </div>
-            
-            <div style="margin-bottom: 1.2rem;">
-                <div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.3rem;">{t('lt_gap', lang)}</div>
-                <div style="background: rgba(15, 18, 28, 0.5); padding: 0.6rem; border-radius: 6px; 
-                            text-align: center; border: 1px solid rgba(255,255,255,0.03); 
-                            font-size: 1.6rem; font-family: 'JetBrains Mono'; color: {gap_color}; font-weight: bold;">
-                    {gap_str}
-                </div>
-            </div>
-            
-            <div style="margin-bottom: 1rem;">
-                <div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.5rem;">{t('lt_speed', lang)} (KPH)</div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                    <span style="color: #00BCD4; font-family: 'JetBrains Mono';">Alpine #35</span>
-                    <span style="font-family: 'JetBrains Mono'; color: #F1F5F9; font-weight: bold;">{int(kph_35)} km/h</span>
-                </div>
-                <div style="background: rgba(255,255,255,0.05); height: 4px; border-radius: 2px; overflow: hidden; margin-bottom: 0.8rem;">
-                    <div style="background: #00BCD4; width: {min(100, int(kph_35 * 100 / 300))}%; height: 100%;"></div>
-                </div>
-                
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                    <span style="color: #FFD700; font-family: 'JetBrains Mono';">BMW #15</span>
-                    <span style="font-family: 'JetBrains Mono'; color: #F1F5F9; font-weight: bold;">{int(kph_15)} km/h</span>
-                </div>
-                <div style="background: rgba(255,255,255,0.05); height: 4px; border-radius: 2px; overflow: hidden;">
-                    <div style="background: #FFD700; width: {min(100, int(kph_15 * 100 / 300))}%; height: 100%;"></div>
-                </div>
-            </div>
-            
-            <div style="margin-top: 1.2rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.8rem;">
-                <div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.5rem;">{t('lt_sec', lang)} (Last Lap)</div>
-                <table style="width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono'; font-size: 0.85rem; color: #F1F5F9;">
-                    <thead>
-                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; color: #8A8F98;">
-                            <th style="padding: 0.3rem 0;">Sector</th>
-                            <th style="color: #00BCD4; padding: 0.3rem 0;">#35</th>
-                            <th style="color: #FFD700; padding: 0.3rem 0;">#15</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td style="padding: 0.4rem 0;">S1</td>
-                            <td style="padding: 0.4rem 0;">{s1_35:.3f}s</td>
-                            <td style="padding: 0.4rem 0;">{s1_15:.3f}s</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 0.4rem 0;">S2</td>
-                            <td style="padding: 0.4rem 0;">{s2_35:.3f}s</td>
-                            <td style="padding: 0.4rem 0;">{s2_15:.3f}s</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 0.4rem 0;">S3</td>
-                            <td style="padding: 0.4rem 0;">{s3_35:.3f}s</td>
-                            <td style="padding: 0.4rem 0;">{s3_15:.3f}s</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+        f"""<div style="background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 12px;">
+<h4 style="margin-top:0; color:#F1F5F9; font-family:'Outfit'; text-align:center;">⏱️ LIVE TELEMETRY BOARD</h4>
+<div style="display: flex; justify-content: space-around; margin: 1rem 0;">
+    <div style="text-align: center;">
+        <div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase;">{t('lt_lap', lang)}</div>
+        <div style="font-size: 1.5rem; font-family: 'JetBrains Mono'; color: #00BCD4; font-weight: bold;">
+            #{int(np.floor(pos_35)) + 1}
         </div>
-        """,
+        <div style="font-size: 0.75rem; color: #8A8F98;">Alpine #35</div>
+    </div>
+    <div style="border-left: 1px solid rgba(255,255,255,0.1); height: 40px; margin-top: 10px;"></div>
+    <div style="text-align: center;">
+        <div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase;">{t('lt_lap', lang)}</div>
+        <div style="font-size: 1.5rem; font-family: 'JetBrains Mono'; color: #FFD700; font-weight: bold;">
+            #{int(np.floor(pos_15)) + 1}
+        </div>
+        <div style="font-size: 0.75rem; color: #8A8F98;">BMW #15</div>
+    </div>
+</div>
+
+<div style="margin-bottom: 1.2rem;">
+    <div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.3rem;">{t('lt_gap', lang)}</div>
+    <div style="background: rgba(15, 18, 28, 0.5); padding: 0.6rem; border-radius: 6px; text-align: center; border: 1px solid rgba(255,255,255,0.03); font-size: 1.6rem; font-family: 'JetBrains Mono'; color: {gap_color}; font-weight: bold;">
+        {gap_str}
+    </div>
+</div>
+
+<div style="margin-bottom: 1rem;">
+    <div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.5rem;">{t('lt_speed', lang)} (KPH)</div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+        <span style="color: #00BCD4; font-family: 'JetBrains Mono';">Alpine #35</span>
+        <span style="font-family: 'JetBrains Mono'; color: #F1F5F9; font-weight: bold;">{int(kph_35)} km/h</span>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); height: 4px; border-radius: 2px; overflow: hidden; margin-bottom: 0.8rem;">
+        <div style="background: #00BCD4; width: {min(100, int(kph_35 * 100 / 300))}%; height: 100%;"></div>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+        <span style="color: #FFD700; font-family: 'JetBrains Mono';">BMW #15</span>
+        <span style="font-family: 'JetBrains Mono'; color: #F1F5F9; font-weight: bold;">{int(kph_15)} km/h</span>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); height: 4px; border-radius: 2px; overflow: hidden;">
+        <div style="background: #FFD700; width: {min(100, int(kph_15 * 100 / 300))}%; height: 100%;"></div>
+    </div>
+</div>
+
+<div style="margin-top: 1.2rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.8rem;">
+    <div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.5rem;">{t('lt_sec', lang)} (Last Lap)</div>
+    <table style="width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono'; font-size: 0.85rem; color: #F1F5F9;">
+        <thead>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; color: #8A8F98;">
+                <th style="padding: 0.3rem 0;">Sector</th>
+                <th style="color: #00BCD4; padding: 0.3rem 0;">#35</th>
+                <th style="color: #FFD700; padding: 0.3rem 0;">#15</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="padding: 0.4rem 0;">S1</td>
+                <td style="padding: 0.4rem 0;">{s1_35:.3f}s</td>
+                <td style="padding: 0.4rem 0;">{s1_15:.3f}s</td>
+            </tr>
+            <tr>
+                <td style="padding: 0.4rem 0;">S2</td>
+                <td style="padding: 0.4rem 0;">{s2_35:.3f}s</td>
+                <td style="padding: 0.4rem 0;">{s2_15:.3f}s</td>
+            </tr>
+            <tr>
+                <td style="padding: 0.4rem 0;">S3</td>
+                <td style="padding: 0.4rem 0;">{s3_35:.3f}s</td>
+                <td style="padding: 0.4rem 0;">{s3_15:.3f}s</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</div>""",
         unsafe_allow_html=True
     )
 
