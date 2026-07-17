@@ -90,7 +90,7 @@ fig_gap.add_trace(go.Scatter(
 # Zero line (the tipping point)
 fig_gap.add_hline(
     y=0, line_dash="solid", line_color="#FFFFFF", line_width=1.5,
-    annotation_text="EQUAL",
+    annotation_text=t("cs_ann_equal", lang),
     annotation_position="bottom right",
     annotation_font_color="#FFFFFF",
     annotation_font_size=10,
@@ -100,14 +100,14 @@ fig_gap.add_hline(
 # Add subtle annotations for who's leading
 fig_gap.add_annotation(
     x=80, y=-25,
-    text="← ALPINE LEADS",
+    text=t("cs_ann_alpine", lang),
     showarrow=False,
     font=dict(color=ALPINE_HIGHLIGHT, size=11, family="Inter"),
     opacity=0.6,
 )
 fig_gap.add_annotation(
     x=235, y=80,
-    text="BMW LEADS →",
+    text=t("cs_ann_bmw", lang),
     showarrow=False,
     font=dict(color=BMW_HIGHLIGHT, size=11, family="Inter"),
     opacity=0.6,
@@ -160,7 +160,7 @@ if len(alpine_pit_laps) >= 6:
     fatal_gap = gap_alpine.loc[gap_alpine["lap_number"] == fatal_lap, "gap_to_bmw15_s"].values[0]
     fig_gap.add_annotation(
         x=fatal_lap, y=fatal_gap,
-        text="<b>THE FATAL PIT</b><br>Lap 213 — Only 29 min<br>after previous stop",
+        text=f"<b>{t('cs_ann_fatal', lang)}</b><br>{t('cs_ann_fatal_sub', lang)}",
         showarrow=True,
         arrowhead=2,
         arrowsize=1.5,
@@ -199,7 +199,7 @@ if len(alpine_pit_laps) >= 6:
     final_projected = whatif_data.iloc[-1]["projected_gap"]
     fig_gap.add_annotation(
         x=242, y=final_projected,
-        text=f"<b>PROJECTED: {final_projected:.1f}s</b><br>Alpine WINS!",
+        text=f"<b>{t('cs_ann_proj', lang)} {final_projected:.1f}s</b><br>{t('cs_ann_wins', lang)}",
         showarrow=True,
         arrowhead=2,
         arrowcolor="#4CAF50",
@@ -251,10 +251,8 @@ with phase_col1:
     st.markdown(f"""
     <div class="phase-card">
         <h4>{t('cs_phase1_title', lang)}</h4>
-        <p>Alpine used an aggressive "stop first, lead longer" approach.
-        Stopping ~14 laps before BMW gave them fresh tires while rivals ran on old rubber.
-        The pattern was clockwork: Alpine leads ~25 laps → pits → BMW leads ~16 laps → Alpine retakes.
-        <br><br><strong style="color: #0085CA;">This worked perfectly for 194 laps.</strong></p>
+        <p>{t('cs_phase1_text', lang)}
+        <br><br><strong style="color: #0085CA;">{t('cs_phase1_hl', lang)}</strong></p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -262,10 +260,8 @@ with phase_col2:
     st.markdown(f"""
     <div class="phase-card">
         <h4>{t('cs_phase2_title', lang)}</h4>
-        <p>Alpine's 5th pit at V195 seemed routine. Milesi came out flying —
-        best lap of 1:25.718, faster than BMW's Vanthoor.
-        He retook the lead at V210 for 3 glorious laps.
-        <br><br><strong style="color: #FFD700;">But at V213, disaster: an unplanned 6th pit.</strong></p>
+        <p>{t('cs_phase2_text', lang)}
+        <br><br><strong style="color: #FFD700;">{t('cs_phase2_hl', lang)}</strong></p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -273,10 +269,8 @@ with phase_col3:
     st.markdown(f"""
     <div class="phase-card">
         <h4>{t('cs_phase3_title', lang)}</h4>
-        <p>The 6th pit lasted 46s — likely an emergency fuel splash.
-        Milesi returned with a 2:10 outlap and never recovered.
-        The gap ballooned from -2.9s (LEADING) to +57s (P10).
-        <br><br><strong style="color: #E63946;">29 laps of agony. Race lost.</strong></p>
+        <p>{t('cs_phase3_text', lang)}
+        <br><br><strong style="color: #E63946;">{t('cs_phase3_hl', lang)}</strong></p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -314,19 +308,11 @@ def format_stint_table(stints_df):
 
 with tab_alpine:
     st.dataframe(format_stint_table(stints_alpine), use_container_width=True, hide_index=True)
-    st.info(
-        "**Key observation:** Stint 6 (V195-V213) was only 19 laps — just 29 minutes. "
-        "Milesi drove at 1:26.771 avg with a best of 1:25.718 (the fastest of all his stints). "
-        "This aggressive pace likely burned fuel faster than projected."
-    )
+    st.info(t("cs_obs_alpine", lang))
 
 with tab_bmw:
     st.dataframe(format_stint_table(stints_bmw), use_container_width=True, hide_index=True)
-    st.info(
-        "**Key observation:** BMW's stints were remarkably consistent — all between 33-43 laps. "
-        "Vanthoor in Stint 5 posted a best of 1:26.173 while managing pace. "
-        "No drama, no surprises. Pure execution."
-    )
+    st.info(t("cs_obs_bmw", lang))
 
 with tab_sidebyside:
     col_a, col_b = st.columns(2)
@@ -453,11 +439,7 @@ st.markdown(f"*{t('cs_root_cause_sub', lang)}*")
 
 # ── 5a. Pace Pressure Chart (V140-V213) ──
 st.markdown(f"#### {t('cs_pressure_title', lang)}")
-st.markdown(
-    "Around **lap 148-152**, the gap dropped to just **0.4 seconds**. "
-    "Under this pressure, Alpine couldn't afford to manage pace — they had to push. "
-    "Meanwhile, BMW knew they'd retake the lead at the next pit window and could cruise."
-)
+st.markdown(t("cs_pressure_desc", lang))
 
 
 pressure_data = query(f"""
@@ -507,7 +489,7 @@ fig_pressure.add_trace(go.Scatter(
 # Annotations — point to the gap line (yaxis2)
 fig_pressure.add_annotation(
     x=152, y=-0.4, yref="y2",
-    text="<b>Gap = 0.4s</b><br>MAXIMUM PRESSURE",
+    text=f"<b>Gap = 0.4s</b><br>{t('cs_ann_pressure', lang)}",
     showarrow=True, arrowhead=2, arrowcolor=PIT_MARKER_COLOR,
     font=dict(color=PIT_MARKER_COLOR, size=11), ax=60, ay=-50,
 )
@@ -517,7 +499,7 @@ fig_pressure.update_layout(
     height=420,
     xaxis=dict(title=t("ro_lap_number", lang)),
     yaxis=dict(title=t("cs_axis_pace_delta", lang), zeroline=True, zerolinecolor="#555"),
-    yaxis2=dict(title="Gap to BMW (s)", overlaying="y", side="right",
+    yaxis2=dict(title=t("cs_axis_gap_bmw", lang), overlaying="y", side="right",
                 gridcolor="rgba(255,215,0,0.1)"),
     legend=dict(orientation="h", yanchor="top", y=-0.15, xanchor="center", x=0.5),
     barmode="relative",
@@ -527,11 +509,7 @@ st.plotly_chart(fig_pressure, use_container_width=True)
 
 # ── 5b. The Pushing-Too-Hard Evidence ──
 st.markdown(f"#### {t('cs_push_title', lang)}")
-st.markdown(
-    "The table below shows Alpine's pace advantage vs BMW in each stint. "
-    "**Positive = Alpine was faster than necessary.** "
-    "Every tenth of a second faster burns more fuel on a wet track."
-)
+st.markdown(t("cs_push_desc", lang))
 
 push_data = query(f"""
     WITH stint_comparison AS (
@@ -592,8 +570,7 @@ total_pushed = push_data[push_data["pace_delta"] > 0]["cumulative_push"].sum()
 st.warning(
     f"**Total 'unnecessary' time gained by pushing harder than BMW: "
     f"+{total_pushed:.1f}s across {len(push_data[push_data['pace_delta'] > 0])} stints.** "
-    f"This pace wasn't needed to win — it was needed to stay ahead on a strategy "
-    f"that required constant leadership. But it came at a fuel cost."
+    f"{t('cs_push_warn', lang)}"
 )
 
 st.markdown("---")
@@ -601,40 +578,24 @@ st.markdown("---")
 # ── 5c. The Cause Chain ──
 st.markdown(f"### {t('cs_cause_chain', lang)}")
 
-st.markdown("""
+st.markdown(f"""
 <div class="phase-card">
 <p style="font-size: 1rem; line-height: 1.8;">
 
-<strong style="color: #FFD700;">1. WET TRACK CONDITIONS</strong><br>
-Interlagos was wet (60-92% humidity, 14-24°C air temp).
-Wet conditions cause higher fuel consumption due to wheelspin,
-traction corrections, and different braking zones.
-The team's fuel model was calibrated for dry — the baseline was already wrong.<br><br>
+<strong style="color: #FFD700;">{t('cs_chain_1t', lang)}</strong><br>
+{t('cs_chain_1', lang)}<br><br>
 
-<strong style="color: #0085CA;">2. AGGRESSIVE STRATEGY DESIGN</strong><br>
-Alpine chose "stop first, lead longer" — shorter stints, always on fresh rubber.
-Brilliant on paper: they led 102 of 242 laps. But this meant Alpine was
-<strong>always the car that had to ATTACK</strong>, never the one cruising in clean air behind.<br><br>
+<strong style="color: #0085CA;">{t('cs_chain_2t', lang)}</strong><br>
+{t('cs_chain_2', lang)}<br><br>
 
-<strong style="color: #E63946;">3. THE 0.4s PRESSURE TRAP (V148-V152)</strong><br>
-By lap 148, the gap to BMW was just <strong>-1.7s</strong>.
-It fell to <strong>-0.4s by V152</strong> — one slow corner from losing P1.
-Félix da Costa had no choice: push to defend.
-But pushing burns fuel. BMW was on old tires and CHOSE to close slowly,
-knowing they'd retake at the next pit window anyway.
-<strong>BMW was hunting; Alpine was running.</strong><br><br>
+<strong style="color: #E63946;">{t('cs_chain_3t', lang)}</strong><br>
+{t('cs_chain_3', lang)}<br><br>
 
-<strong style="color: #FF6F00;">4. MILESI'S ATTACK MODE (V154-V213)</strong><br>
-When Milesi took over, he pushed <strong>+0.3-0.5s/lap faster</strong> than Vanthoor across 2 full stints.
-His best lap (1:25.718) was the fastest of any Alpine driver all race.
-He gained 20+ seconds of unnecessary pace advantage.
-On a wet track, this translated directly to extra fuel burned.<br><br>
+<strong style="color: #FF6F00;">{t('cs_chain_4t', lang)}</strong><br>
+{t('cs_chain_4', lang)}<br><br>
 
-<strong style="color: #E63946;">5. THE FATAL REALIZATION (V213)</strong><br>
-29 minutes after Stop 5, the team called Milesi in.
-The pit lasted only <strong>46 seconds</strong> — a splash-and-dash fuel top-up.
-They had burned through the fuel budget 19 laps earlier than planned.
-<strong>The aggressive pace that kept them ahead also killed them.</strong>
+<strong style="color: #E63946;">{t('cs_chain_5t', lang)}</strong><br>
+{t('cs_chain_5', lang)}
 
 </p>
 </div>
@@ -651,14 +612,13 @@ st.markdown(f"""
 <div class="verdict-box">
     <h2>{t('cs_verdict_title', lang)}</h2>
     <p>
-        <strong>Result:</strong> P10, +{actual_gap:.1f}s behind BMW #15<br>
-        <strong>6th pit cost:</strong> ~{pit_cost:.1f}s (46s stop + slow outlap)<br>
-        <strong>Projected without 6th pit:</strong>
-        <span style="color: #4CAF50; font-weight: 700;">{projected:.1f}s AHEAD</span><br><br>
+        <strong>{t('cs_v_result', lang)}</strong> P10, +{actual_gap:.1f}s {t('cs_v_behind', lang)}<br>
+        <strong>{t('cs_v_cost', lang)}</strong> ~{pit_cost:.1f}s (46s stop + slow outlap)<br>
+        <strong>{t('cs_v_proj', lang)}</strong>
+        <span style="color: #4CAF50; font-weight: 700;">{projected:.1f}s {t('cs_v_ahead', lang)}</span><br><br>
         <span style="font-size: 1.2rem; color: #B0B0B0;">
-            Alpine didn't lose because they stopped one extra time.<br>
-            They stopped one extra time because they <strong style="color:#E63946;">pushed too hard,
-            on a wet track, under pressure they created themselves</strong>.
+            {t('cs_v_concl1', lang)}<br>
+            {t('cs_v_concl2', lang)} <strong style="color:#E63946;">{t('cs_v_concl3', lang)}</strong>.
         </span>
     </p>
 </div>
