@@ -3,6 +3,7 @@
 """
 
 import sys, os
+import time
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import streamlit as st
@@ -11,7 +12,7 @@ import pandas as pd
 import numpy as np
 
 from utils.db import query
-from utils.charts import apply_theme
+from utils.charts import apply_theme, get_team_color
 from utils.components import setup_page, render_footer
 from utils.i18n import t
 from utils.track_data import TRACK_POINTS
@@ -28,7 +29,7 @@ st.markdown(f"*{t('lt_subtitle', lang)}*")
 st.markdown("---")
 
 # ---------------------------------------------------------------------------
-# Track Spline Definition (Autodromo de Interlagos Layout from SVG)
+# Track Spline Definition (Autódromo de Interlagos Layout from SVG)
 # ---------------------------------------------------------------------------
 pts = np.array(TRACK_POINTS)
 # Ensure closed
@@ -92,21 +93,21 @@ scenarios = {
         "title": t("lt_scen1_title", lang),
         "desc": t("lt_scen1_desc", lang),
         "laps": (148, 153),
-        "step": 2.0,
+        "step": 1.5,
         "play_speed": 0.08
     },
     "scen2": {
         "title": t("lt_scen2_title", lang),
         "desc": t("lt_scen2_desc", lang),
         "laps": (194, 209),
-        "step": 4.0,
-        "play_speed": 0.08
+        "step": 3.0,
+        "play_speed": 0.05
     },
     "scen3": {
         "title": t("lt_scen3_title", lang),
         "desc": t("lt_scen3_desc", lang),
         "laps": (209, 214),
-        "step": 2.0,
+        "step": 1.5,
         "play_speed": 0.08
     }
 }
@@ -144,6 +145,7 @@ def load_scenario_data(laps):
     try:
         df = query(q_str)
     except Exception:
+        # Fallback to staging schema if marts doesn't have it
         q_str = f"""
         select 
             car_number,
@@ -186,7 +188,7 @@ for car in ['35', '15']:
         el = row['elapsed_s']
         kph = row['kph']
         
-        # Start of lap
+        # Checkpoint: Start of lap
         t_points.append(el - l_time)
         laps_points.append(l_num - 1.0)
         kph_points.append(kph)
@@ -194,7 +196,7 @@ for car in ['35', '15']:
         s2_points.append(s2)
         s3_points.append(s3)
         
-        # End of S1 (approx 33% of lap length)
+        # Checkpoint: End of S1 (approx 33% of lap length)
         t_points.append(el - l_time + s1)
         laps_points.append(l_num - 1.0 + 0.33)
         kph_points.append(kph)
@@ -202,7 +204,7 @@ for car in ['35', '15']:
         s2_points.append(s2)
         s3_points.append(s3)
         
-        # End of S2 (approx 66% of lap length)
+        # Checkpoint: End of S2 (approx 66% of lap length)
         t_points.append(el - l_time + s1 + s2)
         laps_points.append(l_num - 1.0 + 0.66)
         kph_points.append(kph)
@@ -210,7 +212,7 @@ for car in ['35', '15']:
         s2_points.append(s2)
         s3_points.append(s3)
         
-        # End of S3 (End of Lap)
+        # Checkpoint: End of S3 (End of Lap)
         t_points.append(el)
         laps_points.append(float(l_num))
         kph_points.append(kph)
@@ -233,81 +235,99 @@ t_max = min(car_checkpoints['35']['times'][-1], car_checkpoints['15']['times'][-
 duration_seconds = int(np.floor(t_max - t_min))
 
 # ---------------------------------------------------------------------------
-# Construct the Plotly Animation Client-Side
+# Simulation Controls
 # ---------------------------------------------------------------------------
-step = scen["step"]
-time_steps = np.arange(0, duration_seconds + 1, step)
+col_play, col_slider = st.columns([1, 4])
 
-# Pre-calculate data for each frame to avoid backend calls during playback
-frames = []
-for sec in time_steps:
-    target_t = t_min + sec
-    
-    # Position interpolation
-    pos_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['laps'])
-    pos_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['laps'])
-    
-    xy_35 = get_track_xy(pos_35)
-    xy_15 = get_track_xy(pos_15)
-    
-    # Telemetry interpolation
-    kph_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['kph'])
-    kph_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['kph'])
-    
-    s1_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['s1'])
-    s2_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['s2'])
-    s3_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['s3'])
-    
-    s1_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['s1'])
-    s2_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['s2'])
-    s3_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['s3'])
-    
-    # Gap calculation
-    if pos_35 >= pos_15:
-        t_15_reached = np.interp(pos_35, car_checkpoints['15']['laps'], car_checkpoints['15']['times'])
-        gap_val = t_15_reached - target_t
-        gap_str = f"+{gap_val:.2f}s"
-        gap_color = "#00BCD4"
-        leader_text = "<span style='color:#00BCD4'><b>ALPINE #35 LEADS</b></span>"
+with col_play:
+    # Auto Play checkbox
+    auto_play = st.checkbox("▶ Auto Play", value=False)
+    # Speed modifier
+    speed = st.select_slider("Simulation Speed", options=["1x", "2x", "5x", "10x"], value="5x")
+    speed_multiplier = {"1x": 1.0, "2x": 2.0, "5x": 5.0, "10x": 10.0}[speed]
+
+# Initialize or load current second from Session State
+if "sim_second" not in st.session_state or st.session_state.get("last_scen") != selected_scen_id:
+    st.session_state.sim_second = 0.0
+    st.session_state.last_scen = selected_scen_id
+    st.session_state.scrub_slider = 0.0
+
+# If Auto Play is active, increment BEFORE the slider widget is instantiated
+if auto_play:
+    next_sec = st.session_state.sim_second + (scen["step"] * speed_multiplier)
+    if next_sec > duration_seconds:
+        st.session_state.sim_second = 0.0
     else:
-        t_35_reached = np.interp(pos_15, car_checkpoints['35']['laps'], car_checkpoints['35']['times'])
-        gap_val = t_35_reached - target_t
-        gap_str = f"+{gap_val:.2f}s"
-        gap_color = "#FFD700"
-        leader_text = "<span style='color:#FFD700'><b>BMW #15 LEADS</b></span>"
+        st.session_state.sim_second = next_sec
+    st.session_state.scrub_slider = float(st.session_state.sim_second)
 
-    hud_text = f"""<b>LAP {int(np.floor(pos_35)) + 1}</b><br>
-{leader_text}<br>
-<b>GAP:</b> <span style='color:{gap_color}'><b>{gap_str}</b></span><br>
-<br>
-<b>SPEEDS (KPH)</b><br>
-<span style='color:#00BCD4'>Alpine #35:</span> {int(kph_35)} km/h<br>
-<span style='color:#FFD700'>BMW #15:</span> {int(kph_15)} km/h<br>
-<br>
-<b>LAST SECTORS (#35 vs #15)</b><br>
-<b>S1:</b> {s1_35:.3f}s vs {s1_15:.3f}s<br>
-<b>S2:</b> {s2_35:.3f}s vs {s2_15:.3f}s<br>
-<b>S3:</b> {s3_35:.3f}s vs {s3_15:.3f}s"""
+with col_slider:
+    # Interactive scrubbing slider
+    current_sec = st.slider(
+        "Race Timeline (Seconds)",
+        min_value=0.0,
+        max_value=float(duration_seconds),
+        value=float(st.session_state.sim_second),
+        step=float(scen["step"]),
+        key="scrub_slider"
+    )
+    st.session_state.sim_second = current_sec
 
-    frames.append(go.Frame(
-        data=[
-            go.Scatter(x=[xy_15[0]], y=[xy_15[1]]),  # BMW (Trace 3)
-            go.Scatter(x=[xy_35[0]], y=[xy_35[1]]),  # Alpine (Trace 4)
-            go.Scatter(text=[hud_text])              # HUD (Trace 5)
-        ],
-        name=str(int(sec)),
-        traces=[3, 4, 5]
-    ))
+# Calculate physical target time
+target_t = t_min + st.session_state.sim_second
+
+# ── Interpolate values at target_t ──
+pos_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['laps'])
+pos_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['laps'])
+
+xy_35 = get_track_xy(pos_35)
+xy_15 = get_track_xy(pos_15)
+
+# Speed and sector times
+kph_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['kph'])
+kph_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['kph'])
+
+s1_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['s1'])
+s2_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['s2'])
+s3_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['s3'])
+
+s1_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['s1'])
+s2_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['s2'])
+s3_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['s3'])
+
+# Real-time Gap Calculation (Time delta to reach current leader position)
+if pos_35 >= pos_15:
+    # Alpine leads. Find when BMW #15 reached Alpine's current track fraction
+    t_15_reached = np.interp(pos_35, car_checkpoints['15']['laps'], car_checkpoints['15']['times'])
+    gap_val = t_15_reached - target_t
+    gap_str = f"+{gap_val:.2f}s"
+    gap_color = "#00BCD4"  # Alpine leads
+    leader_car = "#35"
+else:
+    # BMW leads. Find when Alpine #35 reached BMW's current track fraction
+    t_35_reached = np.interp(pos_15, car_checkpoints['35']['laps'], car_checkpoints['35']['times'])
+    gap_val = t_35_reached - target_t
+    gap_str = f"+{gap_val:.2f}s"
+    gap_color = "#FFD700"  # BMW leads
+    leader_car = "#15"
+
+# Calculate current sector name
+frac_35 = pos_35 % 1.0
+sector_35 = "S1" if frac_35 < 0.33 else "S2" if frac_35 < 0.66 else "S3"
+
+frac_15 = pos_15 % 1.0
+sector_15 = "S1" if frac_15 < 0.33 else "S2" if frac_15 < 0.66 else "S3"
 
 # ---------------------------------------------------------------------------
-# Layout: Visual Map & Unified Telemetry Panel
+# Layout: Track Visualization & Telemetry Board
 # ---------------------------------------------------------------------------
-col_main, col_notes = st.columns([3, 1])
+col_map, col_telemetry = st.columns([2, 1])
 
-with col_main:
+with col_map:
+    # Construct the Plotly figure
     fig = go.Figure()
     
-    # Trace 0: The track line (Dark metallic path from SVG)
+    # Trace 1: The track line (Dark metallic look from SVG coordinates)
     fig.add_trace(go.Scatter(
         x=pts[:, 0],
         y=pts[:, 1],
@@ -317,7 +337,7 @@ with col_main:
         showlegend=False
     ))
     
-    # Trace 1: Neon track boundary glow
+    # Trace 2: Neon track boundary glow
     fig.add_trace(go.Scatter(
         x=pts[:, 0],
         y=pts[:, 1],
@@ -327,7 +347,7 @@ with col_main:
         showlegend=False
     ))
     
-    # Trace 2: Track labels positioned relative to spline fractions
+    # Trace 3: Track labels positioned relative to spline fractions
     fig.add_trace(go.Scatter(
         x=[item["x"] for item in label_positions],
         y=[item["y"] for item in label_positions],
@@ -340,14 +360,10 @@ with col_main:
         hoverinfo='skip'
     ))
     
-    # Get initial positions for Frame 0
-    xy_35_init = get_track_xy(car_checkpoints['35']['laps'][0])
-    xy_15_init = get_track_xy(car_checkpoints['15']['laps'][0])
-    
-    # Trace 3: BMW #15 Position
+    # Trace 4: BMW #15 Position
     fig.add_trace(go.Scatter(
-        x=[xy_15_init[0]],
-        y=[xy_15_init[1]],
+        x=[xy_15[0]],
+        y=[xy_15[1]],
         mode='markers+text',
         marker=dict(color='#FFD700', size=15, symbol='circle', line=dict(color='#0F121C', width=2)),
         text=["#15"],
@@ -356,10 +372,10 @@ with col_main:
         name=t("lt_legend_bmw", lang)
     ))
     
-    # Trace 4: Alpine #35 Position
+    # Trace 5: Alpine #35 Position
     fig.add_trace(go.Scatter(
-        x=[xy_35_init[0]],
-        y=[xy_35_init[1]],
+        x=[xy_35[0]],
+        y=[xy_35[1]],
         mode='markers+text',
         marker=dict(color='#00BCD4', size=15, symbol='circle', line=dict(color='#0F121C', width=2)),
         text=["#35"],
@@ -368,101 +384,22 @@ with col_main:
         name=t("lt_legend_alpine", lang)
     ))
     
-    # Trace 5: Real-time Telemetry HUD Text Trace (Positioned in empty right area of expanded plot)
-    fig.add_trace(go.Scatter(
-        x=[6.7], y=[8.5],
-        mode='text',
-        text=["Telemetry Board Initializing..."],
-        textposition="bottom right",
-        textfont=dict(size=12, color='#F1F5F9', family='JetBrains Mono, monospace'),
-        showlegend=False,
-        hoverinfo='skip'
-    ))
-
-    # Add background panel shape for the HUD telemetry board
-    fig.add_shape(
-        type="rect",
-        x0=6.5, y0=-10.0,
-        x1=12.2, y1=10.0,
-        fillcolor="rgba(30, 41, 59, 0.45)",
-        line=dict(color="rgba(255, 255, 255, 0.05)", width=1),
-        layer="below"
+    # Title / HUD Annotation on the map
+    fig.add_annotation(
+        x=0.0, y=0.0,
+        text=f"<b>GAP: {gap_str}</b><br><span style='color:#B0B0B0'>Leader: {leader_car}</span>",
+        showarrow=False,
+        font=dict(size=14, color=gap_color, family="JetBrains Mono, monospace"),
+        bgcolor="rgba(15, 18, 28, 0.85)",
+        bordercolor="rgba(255, 255, 255, 0.1)",
+        borderwidth=1,
+        borderpad=8
     )
-
-    # Attach frames to figure
-    fig.frames = frames
-
-    # Play & Pause controls
-    play_button = {
-        "buttons": [
-            {
-                "args": [None, {
-                    "frame": {"duration": int(scen["play_speed"] * 1000), "redraw": False},
-                    "fromcurrent": True,
-                    "transition": {"duration": int(scen["play_speed"] * 1000), "easing": "linear"}
-                }],
-                "label": "▶ Play",
-                "method": "animate"
-            },
-            {
-                "args": [[None], {
-                    "frame": {"duration": 0, "redraw": False},
-                    "mode": "immediate",
-                    "transition": {"duration": 0}
-                }],
-                "label": "⏸ Pause",
-                "method": "animate"
-            }
-        ],
-        "direction": "left",
-        "pad": {"r": 10, "t": 60},
-        "showactive": False,
-        "type": "buttons",
-        "x": 0.1,
-        "xanchor": "right",
-        "y": -0.05,
-        "yanchor": "top"
-    }
-
-    # Timeline Slider
-    slider_steps = []
-    for sec in time_steps:
-        slider_steps.append({
-            "args": [
-                [str(int(sec))],
-                {
-                    "frame": {"duration": 0, "redraw": False},
-                    "mode": "immediate",
-                    "transition": {"duration": 0}
-                }
-            ],
-            "label": f"{int(sec)}s",
-            "method": "animate"
-        })
-
-    slider = {
-        "active": 0,
-        "yanchor": "top",
-        "xanchor": "left",
-        "currentvalue": {
-            "font": {"size": 12, "color": "#F1F5F9", "family": "JetBrains Mono, monospace"},
-            "prefix": "Timeline: ",
-            "visible": True,
-            "xanchor": "right"
-        },
-        "transition": {"duration": 0},
-        "pad": {"b": 10, "t": 35},
-        "len": 0.82,
-        "x": 0.12,
-        "y": -0.05,
-        "steps": slider_steps,
-        "font": {"color": "#8A8F98"}
-    }
 
     fig.update_layout(
         plot_bgcolor='rgb(15, 18, 28)',
         paper_bgcolor='rgb(15, 18, 28)',
-        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False, range=[-8.5, 12.5]),
+        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False, range=[-8.5, 8.5]),
         yaxis=dict(showgrid=False, zeroline=False, showticklabels=False, range=[-11.5, 11.5], scaleanchor="x", scaleratio=1),
         margin=dict(l=0, r=0, t=10, b=0),
         legend=dict(
@@ -473,33 +410,98 @@ with col_main:
             x=0.02,
             font=dict(color='#B0B0B0', size=10)
         ),
-        height=580,
+        height=520,
         dragmode=False,
-        updatemenus=[play_button],
-        sliders=[slider]
+        transition=dict(duration=int(scen["play_speed"] * 1000), easing="linear")
     )
     
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key="track_map")
 
-with col_notes:
-    # Beautiful strategist notes sidebar
+with col_telemetry:
+    # Styled Glassmorphic Telemetry Board
     st.markdown(
-        f"""<div style="background: rgba(30, 41, 59, 0.45); backdrop-filter: blur(10px); 
-                    border: 1px solid rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 12px; height: 580px;">
-            <h4 style="margin-top:0; color:#F1F5F9; font-family:'Outfit'; text-align:center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
-                📋 STRATEGIST NOTES
-            </h4>
-            <div style="font-size: 0.9rem; line-height: 1.5; color: #E2E8F0; font-family: 'Outfit', sans-serif;">
-                <p><b>Scenario Context:</b></p>
-                {"<p>🏎️ <b>The Hunt:</b> Interlagos track begins to dry. Alpine #35, struggling on worn slick tires, starts losing ground to the charging BMW #15. Watch the physical gap drop from 4.7s to under 1.0s, forcing a pit stop decision on lap 153.</p>" if selected_scen_id == "scen1" else ""}
-                {"<p>🏎️ <b>False Hope:</b> Following their 5th pit stop, Alpine #35 enters clean air and showcases stellar pace, opening a massive 15-second lead as the BMW #15 gets held up in GT3 traffic. However, fuel consumption is dangerously high.</p>" if selected_scen_id == "scen2" else ""}
-                {"<p>🏎️ <b>The Collapse:</b> The Alpine is leading, but race strategy calculations confirm they cannot finish the 6 Hours without stopping. Watch them lead comfortably until lap 212 when they dive in for a fatal emergency fuel splash, handing the victory to BMW.</p>" if selected_scen_id == "scen3" else ""}
-                <br>
-                <p style="color: #8A8F98; font-size: 0.8rem;">💡 <i>Use the <b>Play</b> button on the map to run the fluid client-side simulation, or drag the timeline slider directly to scrub through the positions smoothly.</i></p>
-            </div>
-        </div>""",
+        f"""<div style="background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 12px;">
+<h4 style="margin-top:0; color:#F1F5F9; font-family:'Outfit'; text-align:center;">⏱️ LIVE TELEMETRY BOARD</h4>
+<div style="display: flex; justify-content: space-around; margin: 1rem 0;">
+<div style="text-align: center;">
+<div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase;">{t('lt_lap', lang)}</div>
+<div style="font-size: 1.5rem; font-family: 'JetBrains Mono'; color: #00BCD4; font-weight: bold;">
+#{int(np.floor(pos_35)) + 1}
+</div>
+<div style="font-size: 0.75rem; color: #8A8F98;">Alpine #35</div>
+</div>
+<div style="border-left: 1px solid rgba(255,255,255,0.1); height: 40px; margin-top: 10px;"></div>
+<div style="text-align: center;">
+<div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase;">{t('lt_lap', lang)}</div>
+<div style="font-size: 1.5rem; font-family: 'JetBrains Mono'; color: #FFD700; font-weight: bold;">
+#{int(np.floor(pos_15)) + 1}
+</div>
+<div style="font-size: 0.75rem; color: #8A8F98;">BMW #15</div>
+</div>
+</div>
+<div style="margin-bottom: 1.2rem;">
+<div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.3rem;">{t('lt_gap', lang)}</div>
+<div style="background: rgba(15, 18, 28, 0.5); padding: 0.6rem; border-radius: 6px; text-align: center; border: 1px solid rgba(255,255,255,0.03); font-size: 1.6rem; font-family: 'JetBrains Mono'; color: {gap_color}; font-weight: bold;">
+{gap_str}
+</div>
+</div>
+<div style="margin-bottom: 1rem;">
+<div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.5rem;">{t('lt_speed', lang)} (KPH)</div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+<span style="color: #00BCD4; font-family: 'JetBrains Mono';">Alpine #35</span>
+<span style="font-family: 'JetBrains Mono'; color: #F1F5F9; font-weight: bold;">{int(kph_35)} km/h</span>
+</div>
+<div style="background: rgba(255,255,255,0.05); height: 4px; border-radius: 2px; overflow: hidden; margin-bottom: 0.8rem;">
+<div style="background: #00BCD4; width: {min(100, int(kph_35 * 100 / 300))}%; height: 100%;"></div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+<span style="color: #FFD700; font-family: 'JetBrains Mono';">BMW #15</span>
+<span style="font-family: 'JetBrains Mono'; color: #F1F5F9; font-weight: bold;">{int(kph_15)} km/h</span>
+</div>
+<div style="background: rgba(255,255,255,0.05); height: 4px; border-radius: 2px; overflow: hidden;">
+<div style="background: #FFD700; width: {min(100, int(kph_15 * 100 / 300))}%; height: 100%;"></div>
+</div>
+</div>
+<div style="margin-top: 1.2rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.8rem;">
+<div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.5rem;">{t('lt_sec', lang)} (Last Lap)</div>
+<table style="width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono'; font-size: 0.85rem; color: #F1F5F9;">
+<thead>
+<tr style="border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; color: #8A8F98;">
+<th style="padding: 0.3rem 0;">Sector</th>
+<th style="color: #00BCD4; padding: 0.3rem 0;">#35</th>
+<th style="color: #FFD700; padding: 0.3rem 0;">#15</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 0.4rem 0;">S1</td>
+<td style="padding: 0.4rem 0;">{s1_35:.3f}s</td>
+<td style="padding: 0.4rem 0;">{s1_15:.3f}s</td>
+</tr>
+<tr>
+<td style="padding: 0.4rem 0;">S2</td>
+<td style="padding: 0.4rem 0;">{s2_35:.3f}s</td>
+<td style="padding: 0.4rem 0;">{s2_15:.3f}s</td>
+</tr>
+<tr>
+<td style="padding: 0.4rem 0;">S3</td>
+<td style="padding: 0.4rem 0;">{s3_35:.3f}s</td>
+<td style="padding: 0.4rem 0;">{s3_15:.3f}s</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>""",
         unsafe_allow_html=True
     )
+
+# ---------------------------------------------------------------------------
+# Auto Play Execution Loop
+# ---------------------------------------------------------------------------
+if auto_play:
+    # Pause between steps
+    time.sleep(scen["play_speed"])
+    st.rerun()
 
 st.markdown("---")
 render_footer(lang)
