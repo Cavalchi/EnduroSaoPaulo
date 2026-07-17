@@ -224,8 +224,8 @@ if fcy_laps:
 fig_gap = apply_theme(fig_gap)
 fig_gap.update_layout(
     height=600,
-    xaxis=dict(title="Lap Number", range=[0, 245], dtick=20),
-    yaxis=dict(title="Gap to BMW #15 (seconds)"),
+    xaxis=dict(title=t("ro_lap_number", lang), range=[0, 245], dtick=20),
+    yaxis=dict(title=t("cs_axis_gap_bmw", lang)),
     legend=dict(
         orientation="h",
         yanchor="top",
@@ -248,9 +248,9 @@ st.markdown(f"### {t('cs_phases_title', lang)}")
 phase_col1, phase_col2, phase_col3 = st.columns(3)
 
 with phase_col1:
-    st.markdown("""
+    st.markdown(f"""
     <div class="phase-card">
-        <h4>Phase 1: The Genius Strategy (V1-V194)</h4>
+        <h4>{t('cs_phase1_title', lang)}</h4>
         <p>Alpine used an aggressive "stop first, lead longer" approach.
         Stopping ~14 laps before BMW gave them fresh tires while rivals ran on old rubber.
         The pattern was clockwork: Alpine leads ~25 laps → pits → BMW leads ~16 laps → Alpine retakes.
@@ -259,9 +259,9 @@ with phase_col1:
     """, unsafe_allow_html=True)
 
 with phase_col2:
-    st.markdown("""
+    st.markdown(f"""
     <div class="phase-card">
-        <h4>Phase 2: The Crumble (V195-V213)</h4>
+        <h4>{t('cs_phase2_title', lang)}</h4>
         <p>Alpine's 5th pit at V195 seemed routine. Milesi came out flying —
         best lap of 1:25.718, faster than BMW's Vanthoor.
         He retook the lead at V210 for 3 glorious laps.
@@ -270,9 +270,9 @@ with phase_col2:
     """, unsafe_allow_html=True)
 
 with phase_col3:
-    st.markdown("""
+    st.markdown(f"""
     <div class="phase-card">
-        <h4>Phase 3: The Collapse (V214-V242)</h4>
+        <h4>{t('cs_phase3_title', lang)}</h4>
         <p>The 6th pit lasted 46s — likely an emergency fuel splash.
         Milesi returned with a 2:10 outlap and never recovered.
         The gap ballooned from -2.9s (LEADING) to +57s (P10).
@@ -292,17 +292,25 @@ tab_alpine, tab_bmw, tab_sidebyside = st.tabs(["Alpine #35", "BMW #15", "Side by
 def format_stint_table(stints_df):
     """Prepare stint dataframe for display."""
     df = stints_df.copy()
-    df["Stint"] = df["stint_number"].apply(lambda x: f"Stint {int(x)}")
-    df["Laps"] = df.apply(lambda r: f"V{int(r['stint_start_lap'])}–V{int(r['stint_end_lap'])}", axis=1)
-    df["Clean/Total"] = df.apply(lambda r: f"{int(r['clean_laps'])}/{int(r['total_laps'])}", axis=1)
-    df["Avg Pace"] = df["avg_pace_s"].apply(format_time)
-    df["Best Lap"] = df["best_lap_s"].apply(format_time)
-    df["Degradation"] = df["degradation_s"].apply(
+    c_stint = t("cs_col_stint", lang)
+    c_laps = t("cs_col_laps", lang)
+    c_ct = t("cs_col_clean_total", lang)
+    c_pace = t("cs_col_avg_pace", lang)
+    c_best = t("cs_col_best_lap", lang)
+    c_deg = t("cs_col_degradation", lang)
+    c_fcy = t("cs_col_fcy", lang)
+    c_drv = t("cs_col_driver", lang)
+    df[c_stint] = df["stint_number"].apply(lambda x: f"{c_stint} {int(x)}")
+    df[c_laps] = df.apply(lambda r: f"V{int(r['stint_start_lap'])}–V{int(r['stint_end_lap'])}", axis=1)
+    df[c_ct] = df.apply(lambda r: f"{int(r['clean_laps'])}/{int(r['total_laps'])}", axis=1)
+    df[c_pace] = df["avg_pace_s"].apply(format_time)
+    df[c_best] = df["best_lap_s"].apply(format_time)
+    df[c_deg] = df["degradation_s"].apply(
         lambda x: f"+{x:.3f}s" if x > 0 else f"{x:.3f}s"
     )
-    df["FCY"] = df["fcy_laps"].apply(lambda x: int(x))
-    return df[["Stint", "driver", "Laps", "Clean/Total", "Avg Pace",
-               "Best Lap", "Degradation", "FCY"]].rename(columns={"driver": "Driver"})
+    df[c_fcy] = df["fcy_laps"].apply(lambda x: int(x))
+    return df[[c_stint, "driver", c_laps, c_ct, c_pace,
+               c_best, c_deg, c_fcy]].rename(columns={"driver": c_drv})
 
 with tab_alpine:
     st.dataframe(format_stint_table(stints_alpine), use_container_width=True, hide_index=True)
@@ -324,19 +332,19 @@ with tab_sidebyside:
     col_a, col_b = st.columns(2)
     with col_a:
         st.markdown("#### Alpine #35")
-        st.markdown(f"**{len(stints_alpine)} stints** (6 pit stops)")
+        st.markdown(f"**{len(stints_alpine)} {t('cs_stints_count', lang)}** (6 {t('cs_pit_stops_count', lang)})")
         avg_stint_alpine = stints_alpine["clean_laps"].mean()
-        st.markdown(f"**Avg clean stint:** {avg_stint_alpine:.0f} laps")
+        st.markdown(f"**{t('cs_avg_clean', lang)}** {avg_stint_alpine:.0f} {t('hover_laps', lang)}")
         best_alpine = stints_alpine["best_lap_s"].min()
-        st.markdown(f"**Best lap:** {format_time(best_alpine)}")
+        st.markdown(f"**{t('cs_best_lap_label', lang)}** {format_time(best_alpine)}")
 
     with col_b:
         st.markdown("#### BMW #15")
-        st.markdown(f"**{len(stints_bmw)} stints** (5 pit stops)")
+        st.markdown(f"**{len(stints_bmw)} {t('cs_stints_count', lang)}** (5 {t('cs_pit_stops_count', lang)})")
         avg_stint_bmw = stints_bmw["clean_laps"].mean()
-        st.markdown(f"**Avg clean stint:** {avg_stint_bmw:.0f} laps")
+        st.markdown(f"**{t('cs_avg_clean', lang)}** {avg_stint_bmw:.0f} {t('hover_laps', lang)}")
         best_bmw = stints_bmw["best_lap_s"].min()
-        st.markdown(f"**Best lap:** {format_time(best_bmw)}")
+        st.markdown(f"**{t('cs_best_lap_label', lang)}** {format_time(best_bmw)}")
 
     # Pace comparison chart
     fig_pace = go.Figure()
@@ -365,8 +373,8 @@ with tab_sidebyside:
     fig_pace.update_layout(
         height=400,
         barmode="group",
-        xaxis=dict(title="Stint"),
-        yaxis=dict(title="Avg Pace (seconds)", range=[84, 92]),
+        xaxis=dict(title=t("cs_col_stint", lang)),
+        yaxis=dict(title=t("cs_axis_pace_s", lang), range=[84, 92]),
     )
 
     st.plotly_chart(fig_pace, use_container_width=True)
@@ -429,8 +437,8 @@ fig_laps.add_vrect(
 fig_laps = apply_theme(fig_laps)
 fig_laps.update_layout(
     height=450,
-    xaxis=dict(title="Lap Number", range=[0, 245]),
-    yaxis=dict(title="Lap Time (seconds)", range=[83, 95]),
+    xaxis=dict(title=t("ro_lap_number", lang), range=[0, 245]),
+    yaxis=dict(title=t("cs_axis_lap_time", lang), range=[83, 95]),
 )
 
 st.plotly_chart(fig_laps, use_container_width=True)
@@ -444,7 +452,7 @@ st.markdown(f"### {t('cs_root_cause', lang)}")
 st.markdown(f"*{t('cs_root_cause_sub', lang)}*")
 
 # ── 5a. Pace Pressure Chart (V140-V213) ──
-st.markdown("#### The Pressure Trap (V140 → V213)")
+st.markdown(f"#### {t('cs_pressure_title', lang)}")
 st.markdown(
     "Around **lap 148-152**, the gap dropped to just **0.4 seconds**. "
     "Under this pressure, Alpine couldn't afford to manage pace — they had to push. "
@@ -507,8 +515,8 @@ fig_pressure.add_annotation(
 fig_pressure = apply_theme(fig_pressure)
 fig_pressure.update_layout(
     height=420,
-    xaxis=dict(title="Lap Number"),
-    yaxis=dict(title="Pace Delta (seconds)", zeroline=True, zerolinecolor="#555"),
+    xaxis=dict(title=t("ro_lap_number", lang)),
+    yaxis=dict(title=t("cs_axis_pace_delta", lang), zeroline=True, zerolinecolor="#555"),
     yaxis2=dict(title="Gap to BMW (s)", overlaying="y", side="right",
                 gridcolor="rgba(255,215,0,0.1)"),
     legend=dict(orientation="h", yanchor="top", y=-0.15, xanchor="center", x=0.5),
@@ -518,7 +526,7 @@ fig_pressure.update_layout(
 st.plotly_chart(fig_pressure, use_container_width=True)
 
 # ── 5b. The Pushing-Too-Hard Evidence ──
-st.markdown("#### How Much Did Alpine Over-Push?")
+st.markdown(f"#### {t('cs_push_title', lang)}")
 st.markdown(
     "The table below shows Alpine's pace advantage vs BMW in each stint. "
     "**Positive = Alpine was faster than necessary.** "
@@ -551,24 +559,32 @@ push_data = query(f"""
 """)
 
 push_display = push_data.copy()
-push_display["Stint"] = push_display["stint_number"].apply(lambda x: f"S{int(x)}")
-push_display["Laps"] = push_display.apply(
+c_st = t("cs_col_stint", lang)
+c_lp = t("cs_col_laps", lang)
+c_aa = t("cs_col_alpine_avg", lang)
+c_ba = t("cs_col_bmw_avg", lang)
+c_dl = t("cs_col_delta_lap", lang)
+c_tp = t("cs_col_total_push", lang)
+c_as = t("cs_col_assessment", lang)
+c_dr = t("cs_col_driver", lang)
+push_display[c_st] = push_display["stint_number"].apply(lambda x: f"S{int(x)}")
+push_display[c_lp] = push_display.apply(
     lambda r: f"V{int(r['stint_start_lap'])}–V{int(r['stint_end_lap'])}", axis=1)
-push_display["Alpine Avg"] = push_display["alpine_avg"].apply(format_time)
-push_display["BMW Avg"] = push_display["bmw_avg"].apply(format_time)
-push_display["Delta/Lap"] = push_display["pace_delta"].apply(
+push_display[c_aa] = push_display["alpine_avg"].apply(format_time)
+push_display[c_ba] = push_display["bmw_avg"].apply(format_time)
+push_display[c_dl] = push_display["pace_delta"].apply(
     lambda x: f"+{x:.3f}s" if x > 0 else f"{x:.3f}s")
-push_display["Total Push"] = push_display["cumulative_push"].apply(
+push_display[c_tp] = push_display["cumulative_push"].apply(
     lambda x: f"+{x:.1f}s" if x > 0 else f"{x:.1f}s")
-push_display["Assessment"] = push_display["pace_delta"].apply(
-    lambda x: "PUSHING HARD" if x > 0.3 else
-              ("Slightly faster" if x > 0 else
-               ("BMW catching" if x > -0.3 else "BMW faster")))
+push_display[c_as] = push_display["pace_delta"].apply(
+    lambda x: t("cs_assess_pushing", lang) if x > 0.3 else
+              (t("cs_assess_slightly", lang) if x > 0 else
+               (t("cs_assess_catching", lang) if x > -0.3 else t("cs_assess_faster", lang))))
 
 st.dataframe(
-    push_display[["Stint", "driver", "Laps", "Alpine Avg", "BMW Avg",
-                   "Delta/Lap", "Total Push", "Assessment"]].rename(
-        columns={"driver": "Driver"}),
+    push_display[[c_st, "driver", c_lp, c_aa, c_ba,
+                   c_dl, c_tp, c_as]].rename(
+        columns={"driver": c_dr}),
     use_container_width=True, hide_index=True,
 )
 
@@ -633,7 +649,7 @@ projected = actual_gap - pit_cost
 
 st.markdown(f"""
 <div class="verdict-box">
-    <h2>THE VERDICT</h2>
+    <h2>{t('cs_verdict_title', lang)}</h2>
     <p>
         <strong>Result:</strong> P10, +{actual_gap:.1f}s behind BMW #15<br>
         <strong>6th pit cost:</strong> ~{pit_cost:.1f}s (46s stop + slow outlap)<br>

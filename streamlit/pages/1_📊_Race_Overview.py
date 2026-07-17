@@ -128,7 +128,7 @@ for car in all_hourly_cars:
         opacity=1.0 if is_highlight else 0.15,
         hovertemplate=(
             f"<b>#{car}</b> {team_name}<br>"
-            "Hour %{x}: P%{y}<extra></extra>"
+            f"{t('hover_hour', lang)}" + " %{x}: P%{y}<extra></extra>"
         ),
         showlegend=is_highlight,
     ))
@@ -177,10 +177,10 @@ fig_leaders.add_trace(go.Bar(
         color=[get_team_color(car) for car in laps_led["car_number"]],
         line=dict(width=0),
     ),
-    text=laps_led["laps_led"].apply(lambda x: f"{x} laps"),
+    text=laps_led["laps_led"].apply(lambda x: f"{x} {t('hover_laps', lang)}"),
     textposition="outside",
     textfont=dict(size=13, color="#E0E0E0"),
-    hovertemplate="<b>%{y}</b><br>Led %{x} laps<extra></extra>",
+    hovertemplate=f"<b>%{{y}}</b><br>{t('hover_led', lang)} %{{x}} {t('hover_laps', lang)}<extra></extra>",
 ))
 
 fig_leaders = apply_theme(fig_leaders)
@@ -237,7 +237,7 @@ for car in leader_timeline["car_number"].unique():
             showlegend=False,
             hovertemplate=(
                 f"<b>#{car}</b> {team}<br>"
-                f"Laps {seg_start}–{seg_end} ({duration} laps)<extra></extra>"
+                f"{t('hover_laps', lang).capitalize()} {seg_start}–{seg_end} ({duration} {t('hover_laps', lang)})<extra></extra>"
             ),
         ))
 

@@ -134,6 +134,31 @@ TRANSLATIONS = {
         # Alpine Case Study Hero
         "cs_hero_title": "Alpine A424 #35 — The Race That Got Away",
         "cs_hero_text": "Led 102 of 242 laps. Finished P10, +57 seconds behind the winner. A data-driven autopsy of one of the most dramatic strategy collapses in WEC 2026.",
+        # Alpine — Stint table columns
+        "cs_col_stint": "Stint", "cs_col_laps": "Laps", "cs_col_clean_total": "Clean/Total",
+        "cs_col_avg_pace": "Avg Pace", "cs_col_best_lap": "Best Lap", "cs_col_degradation": "Degradation",
+        "cs_col_fcy": "FCY", "cs_col_driver": "Driver",
+        # Alpine — Phase titles
+        "cs_phase1_title": "Phase 1: The Genius Strategy (V1-V194)",
+        "cs_phase2_title": "Phase 2: The Crumble (V195-V213)",
+        "cs_phase3_title": "Phase 3: The Collapse (V214-V242)",
+        # Alpine — Analysis sections
+        "cs_pressure_title": "The Pressure Trap (V140 → V213)",
+        "cs_push_title": "How Much Did Alpine Over-Push?",
+        "cs_col_alpine_avg": "Alpine Avg", "cs_col_bmw_avg": "BMW Avg",
+        "cs_col_delta_lap": "Delta/Lap", "cs_col_total_push": "Total Push",
+        "cs_col_assessment": "Assessment",
+        "cs_assess_pushing": "PUSHING HARD", "cs_assess_slightly": "Slightly faster",
+        "cs_assess_catching": "BMW catching", "cs_assess_faster": "BMW faster",
+        "cs_verdict_title": "THE VERDICT",
+        "cs_stints_count": "stints", "cs_pit_stops_count": "pit stops",
+        "cs_avg_clean": "Avg clean stint:", "cs_best_lap_label": "Best lap:",
+        # Chart axes & hover labels
+        "cs_axis_pace_s": "Avg Pace (seconds)", "cs_axis_lap_time": "Lap Time (seconds)",
+        "cs_axis_pace_delta": "Pace Delta (seconds)", "cs_axis_gap_bmw": "Gap to BMW #15 (seconds)",
+        "hover_hour": "Hour", "hover_laps": "laps", "hover_led": "Led",
+        "hover_lap": "Lap", "hover_total": "Total", "hover_pit_stop_n": "Pit Stop",
+        "hover_stop": "Stop", "hover_duration": "Duration",
     },
     "pt": {
         "lang_name": "Português",
@@ -260,6 +285,31 @@ TRANSLATIONS = {
         # Alpine Case Study Hero
         "cs_hero_title": "Alpine A424 #35 — A Corrida Que Escapou",
         "cs_hero_text": "Liderou 102 das 242 voltas. Terminou em P10, +57 segundos atrás do vencedor. Uma autópsia detalhada de um dos colapsos estratégicos mais dramáticos do WEC 2026.",
+        # Alpine — Stint table columns
+        "cs_col_stint": "Stint", "cs_col_laps": "Voltas", "cs_col_clean_total": "Limpas/Total",
+        "cs_col_avg_pace": "Ritmo Médio", "cs_col_best_lap": "Melhor Volta", "cs_col_degradation": "Degradação",
+        "cs_col_fcy": "FCY", "cs_col_driver": "Piloto",
+        # Alpine — Phase titles
+        "cs_phase1_title": "Fase 1: A Estratégia Genial (V1-V194)",
+        "cs_phase2_title": "Fase 2: O Desmoronamento (V195-V213)",
+        "cs_phase3_title": "Fase 3: O Colapso (V214-V242)",
+        # Alpine — Analysis sections
+        "cs_pressure_title": "A Armadilha da Pressão (V140 → V213)",
+        "cs_push_title": "Quanto a Alpine Forçou Demais?",
+        "cs_col_alpine_avg": "Média Alpine", "cs_col_bmw_avg": "Média BMW",
+        "cs_col_delta_lap": "Delta/Volta", "cs_col_total_push": "Push Total",
+        "cs_col_assessment": "Avaliação",
+        "cs_assess_pushing": "FORÇANDO MUITO", "cs_assess_slightly": "Ligeiramente mais rápido",
+        "cs_assess_catching": "BMW se aproximando", "cs_assess_faster": "BMW mais rápida",
+        "cs_verdict_title": "O VEREDICTO",
+        "cs_stints_count": "stints", "cs_pit_stops_count": "paradas",
+        "cs_avg_clean": "Stint limpo médio:", "cs_best_lap_label": "Melhor volta:",
+        # Chart axes & hover labels
+        "cs_axis_pace_s": "Ritmo Médio (segundos)", "cs_axis_lap_time": "Tempo de Volta (segundos)",
+        "cs_axis_pace_delta": "Delta de Ritmo (segundos)", "cs_axis_gap_bmw": "Gap para BMW #15 (segundos)",
+        "hover_hour": "Hora", "hover_laps": "voltas", "hover_led": "Liderou",
+        "hover_lap": "Volta", "hover_total": "Total", "hover_pit_stop_n": "Pit Stop",
+        "hover_stop": "Parada", "hover_duration": "Duração",
     },
     "it": {
         "lang_name": "Italiano",

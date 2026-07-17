@@ -91,7 +91,7 @@ fig_pit_time.add_trace(go.Bar(
     textfont=dict(size=11, color="#B0B0B0"),
     hovertemplate=(
         "<b>%{y}</b><br>"
-        "Total: %{x:.1f}s<br>"
+        f"{t('hover_total', lang)}: " + "%{x:.1f}s<br>"
         "<extra></extra>"
     ),
 ))
@@ -156,8 +156,8 @@ for i, car in enumerate(car_order):
             showlegend=(j == 0),
             hovertemplate=(
                 f"<b>#{car}</b> {team}<br>"
-                f"Pit Stop #{j+1}<br>"
-                f"Lap {pit['lap_number']}<extra></extra>"
+                f"{t('hover_pit_stop_n', lang)} #{j+1}<br>"
+                f"{t('hover_lap', lang)} {pit['lap_number']}<extra></extra>"
             ),
         ))
 
@@ -220,8 +220,8 @@ if selected_cars:
             textfont=dict(size=10),
             hovertemplate=(
                 f"<b>#{car}</b> {team}<br>"
-                "Stop %{x}<br>"
-                "Duration: %{y:.1f}s (%{text})<br>"
+                f"{t('hover_stop', lang)}" + " %{x}<br>"
+                f"{t('hover_duration', lang)}: " + "%{y:.1f}s (%{text})<br>"
                 "<extra></extra>"
             ),
         ))
