@@ -111,8 +111,7 @@ EnduroSaoPaulo/
     ├── pages/
     │   ├── 1_📊_Race_Overview.py    # Classificação, evolução por hora, líderes
     │   ├── 2_⛽_Pit_Strategy.py     # Timeline de pits, comparativo, durações
-    │   ├── 3_🔍_Alpine_Case_Study.py # Gap evolution, root cause, what-if, veredicto
-    │   └── 4_📈_Pace_Analysis.py    # Lap times, degradação, setores, velocidade
+    │   └── 3_🔍_Alpine_Case_Study.py # Gap evolution, root cause, what-if, veredicto
     └── utils/
         ├── charts.py            # Paleta de cores (17 carros), tema Plotly, formatadores
         ├── components.py        # Header, footer, CSS glassmorphism, setup_page()
@@ -149,19 +148,17 @@ EnduroSaoPaulo/
 
 ### Fase 3 — O Dashboard (Onde o Projeto Brilha) ⭐ *Aqui nasce o seu portfólio de automobilismo*
 **Objetivo:** Dar forma visual, interativa e narrativa aos dados processados.
-- Construir o `streamlit_dashboard.py` com **4 páginas principais**:
+- Construir o `streamlit_dashboard.py` com **3 páginas principais**:
 
-1. **Race Overview** — Classificação final, lap chart interativo mostrando a posição de cada carro ao longo das 242 voltas, timeline de líderes.
+1. **Race Overview** — Classificação final, lap chart interativo mostrando a posição de cada carro ao longo das 242 voltas, e timeline de líderes.
 
-2. **Pit Stop Analysis** — Quem parou quando, tempo de box de cada parada, quem ganhou posição com o undercut, quem perdeu posição por parar tarde demais. Gráfico comparativo de tempo total gasto em boxes por equipe.
+2. **Pit Stop Analysis** — Quem parou quando, tempo de box de cada parada, quem ganhou posição com o undercut/overcut, quem perdeu posição por parar tarde demais. Gráfico comparativo de tempo total gasto em boxes por equipe.
 
-3. **Degradation & Pace** — Gráficos de linhas dinâmicos demonstrando a perda de rendimento e o tempo de volta subindo à medida que os pneus se desgastam em cada stint. Comparativo de ritmo médio por equipe.
-
-4. **🔥 Case Study: Estratégia da Alpine** — A página mais importante:
-   - Visualização do pit stop antecipado que a Alpine fez antes da última hora
-   - Comparativo de posição antes vs depois da parada
-   - Análise do que deu errado: degradação? tráfego? timing dos rivais?
-   - O que poderia ter evitado: cenário "what-if" baseado nos dados dos concorrentes
+3. **🔥 Case Study: Estratégia da Alpine (A página mais importante)**
+   - Análise detalhada em 4 fases da corrida (A Estratégia, A Caçada, A Falsa Esperança e O Colapso).
+   - Visualização da evolução do gap volta a volta em relação à BMW #15.
+   - Análise de causa raiz da parada extra (combustível) sob condições molhadas.
+   - Cenário "what-if" dinâmico mostrando a vitória projetada de ~14 segundos sem a parada extra.
 
 - **Dica crucial:** Hospede no Streamlit Cloud de graça, atualize seu GitHub e marque recrutadores técnicos. Isso prova de cara que você domina engenharia de dados aplicada a corridas.
 
