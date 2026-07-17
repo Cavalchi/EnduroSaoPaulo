@@ -506,6 +506,9 @@ if auto_play:
     else:
         st.session_state.sim_second = next_sec
         
+    # Synchronize the slider's session state key so the UI widget moves
+    st.session_state.scrub_slider = float(st.session_state.sim_second)
+        
     # Pause between steps
     time.sleep(scen["play_speed"])
     st.rerun()
