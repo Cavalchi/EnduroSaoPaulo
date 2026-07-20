@@ -80,7 +80,6 @@ EnduroSaoPaulo/
 ├── requirements.txt             # pandas, sqlalchemy, plotly, streamlit, dbt-postgres, etc.
 ├── download_race_data.py        # Downloader dos CSVs/PDFs da Al Kamel Systems
 ├── extract_pdfs.py              # Extrator PDF → texto (pit stops, lap charts)
-├── alpine_analysis.py           # Script standalone de análise lap-by-lap Alpine #35
 ├── db/
 │   └── init.sql                 # Schema PostgreSQL (raw / staging / marts)
 ├── data/
@@ -89,6 +88,9 @@ EnduroSaoPaulo/
 │   └── 00_event_info/           # Informações do evento
 ├── scraping/
 │   └── load_to_postgres.py      # CSV/PDF → PostgreSQL loader (8000+ linhas de laps, 184 pits, 210 classification)
+├── scripts/
+│   ├── alpine_analysis.py       # Script standalone de análise lap-by-lap Alpine #35
+│   └── parse_svg.py             # Script de parsing do traçado da pista (Interlagos SVG)
 ├── dbt/
 │   ├── dbt_project.yml
 │   ├── profiles.yml
@@ -111,14 +113,17 @@ EnduroSaoPaulo/
     ├── pages/
     │   ├── 1_📊_Race_Overview.py    # Classificação, evolução por hora, líderes
     │   ├── 2_⛽_Pit_Strategy.py     # Timeline de pits, comparativo, durações
-    │   └── 3_🔍_Alpine_Case_Study.py # Gap evolution, root cause, what-if, veredicto
+    │   ├── 3_🔍_Alpine_Case_Study.py # Gap evolution, root cause, what-if, veredicto
+    │   └── 4_⏱️_Live_Tracker.py    # High-speed circuit replay & live telemetry
     └── utils/
         ├── charts.py            # Paleta de cores (17 carros), tema Plotly, formatadores
         ├── components.py        # Header, footer, CSS glassmorphism, setup_page()
         ├── db.py                # SQLAlchemy engine, queries aos marts e staging
         ├── i18n.py              # Internacionalização (7 idiomas: EN, PT, IT, DE, ES, FR, JA)
-        └── icons.py             # Biblioteca SVG inline (Lucide-style, sem emojis)
+        ├── icons.py             # Biblioteca SVG inline (Lucide-style, sem emojis)
+        └── track_data.py        # Processamento e interpolação de posições no traçado SVG
 ```
+
 
 ---
 

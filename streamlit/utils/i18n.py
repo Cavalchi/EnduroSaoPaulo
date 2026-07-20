@@ -30,7 +30,7 @@ TRANSLATIONS = {
         "case_study_text": (
             "The Alpine A424 #35 <strong style='color: #00BCD4;'>led 102 of 242 laps</strong> — "
             "more than any other car — yet finished "
-            "<strong style='color: #E63946;'>P10, +57 seconds behind the winner</strong>. "
+            "<strong style='color: #FF3366;'>P10, +57 seconds behind the winner</strong>. "
             "Under pressure from BMW, they pushed too hard on a wet track, burned through "
             "their fuel budget, and were forced into a fatal 6th pit stop."
         ),
@@ -188,6 +188,13 @@ TRANSLATIONS = {
         "lt_speed": "Speed",
         "lt_gap": "Gap",
         "lt_sec": "Last Sectors",
+        "lt_scen1_in1": "BMW #15 closing the gap aggressively in Sector 2.",
+        "lt_scen1_in2": "Alpine under heavy pressure but defends the line on the main straight!",
+        "lt_scen2_in1": "Alpine pits early aiming for a strategic Undercut.",
+        "lt_scen2_in2": "Heavy lapped traffic hampers BMW's pace.",
+        "lt_scen2_in3": "Alpine starts recovering positions thanks to a successful Undercut!",
+        "lt_scen3_in1": "BMW pits and hands the lead back to Alpine!",
+        "lt_scen3_in2": "Alpine makes its final stop and drops down the grid. The duel is over!",
     },
     "pt": {
         "lang_name": "Português",
@@ -211,7 +218,7 @@ TRANSLATIONS = {
         "case_study_text": (
             "A Alpine A424 #35 <strong style='color: #00BCD4;'>liderou 102 das 242 voltas</strong> — "
             "mais que qualquer outro carro — mas terminou "
-            "<strong style='color: #E63946;'>P10, +57 segundos atrás do vencedor</strong>. "
+            "<strong style='color: #FF3366;'>P10, +57 segundos atrás do vencedor</strong>. "
             "Sob pressão da BMW, aceleraram demais em pista molhada, queimaram o orçamento "
             "de combustível e foram forçados a uma 6ª parada fatal."
         ),
@@ -368,6 +375,13 @@ TRANSLATIONS = {
         "lt_speed": "Velocidade",
         "lt_gap": "Diferença",
         "lt_sec": "Últimos Setores",
+        "lt_scen1_in1": "BMW #15 descontando a diferença agressivamente no setor 2.",
+        "lt_scen1_in2": "Alpine sofre pressão pesada, mas defende o traçado na reta principal!",
+        "lt_scen2_in1": "Alpine antecipa a parada visando um Undercut estratégico.",
+        "lt_scen2_in2": "Tráfego intenso de retardatários prejudica o ritmo da BMW.",
+        "lt_scen2_in3": "Alpine começa a recuperar posições graças ao Undercut bem sucedido!",
+        "lt_scen3_in1": "BMW vai aos boxes e cede a liderança para a Alpine!",
+        "lt_scen3_in2": "Alpine faz sua última parada e despenca no grid. Fim do duelo!",
     },
     "it": {
         "lang_name": "Italiano",
@@ -391,7 +405,7 @@ TRANSLATIONS = {
         "case_study_text": (
             "L'Alpine A424 #35 <strong style='color: #00BCD4;'>ha guidato 102 dei 242 giri</strong> — "
             "più di qualsiasi altra auto — eppure ha concluso "
-            "<strong style='color: #E63946;'>P10, +57 secondi dal vincitore</strong>. "
+            "<strong style='color: #FF3366;'>P10, +57 secondi dal vincitore</strong>. "
             "Sotto pressione dalla BMW, hanno spinto troppo su pista bagnata, bruciando "
             "il budget carburante e costretti a una fatale 6ª sosta."
         ),
@@ -454,7 +468,7 @@ TRANSLATIONS = {
         "case_study_text": (
             "Der Alpine A424 #35 <strong style='color: #00BCD4;'>führte 102 von 242 Runden</strong> — "
             "mehr als jedes andere Auto — beendete aber das Rennen "
-            "<strong style='color: #E63946;'>P10, +57 Sekunden hinter dem Sieger</strong>. "
+            "<strong style='color: #FF3366;'>P10, +57 Sekunden hinter dem Sieger</strong>. "
             "Unter Druck von BMW drückten sie auf nasser Strecke zu stark, verbrauchten "
             "zu viel Treibstoff und mussten einen fatalen 6. Boxenstopp einlegen."
         ),
@@ -517,7 +531,7 @@ TRANSLATIONS = {
         "case_study_text": (
             "El Alpine A424 #35 <strong style='color: #00BCD4;'>lideró 102 de 242 vueltas</strong> — "
             "más que cualquier otro coche — pero terminó "
-            "<strong style='color: #E63946;'>P10, +57 segundos detrás del ganador</strong>. "
+            "<strong style='color: #FF3366;'>P10, +57 segundos detrás del ganador</strong>. "
             "Bajo presión de BMW, aceleraron demasiado en pista mojada, quemaron "
             "su presupuesto de combustible y fueron forzados a una 6ª parada fatal."
         ),
@@ -580,7 +594,7 @@ TRANSLATIONS = {
         "case_study_text": (
             "L'Alpine A424 #35 <strong style='color: #00BCD4;'>a mené 102 des 242 tours</strong> — "
             "plus que toute autre voiture — mais a terminé "
-            "<strong style='color: #E63946;'>P10, +57 secondes derrière le vainqueur</strong>. "
+            "<strong style='color: #FF3366;'>P10, +57 secondes derrière le vainqueur</strong>. "
             "Sous pression de BMW, ils ont trop poussé sur piste mouillée, épuisant "
             "leur budget carburant et contraints à un fatal 6ème arrêt."
         ),
@@ -643,7 +657,7 @@ TRANSLATIONS = {
         "case_study_text": (
             "アルピーヌ A424 #35は<strong style='color: #00BCD4;'>242周中102周をリード</strong>—"
             "どの車よりも多く—しかし"
-            "<strong style='color: #E63946;'>P10、優勝者から+57秒遅れ</strong>で終了。"
+            "<strong style='color: #FF3366;'>P10、優勝者から+57秒遅れ</strong>で終了。"
             "BMWからのプレッシャーの中、ウェットトラックで攻めすぎ、燃料予算を使い切り、"
             "致命的な6回目のピットストップを強いられた。"
         ),

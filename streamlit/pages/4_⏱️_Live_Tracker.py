@@ -3,19 +3,17 @@
 """
 
 import sys, os
-import time
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-
+import json
 import streamlit as st
-import plotly.graph_objects as go
 import pandas as pd
 import numpy as np
 
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 from utils.db import query
-from utils.charts import apply_theme, get_team_color
 from utils.components import setup_page, render_footer
 from utils.i18n import t
-from utils.track_data import TRACK_POINTS
+from utils.theme import COLORS, TEAM_COLORS
 
 # Page setup
 st.set_page_config(page_title="Live Tracker — 6H São Paulo Analysis", page_icon="⏱️", layout="wide", initial_sidebar_state="collapsed")
@@ -24,102 +22,47 @@ lang = setup_page("live_tracker")
 # ---------------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------------
-st.markdown(f"## {t('lt_title', lang)}")
-st.markdown(f"*{t('lt_subtitle', lang)}*")
-st.markdown("---")
+st.markdown(
+    f"<div style='margin-bottom:8px'><span style='font-size:1.35rem;font-weight:700'>{t('lt_title', lang)}</span>"
+    f"&nbsp;&nbsp;<span style='color:#8B8B9A;font-size:0.85rem'>{t('lt_subtitle', lang)}</span></div>"
+    f"<hr style='margin:0 0 12px 0;border:none;height:1px;background:rgba(255,255,255,0.08)'>",
+    unsafe_allow_html=True
+)
 
-# ---------------------------------------------------------------------------
-# Track Spline Definition (Autódromo de Interlagos Layout from SVG)
-# ---------------------------------------------------------------------------
-pts = np.array(TRACK_POINTS)
-# Ensure closed
-if not np.array_equal(pts[0], pts[-1]):
-    pts = np.vstack([pts, pts[0]])
-
-dx = np.diff(pts[:, 0])
-dy = np.diff(pts[:, 1])
-distances = np.sqrt(dx**2 + dy**2)
-cum_dist = np.concatenate(([0], np.cumsum(distances)))
-total_length = cum_dist[-1]
-normalized_dist = cum_dist / total_length
-
-def get_track_xy(fraction):
-    """Return (x, y) coordinates for a fraction [0, 1) along the track."""
-    fraction = fraction % 1.0
-    idx = np.searchsorted(normalized_dist, fraction) - 1
-    idx = max(0, min(idx, len(normalized_dist) - 2))
-    
-    t0 = normalized_dist[idx]
-    t1 = normalized_dist[idx+1]
-    p0 = pts[idx]
-    p1 = pts[idx+1]
-    
-    alpha = (fraction - t0) / (t1 - t0)
-    coord = p0 + alpha * (p1 - p0)
-    return coord[0], coord[1]
-
-# Dynamic track labels based on circuit fractions
-track_labels = [
-    {"name": "Start / Finish", "frac": 0.0, "offset": (0.8, 0.2), "align": "middle right"},
-    {"name": "S do Senna", "frac": 0.05, "offset": (-0.8, 0.4), "align": "middle left"},
-    {"name": "Curva do Sol", "frac": 0.16, "offset": (-0.8, -0.4), "align": "middle left"},
-    {"name": "Reta Oposta", "frac": 0.28, "offset": (-0.8, -0.2), "align": "middle left"},
-    {"name": "Descida do Lago", "frac": 0.38, "offset": (0.8, -0.4), "align": "middle right"},
-    {"name": "Ferradura", "frac": 0.52, "offset": (0.8, 0.4), "align": "middle right"},
-    {"name": "Laranjinha", "frac": 0.62, "offset": (0.8, -0.4), "align": "middle right"},
-    {"name": "Pinheirinho", "frac": 0.70, "offset": (-0.8, -0.4), "align": "middle left"},
-    {"name": "Bico de Pato", "frac": 0.80, "offset": (0.8, 0.4), "align": "middle right"},
-    {"name": "Mergulho", "frac": 0.88, "offset": (-0.8, -0.4), "align": "middle left"},
-    {"name": "Junção", "frac": 0.93, "offset": (-0.8, 0.4), "align": "middle left"},
-    {"name": "Subida dos Boxes", "frac": 0.97, "offset": (0.8, 0.2), "align": "middle right"},
-]
-
-# Calculate actual label positions
-label_positions = []
-for label in track_labels:
-    tx, ty = get_track_xy(label["frac"])
-    label_positions.append({
-        "name": label["name"],
-        "x": tx + label["offset"][0],
-        "y": ty + label["offset"][1],
-        "align": label["align"]
-    })
-
-# ---------------------------------------------------------------------------
-# Scenarios Selector
-# ---------------------------------------------------------------------------
+# Scenarios definition
 scenarios = {
     "scen1": {
         "title": t("lt_scen1_title", lang),
         "desc": t("lt_scen1_desc", lang),
-        "laps": (148, 153),
-        "step": 1.5,
-        "play_speed": 0.08
+        "laps": (148, 154),
+        "play_speed": 0.04,
+        "insights": [
+            {"start": 0.15, "end": 0.35, "text": t("lt_scen1_in1", lang)},
+            {"start": 0.70, "end": 0.90, "text": t("lt_scen1_in2", lang)}
+        ]
     },
     "scen2": {
         "title": t("lt_scen2_title", lang),
         "desc": t("lt_scen2_desc", lang),
         "laps": (194, 209),
-        "step": 3.0,
-        "play_speed": 0.05
+        "play_speed": 0.03,
+        "insights": [
+            {"start": 0.05, "end": 0.20, "text": t("lt_scen2_in1", lang)},
+            {"start": 0.50, "end": 0.70, "text": t("lt_scen2_in2", lang)},
+            {"start": 0.75, "end": 0.95, "text": t("lt_scen2_in3", lang)}
+        ]
     },
     "scen3": {
         "title": t("lt_scen3_title", lang),
         "desc": t("lt_scen3_desc", lang),
         "laps": (209, 214),
-        "step": 1.5,
-        "play_speed": 0.08
+        "play_speed": 0.04,
+        "insights": [
+            {"start": 0.05, "end": 0.25, "text": t("lt_scen3_in1", lang)},
+            {"start": 0.70, "end": 0.95, "text": t("lt_scen3_in2", lang)}
+        ]
     }
 }
-
-selected_scen_id = st.selectbox(
-    t("lt_scenario", lang),
-    options=list(scenarios.keys()),
-    format_func=lambda k: scenarios[k]["title"]
-)
-
-scen = scenarios[selected_scen_id]
-st.markdown(f"*{scen['desc']}*")
 
 # ---------------------------------------------------------------------------
 # Data Loading & Checkpoint Computation
@@ -127,381 +70,871 @@ st.markdown(f"*{scen['desc']}*")
 @st.cache_data(ttl=300, show_spinner=False)
 def load_scenario_data(laps):
     q_str = f"""
+    WITH lap_ranks AS (
+        SELECT 
+            car_number,
+            lap_number,
+            RANK() OVER (PARTITION BY lap_number ORDER BY elapsed_s ASC) as pos
+        FROM {os.getenv("DBT_SCHEMA_STAGING", "staging_staging")}.stg_laps
+    )
     select 
-        car_number,
-        lap_number,
-        lap_time_s,
-        s1_s,
-        s2_s,
-        s3_s,
-        elapsed_s,
-        kph,
-        pit_time_s
-    from {os.getenv("DBT_SCHEMA_MARTS", "staging_marts")}.fct_stints
-    where car_number in ('35', '15')
-      and lap_number between {laps[0]} and {laps[1]}
-    order by car_number, lap_number
+        t.car_number,
+        t.lap_number,
+        t.lap_time_s,
+        t.s1_s,
+        t.s2_s,
+        t.s3_s,
+        t.elapsed_s,
+        t.kph,
+        t.pit_time_s,
+        r.pos
+    from {os.getenv("DBT_SCHEMA_MARTS", "staging_marts")}.fct_stints t
+    left join lap_ranks r on t.car_number = r.car_number and t.lap_number = r.lap_number
+    where t.car_number in ('35', '15')
+      and t.lap_number between {laps[0]} and {laps[1]}
+    order by t.car_number, t.lap_number
     """
     try:
         df = query(q_str)
     except Exception:
         # Fallback to staging schema if marts doesn't have it
         q_str = f"""
+        WITH lap_ranks AS (
+            SELECT 
+                car_number,
+                lap_number,
+                RANK() OVER (PARTITION BY lap_number ORDER BY elapsed_s ASC) as pos
+            FROM {os.getenv("DBT_SCHEMA_STAGING", "staging_staging")}.stg_laps
+        )
         select 
-            car_number,
-            lap_number,
-            lap_time_s,
-            s1_s,
-            s2_s,
-            s3_s,
-            elapsed_s,
-            kph,
-            pit_time_s
-        from {os.getenv("DBT_SCHEMA_STAGING", "staging_staging")}.stg_laps
-        where car_number in ('35', '15')
-          and lap_number between {laps[0]} and {laps[1]}
-        order by car_number, lap_number
+            t.car_number,
+            t.lap_number,
+            t.lap_time_s,
+            t.s1_s,
+            t.s2_s,
+            t.s3_s,
+            t.elapsed_s,
+            t.kph,
+            t.pit_time_s,
+            r.pos
+        from {os.getenv("DBT_SCHEMA_STAGING", "staging_staging")}.stg_laps t
+        left join lap_ranks r on t.car_number = r.car_number and t.lap_number = r.lap_number
+        where t.car_number in ('35', '15')
+          and t.lap_number between {laps[0]} and {laps[1]}
+        order by t.car_number, t.lap_number
         """
         df = query(q_str)
     return df
 
-df_laps = load_scenario_data(scen["laps"])
-
-# Build continuous time checkpoints for Alpine #35 and BMW #15
-car_checkpoints = {}
-for car in ['35', '15']:
-    sub = df_laps[df_laps['car_number'] == car].sort_values('lap_number')
+# Build continuous time checkpoints for Alpine #35 and BMW #15 across all scenarios
+scenarios_data = {}
+for scen_id, scen_info in scenarios.items():
+    df_laps = load_scenario_data(scen_info["laps"])
+    car_data = {}
     
-    t_points = []
-    laps_points = []
-    kph_points = []
-    s1_points = []
-    s2_points = []
-    s3_points = []
-    
-    for _, row in sub.iterrows():
-        l_num = row['lap_number']
-        l_time = row['lap_time_s']
-        s1 = row['s1_s']
-        s2 = row['s2_s']
-        s3 = row['s3_s']
-        el = row['elapsed_s']
-        kph = row['kph']
+    for car in ['35', '15']:
+        sub = df_laps[df_laps['car_number'] == car].sort_values('lap_number')
         
-        # Checkpoint: Start of lap
-        t_points.append(el - l_time)
-        laps_points.append(l_num - 1.0)
-        kph_points.append(kph)
-        s1_points.append(s1)
-        s2_points.append(s2)
-        s3_points.append(s3)
+        times = []
+        laps = []
+        kph = []
+        s1 = []
+        s2 = []
+        s3 = []
+        pos_list = []
         
-        # Checkpoint: End of S1 (approx 33% of lap length)
-        t_points.append(el - l_time + s1)
-        laps_points.append(l_num - 1.0 + 0.33)
-        kph_points.append(kph)
-        s1_points.append(s1)
-        s2_points.append(s2)
-        s3_points.append(s3)
+        for _, row in sub.iterrows():
+            l_num = row['lap_number']
+            l_time = row['lap_time_s']
+            s1_val = row['s1_s']
+            s2_val = row['s2_s']
+            s3_val = row['s3_s']
+            el = row['elapsed_s']
+            kph_val = row['kph']
+            pos_val = row['pos']
+            
+            # Start of lap
+            times.append(el - l_time)
+            laps.append(l_num - 1.0)
+            kph.append(kph_val)
+            s1.append(s1_val)
+            s2.append(s2_val)
+            s3.append(s3_val)
+            pos_list.append(pos_val)
+            
+            # End of S1 (~33%)
+            times.append(el - l_time + s1_val)
+            laps.append(l_num - 1.0 + 0.33)
+            kph.append(kph_val)
+            s1.append(s1_val)
+            s2.append(s2_val)
+            s3.append(s3_val)
+            pos_list.append(pos_val)
+            
+            # End of S2 (~66%)
+            times.append(el - l_time + s1_val + s2_val)
+            laps.append(l_num - 1.0 + 0.66)
+            kph.append(kph_val)
+            s1.append(s1_val)
+            s2.append(s2_val)
+            s3.append(s3_val)
+            pos_list.append(pos_val)
+            
+            # End of lap
+            times.append(el)
+            laps.append(float(l_num))
+            kph.append(kph_val)
+            s1.append(s1_val)
+            s2.append(s2_val)
+            s3.append(s3_val)
+            pos_list.append(pos_val)
+            
+        car_data[car] = {
+            "times": times,
+            "laps": laps,
+            "kph": kph,
+            "s1": s1,
+            "s2": s2,
+            "s3": s3,
+            "pos": pos_list
+        }
         
-        # Checkpoint: End of S2 (approx 66% of lap length)
-        t_points.append(el - l_time + s1 + s2)
-        laps_points.append(l_num - 1.0 + 0.66)
-        kph_points.append(kph)
-        s1_points.append(s1)
-        s2_points.append(s2)
-        s3_points.append(s3)
+    # Calculate relative timeline start
+    all_times = car_data['35']['times'] + car_data['15']['times']
+    if len(all_times) > 0:
+        min_time = min(all_times)
+        max_time = max(all_times)
+        duration = max_time - min_time
         
-        # Checkpoint: End of S3 (End of Lap)
-        t_points.append(el)
-        laps_points.append(float(l_num))
-        kph_points.append(kph)
-        s1_points.append(s1)
-        s2_points.append(s2)
-        s3_points.append(s3)
+        for car in ['35', '15']:
+            car_data[car]['times'] = [t_pt - min_time for t_pt in car_data[car]['times']]
+    else:
+        duration = 100.0
         
-    car_checkpoints[car] = {
-        'times': np.array(t_points),
-        'laps': np.array(laps_points),
-        'kph': np.array(kph_points),
-        's1': np.array(s1_points),
-        's2': np.array(s2_points),
-        's3': np.array(s3_points)
+    scenarios_data[scen_id] = {
+        "title": scen_info["title"],
+        "desc": scen_info["desc"],
+        "duration": duration,
+        "car_data": car_data,
+        "play_speed": scen_info["play_speed"],
+        "pos1": scen_info.get("pos1", "P-"),
+        "pos2": scen_info.get("pos2", "P-"),
+        "insights": scen_info.get("insights", [])
     }
 
-# Find common time window
-t_min = max(car_checkpoints['35']['times'][0], car_checkpoints['15']['times'][0])
-t_max = min(car_checkpoints['35']['times'][-1], car_checkpoints['15']['times'][-1])
-duration_seconds = int(np.floor(t_max - t_min))
+scenarios_json = json.dumps(scenarios_data)
+
+# i18n translation texts dictionary for client-side JS
+i18n_data = {
+    "lt_lap": t("lt_lap", lang),
+    "lt_gap": t("lt_gap", lang),
+    "lt_speed": t("lt_speed", lang),
+    "lt_sec": t("lt_sec", lang),
+    "lt_telemetry": (
+        "TELEMETRIA EM TEMPO REAL" if lang == "pt"
+        else "LIVE TELEMETRY" if lang == "en"
+        else "TELEMETRIA IN TEMPO REALE" if lang == "it"
+        else "LIVE-TELEMETRIE" if lang == "de"
+        else "TELEMETRÍA EN VIVO" if lang == "es"
+        else "TÉLÉMÉTRIE EN DIRECT" if lang == "fr"
+        else "ライブテレメトリー"
+    ),
+    "scen_context": "Strategist Notes"
+}
+i18n_json = json.dumps(i18n_data)
 
 # ---------------------------------------------------------------------------
-# Simulation Controls
+# HTML5/SVG client-side application template
 # ---------------------------------------------------------------------------
-col_play, col_slider = st.columns([1, 4])
-
-with col_play:
-    # Auto Play checkbox
-    auto_play = st.checkbox("▶ Auto Play", value=False)
-    # Speed modifier
-    speed = st.select_slider("Simulation Speed", options=["1x", "2x", "5x", "10x"], value="5x")
-    speed_multiplier = {"1x": 1.0, "2x": 2.0, "5x": 5.0, "10x": 10.0}[speed]
-
-# Initialize or load current second from Session State
-if "sim_second" not in st.session_state or st.session_state.get("last_scen") != selected_scen_id:
-    st.session_state.sim_second = 0.0
-    st.session_state.last_scen = selected_scen_id
-    st.session_state.scrub_slider = 0.0
-
-# If Auto Play is active, increment BEFORE the slider widget is instantiated
-if auto_play:
-    next_sec = st.session_state.sim_second + (scen["step"] * speed_multiplier)
-    if next_sec > duration_seconds:
-        st.session_state.sim_second = 0.0
-    else:
-        st.session_state.sim_second = next_sec
-    st.session_state.scrub_slider = float(st.session_state.sim_second)
-
-with col_slider:
-    # Interactive scrubbing slider
-    current_sec = st.slider(
-        "Race Timeline (Seconds)",
-        min_value=0.0,
-        max_value=float(duration_seconds),
-        value=float(st.session_state.sim_second),
-        step=float(scen["step"]),
-        key="scrub_slider"
-    )
-    st.session_state.sim_second = current_sec
-
-# Calculate physical target time
-target_t = t_min + st.session_state.sim_second
-
-# ── Interpolate values at target_t ──
-pos_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['laps'])
-pos_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['laps'])
-
-xy_35 = get_track_xy(pos_35)
-xy_15 = get_track_xy(pos_15)
-
-# Speed and sector times
-kph_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['kph'])
-kph_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['kph'])
-
-s1_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['s1'])
-s2_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['s2'])
-s3_35 = np.interp(target_t, car_checkpoints['35']['times'], car_checkpoints['35']['s3'])
-
-s1_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['s1'])
-s2_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['s2'])
-s3_15 = np.interp(target_t, car_checkpoints['15']['times'], car_checkpoints['15']['s3'])
-
-# Real-time Gap Calculation (Time delta to reach current leader position)
-if pos_35 >= pos_15:
-    # Alpine leads. Find when BMW #15 reached Alpine's current track fraction
-    t_15_reached = np.interp(pos_35, car_checkpoints['15']['laps'], car_checkpoints['15']['times'])
-    gap_val = t_15_reached - target_t
-    gap_str = f"+{gap_val:.2f}s"
-    gap_color = "#00BCD4"  # Alpine leads
-    leader_car = "#35"
-else:
-    # BMW leads. Find when Alpine #35 reached BMW's current track fraction
-    t_35_reached = np.interp(pos_15, car_checkpoints['35']['laps'], car_checkpoints['35']['times'])
-    gap_val = t_35_reached - target_t
-    gap_str = f"+{gap_val:.2f}s"
-    gap_color = "#FFD700"  # BMW leads
-    leader_car = "#15"
-
-# Calculate current sector name
-frac_35 = pos_35 % 1.0
-sector_35 = "S1" if frac_35 < 0.33 else "S2" if frac_35 < 0.66 else "S3"
-
-frac_15 = pos_15 % 1.0
-sector_15 = "S1" if frac_15 < 0.33 else "S2" if frac_15 < 0.66 else "S3"
-
-# ---------------------------------------------------------------------------
-# Layout: Track Visualization & Telemetry Board
-# ---------------------------------------------------------------------------
-col_map, col_telemetry = st.columns([2, 1])
-
-with col_map:
-    # Construct the Plotly figure
-    fig = go.Figure()
+html_code = """<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #0A0A0F;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
     
-    # Trace 1: The track line (Dark metallic look from SVG coordinates)
-    fig.add_trace(go.Scatter(
-        x=pts[:, 0],
-        y=pts[:, 1],
-        mode='lines',
-        line=dict(color='rgba(255, 255, 255, 0.15)', width=8),
-        hoverinfo='skip',
-        showlegend=False
-    ))
+    .tracker-container {
+      display: flex;
+      flex-direction: row;
+      gap: 16px;
+      width: 100%;
+      height: 560px;
+      box-sizing: border-box;
+    }
     
-    # Trace 2: Neon track boundary glow
-    fig.add_trace(go.Scatter(
-        x=pts[:, 0],
-        y=pts[:, 1],
-        mode='lines',
-        line=dict(color='rgba(0, 188, 212, 0.05)', width=18),
-        hoverinfo='skip',
-        showlegend=False
-    ))
+    /* Premium Glassmorphic Panels */
+    .map-panel {
+      flex: 2.2;
+      background: rgba(20, 20, 25, 0.4);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
     
-    # Trace 3: Track labels positioned relative to spline fractions
-    fig.add_trace(go.Scatter(
-        x=[item["x"] for item in label_positions],
-        y=[item["y"] for item in label_positions],
-        mode='text+markers',
-        text=[item["name"] for item in label_positions],
-        textposition=[item["align"] for item in label_positions],
-        textfont=dict(color='#8A8F98', size=9, family='Outfit, sans-serif'),
-        marker=dict(color='rgba(255, 255, 255, 0.15)', size=4, symbol='circle'),
-        showlegend=False,
-        hoverinfo='skip'
-    ))
+    .telemetry-panel {
+      flex: 1;
+      min-width: 220px;
+      max-width: 280px;
+      background: rgba(20, 20, 25, 0.4);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
     
-    # Trace 4: BMW #15 Position
-    fig.add_trace(go.Scatter(
-        x=[xy_15[0]],
-        y=[xy_15[1]],
-        mode='markers+text',
-        marker=dict(color='#FFD700', size=15, symbol='circle', line=dict(color='#0F121C', width=2)),
-        text=["#15"],
-        textposition="top center",
-        textfont=dict(color='#FFD700', size=11, family='JetBrains Mono, monospace', weight='bold'),
-        name=t("lt_legend_bmw", lang)
-    ))
+    /* Controls row styling */
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      background: rgba(10, 10, 15, 0.6);
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
     
-    # Trace 5: Alpine #35 Position
-    fig.add_trace(go.Scatter(
-        x=[xy_35[0]],
-        y=[xy_35[1]],
-        mode='markers+text',
-        marker=dict(color='#00BCD4', size=15, symbol='circle', line=dict(color='#0F121C', width=2)),
-        text=["#35"],
-        textposition="top center",
-        textfont=dict(color='#00BCD4', size=11, family='JetBrains Mono, monospace', weight='bold'),
-        name=t("lt_legend_alpine", lang)
-    ))
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
     
-    # Title / HUD Annotation on the map
-    fig.add_annotation(
-        x=0.0, y=0.0,
-        text=f"<b>GAP: {gap_str}</b><br><span style='color:#B0B0B0'>Leader: {leader_car}</span>",
-        showarrow=False,
-        font=dict(size=14, color=gap_color, family="JetBrains Mono, monospace"),
-        bgcolor="rgba(15, 18, 28, 0.85)",
-        bordercolor="rgba(255, 255, 255, 0.1)",
-        borderwidth=1,
-        borderpad=8
-    )
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    /* Input aesthetics */
+    select {
+      background: rgba(30, 30, 38, 0.6);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(4px);
+    }
+    
+    select:hover {
+      border-color: #FF6B35;
+      background: rgba(36, 36, 48, 0.8);
+    }
+    
+    select:focus {
+      outline: none;
+      border-color: #FF6B35;
+      box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.2);
+    }
+    
+    button {
+      background: rgba(30, 30, 38, 0.6);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(4px);
+    }
+    
+    button:hover {
+      background: #FF6B35;
+      color: #0A0A0F;
+      border-color: #FF6B35;
+      box-shadow: 0 0 12px rgba(255, 107, 53, 0.4);
+    }
+    
+    button.active {
+      background: #FF6B35;
+      color: #0A0A0F;
+      border-color: #FF6B35;
+      font-weight: 600;
+      box-shadow: 0 0 10px rgba(255, 107, 53, 0.4);
+    }
+    
+    /* Track canvas wrapper */
+    .svg-container {
+      flex: 1;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 0;
+      background: rgba(10, 10, 15, 0.3);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+    
+    svg {
+      width: 100%;
+      height: 100%;
+      max-height: 400px;
+    }
+    
+    /* Insight overlay card */
+    .insight-modal {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      background: rgba(10, 10, 15, 0.90);
+      border: 1px solid rgba(0, 188, 212, 0.4);
+      border-left: 4px solid #00BCD4;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      max-width: 260px;
+      pointer-events: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+      backdrop-filter: blur(10px);
+      transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+      opacity: 0;
+      transform: translateY(-10px);
+      z-index: 10;
+    }
+    
+    .insight-modal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Playback Scrub slider */
+    .timeline-row {
+      margin-top: 15px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(10, 10, 15, 0.4);
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+    
+    .timeline-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      background: #1E1E26;
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+      transition: background 0.3s;
+    }
+    
+    .timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FF6B35;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 107, 53, 0.8);
+      transition: transform 0.1s;
+    }
+    
+    .timeline-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+    
+    .time-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      width: 60px;
+      text-align: right;
+      color: #8B8B9A;
+      font-weight: 500;
+    }
+    
+    /* Premium telemetry list styles */
+    .telemetry-title {
+      margin-top: 0;
+      color: #F1F5F9;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+    
+    .lap-grid {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 25px;
+      gap: 10px;
+    }
+    
+    .lap-card {
+      text-align: center;
+      background: rgba(10, 10, 15, 0.3);
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      flex: 1;
+    }
+    
+    .lap-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+    
+    .lap-card.alpine .lap-num { color: #00BCD4; text-shadow: 0 0 10px rgba(0, 188, 212, 0.4); }
+    .lap-card.bmw .lap-num { color: #FFD700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.4); }
+    
+    .lap-lbl {
+      font-size: 0.75rem;
+      color: #8B8B9A;
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+    }
+    
+    .gap-box {
+      background: rgba(10, 10, 15, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 25px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .gap-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    
 
-    fig.update_layout(
-        plot_bgcolor='rgb(15, 18, 28)',
-        paper_bgcolor='rgb(15, 18, 28)',
-        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False, range=[-8.5, 8.5]),
-        yaxis=dict(showgrid=False, zeroline=False, showticklabels=False, range=[-11.5, 11.5], scaleanchor="x", scaleratio=1),
-        margin=dict(l=0, r=0, t=10, b=0),
-        legend=dict(
-            orientation="h",
-            yanchor="top",
-            y=0.98,
-            xanchor="left",
-            x=0.02,
-            font=dict(color='#B0B0B0', size=10)
-        ),
-        height=520,
-        dragmode=False,
-        transition=dict(duration=int(scen["play_speed"] * 1000), easing="linear")
-    )
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      margin-top: 20px;
+    }
     
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key="track_map")
+    th {
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      text-align: left;
+      color: #8B8B9A;
+      padding-bottom: 8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+    
+    td {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    
+    .strat-notes {
+      margin-top: 20px;
+      background: rgba(0, 188, 212, 0.05);
+      border-left: 3px solid #00BCD4;
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #E2E8F0;
+      border-top: 1px solid rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+      border-right: 1px solid rgba(255, 255, 255, 0.02);
+    }
+  </style>
+</head>
+<body>
+  <div class="controls-row">
+    <div class="controls-left">
+      <select id="scen-select"></select>
+      <button id="play-pause-btn">▶ Play</button>
+    </div>
+    <div class="controls-right">
+      <button id="speed-1x" class="active">1x</button>
+      <button id="speed-2x">2x</button>
+      <button id="speed-5x">5x</button>
+      <button id="speed-10x">10x</button>
+    </div>
+  </div>
 
-with col_telemetry:
-    # Styled Glassmorphic Telemetry Board
-    st.markdown(
-        f"""<div style="background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 12px;">
-<h4 style="margin-top:0; color:#F1F5F9; font-family:'Outfit'; text-align:center;">⏱️ LIVE TELEMETRY BOARD</h4>
-<div style="display: flex; justify-content: space-around; margin: 1rem 0;">
-<div style="text-align: center;">
-<div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase;">{t('lt_lap', lang)}</div>
-<div style="font-size: 1.5rem; font-family: 'JetBrains Mono'; color: #00BCD4; font-weight: bold;">
-#{int(np.floor(pos_35)) + 1}
-</div>
-<div style="font-size: 0.75rem; color: #8A8F98;">Alpine #35</div>
-</div>
-<div style="border-left: 1px solid rgba(255,255,255,0.1); height: 40px; margin-top: 10px;"></div>
-<div style="text-align: center;">
-<div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase;">{t('lt_lap', lang)}</div>
-<div style="font-size: 1.5rem; font-family: 'JetBrains Mono'; color: #FFD700; font-weight: bold;">
-#{int(np.floor(pos_15)) + 1}
-</div>
-<div style="font-size: 0.75rem; color: #8A8F98;">BMW #15</div>
-</div>
-</div>
-<div style="margin-bottom: 1.2rem;">
-<div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.3rem;">{t('lt_gap', lang)}</div>
-<div style="background: rgba(15, 18, 28, 0.5); padding: 0.6rem; border-radius: 6px; text-align: center; border: 1px solid rgba(255,255,255,0.03); font-size: 1.6rem; font-family: 'JetBrains Mono'; color: {gap_color}; font-weight: bold;">
-{gap_str}
-</div>
-</div>
-<div style="margin-bottom: 1rem;">
-<div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.5rem;">{t('lt_speed', lang)} (KPH)</div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-<span style="color: #00BCD4; font-family: 'JetBrains Mono';">Alpine #35</span>
-<span style="font-family: 'JetBrains Mono'; color: #F1F5F9; font-weight: bold;">{int(kph_35)} km/h</span>
-</div>
-<div style="background: rgba(255,255,255,0.05); height: 4px; border-radius: 2px; overflow: hidden; margin-bottom: 0.8rem;">
-<div style="background: #00BCD4; width: {min(100, int(kph_35 * 100 / 300))}%; height: 100%;"></div>
-</div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-<span style="color: #FFD700; font-family: 'JetBrains Mono';">BMW #15</span>
-<span style="font-family: 'JetBrains Mono'; color: #F1F5F9; font-weight: bold;">{int(kph_15)} km/h</span>
-</div>
-<div style="background: rgba(255,255,255,0.05); height: 4px; border-radius: 2px; overflow: hidden;">
-<div style="background: #FFD700; width: {min(100, int(kph_15 * 100 / 300))}%; height: 100%;"></div>
-</div>
-</div>
-<div style="margin-top: 1.2rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.8rem;">
-<div style="font-size: 0.8rem; color: #8A8F98; text-transform: uppercase; margin-bottom: 0.5rem;">{t('lt_sec', lang)} (Last Lap)</div>
-<table style="width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono'; font-size: 0.85rem; color: #F1F5F9;">
-<thead>
-<tr style="border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; color: #8A8F98;">
-<th style="padding: 0.3rem 0;">Sector</th>
-<th style="color: #00BCD4; padding: 0.3rem 0;">#35</th>
-<th style="color: #FFD700; padding: 0.3rem 0;">#15</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="padding: 0.4rem 0;">S1</td>
-<td style="padding: 0.4rem 0;">{s1_35:.3f}s</td>
-<td style="padding: 0.4rem 0;">{s1_15:.3f}s</td>
-</tr>
-<tr>
-<td style="padding: 0.4rem 0;">S2</td>
-<td style="padding: 0.4rem 0;">{s2_35:.3f}s</td>
-<td style="padding: 0.4rem 0;">{s2_15:.3f}s</td>
-</tr>
-<tr>
-<td style="padding: 0.4rem 0;">S3</td>
-<td style="padding: 0.4rem 0;">{s3_35:.3f}s</td>
-<td style="padding: 0.4rem 0;">{s3_15:.3f}s</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>""",
-        unsafe_allow_html=True
-    )
+  <div class="tracker-container">
+    <!-- Map Canvas Panel -->
+    <div class="map-panel">
+      
+      <div class="svg-container">
+        <svg viewBox="-110 30 470 310" id="track-svg">
+          <!-- Background track trace (Rotated 90deg CW) -->
+          <path d="m115.55 3.2011c-21.623 0.1455-61.465 15.194-75.52 29.486-14.394 14.637-36.83 95.503-36.83 132.75 0 10.019 13.414 70.116 21.922 98.211 1.0826 3.575 6.771 24.725 12.641 47 12.319 46.75 15.103 53.181 23.938 55.291 6.6785 1.5949 8.786 0.61431 16.568-7.7051 10.114-10.812 12.866-11.418 23.293-5.1309 28.646 17.272 68.787 2.2925 77.59-28.955 38.99-138.41 57.16-211.4 54.1-217.39-5.4-10.598-42.21-17.782-62.11-12.125-11.25 3.196-14.98 7.655-69.6 83.245-21.921 30.33-21.917 30.33-39.043 29.58-20.831-0.91-27.446-8.17-31.717-34.8-5.047-31.48-2.031-38.29 12.57-28.37 13.4 9.1001 21.659 9.5851 28.977 1.6992 9.1884-9.902 7.1776-15.864-12.088-35.832-15.614-16.187-24.939-40.431-18.351-47.711 3.9257-4.3378 8.4599-1.6946 19.979 11.643 22.376 25.909 37.664 30.74 57.035 18.023 11.142-7.3148 46.242-62.898 43.508-68.898-2.93-6.43-24.08-16.568-40.79-19.555-1.8-0.321-3.84-0.466-6.07-0.4509z" 
+                stroke="rgba(0, 188, 212, 0.08)" stroke-width="18" fill="none" transform="rotate(90, 118.39, 184.87)"></path>
+          <!-- Racing line (Rotated 90deg CW) -->
+          <path id="track-path" d="m115.55 3.2011c-21.623 0.1455-61.465 15.194-75.52 29.486-14.394 14.637-36.83 95.503-36.83 132.75 0 10.019 13.414 70.116 21.922 98.211 1.0826 3.575 6.771 24.725 12.641 47 12.319 46.75 15.103 53.181 23.938 55.291 6.6785 1.5949 8.786 0.61431 16.568-7.7051 10.114-10.812 12.866-11.418 23.293-5.1309 28.646 17.272 68.787 2.2925 77.59-28.955 38.99-138.41 57.16-211.4 54.1-217.39-5.4-10.598-42.21-17.782-62.11-12.125-11.25 3.196-14.98 7.655-69.6 83.245-21.921 30.33-21.917 30.33-39.043 29.58-20.831-0.91-27.446-8.17-31.717-34.8-5.047-31.48-2.031-38.29 12.57-28.37 13.4 9.1001 21.659 9.5851 28.977 1.6992 9.1884-9.902 7.1776-15.864-12.088-35.832-15.614-16.187-24.939-40.431-18.351-47.711 3.9257-4.3378 8.4599-1.6946 19.979 11.643 22.376 25.909 37.664 30.74 57.035 18.023 11.142-7.3148 46.242-62.898 43.508-68.898-2.93-6.43-24.08-16.568-40.79-19.555-1.8-0.321-3.84-0.466-6.07-0.4509z" 
+                stroke="rgba(255, 255, 255, 0.25)" stroke-width="5" fill="none" transform="rotate(90, 118.39, 184.87)"></path>
 
-# ---------------------------------------------------------------------------
-# Auto Play Execution Loop
-# ---------------------------------------------------------------------------
-if auto_play:
-    # Pause between steps
-    time.sleep(scen["play_speed"])
-    st.rerun()
+          <!-- ================================================================
+               Static curve markers — all coordinates are pre-rotated
+               (90° CW around cx=118.39, cy=184.87) to match the track path.
+               Formula used: rx = cx - (y_orig - cy); ry = cy + (x_orig - cx)
+               ================================================================ -->
+
+          <!-- Curve names removed as per user preference for a cleaner look -->
+
+          <!-- Cars — posicionados dinamicamente pelo JS na mesma transformação -->
+          <circle id="car-35" r="7.5" fill="#00BCD4" stroke="#0F121C" stroke-width="2"
+                  style="filter: drop-shadow(0 0 8px rgba(0, 188, 212, 0.8));"/>
+          <text id="lbl-35" fill="#00BCD4" font-family="JetBrains Mono" font-weight="bold"
+                font-size="11" text-anchor="middle">#35</text>
+
+          <circle id="car-15" r="7.5" fill="#FFD700" stroke="#0F121C" stroke-width="2"
+                  style="filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.8));"/>
+          <text id="lbl-15" fill="#FFD700" font-family="JetBrains Mono" font-weight="bold"
+                font-size="11" text-anchor="middle">#15</text>
+        </svg>
+      </div>
+        
+      <div class="insight-modal" id="insight-modal">
+        <b style="color: #00BCD4; font-size: 0.8rem; letter-spacing: 1px;">💡 STRATEGY INSIGHT</b><br>
+        <span id="insight-text" style="color:#E2E8F0; font-size: 0.95rem; display: block; margin-top: 6px; line-height: 1.4;"></span>
+      </div>
+      
+      <div class="timeline-row">
+        <input type="range" min="0" max="100" step="0.1" value="0" class="timeline-slider" id="timeline-slider">
+        <div class="time-display" id="time-display">0.0s</div>
+      </div>
+    </div>
+    
+    <!-- Telemetry Information Panel -->
+    <div class="telemetry-panel">
+      <h4 class="telemetry-title" id="tel-title">⏱️ LIVE TELEMETRY</h4>
+      <div style="text-align: center; color: #E2E8F0; font-family: 'JetBrains Mono', monospace; margin-bottom: 20px; font-weight: 700; font-size: 1.25rem; letter-spacing: 1px; text-shadow: 0 0 10px rgba(255,255,255,0.2);" id="global-lap-counter">LAP --</div>
+      
+      <div class="lap-grid">
+        <div class="lap-card alpine">
+          <div class="lap-num" id="val-pos-35">P--</div>
+          <div class="lap-lbl">Alpine #35</div>
+        </div>
+        <div class="lap-card bmw">
+          <div class="lap-num" id="val-pos-15">P--</div>
+          <div class="lap-lbl">BMW #15</div>
+        </div>
+      </div>
+      
+      <div class="gap-box">
+        <div class="lap-lbl" id="lbl-gap-header">GAP</div>
+        <div class="gap-val" id="val-gap">--</div>
+      </div>
+
+      <div class="speed-header" style="margin-top: 15px;" id="lbl-sec-header">SECTORS (LAST LAP)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Sector</th>
+            <th style="color: #00BCD4;">#35</th>
+            <th style="color: #FFD700;">#15</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>S1</td>
+            <td id="val-s1-35">--</td>
+            <td id="val-s1-15">--</td>
+          </tr>
+          <tr>
+            <td>S2</td>
+            <td id="val-s2-35">--</td>
+            <td id="val-s2-15">--</td>
+          </tr>
+          <tr>
+            <td>S3</td>
+            <td id="val-s3-35">--</td>
+            <td id="val-s3-15">--</td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <!-- Strategist notes box -->
+      <div class="strat-notes" id="strat-notes">
+        Loading context...
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const scenarios = __SCENARIOS_JSON__;
+    const i18n = __I18N_JSON__;
+
+    // Element references
+    const select = document.getElementById("scen-select");
+    const playPauseBtn = document.getElementById("play-pause-btn");
+    const slider = document.getElementById("timeline-slider");
+    const timeDisplay = document.getElementById("time-display");
+    const trackSvg = document.getElementById("track-svg");
+    const trackPath = document.getElementById("track-path");
+    
+    const car35 = document.getElementById("car-35");
+    const car15 = document.getElementById("car-15");
+    const lbl35 = document.getElementById("lbl-35");
+    const lbl15 = document.getElementById("lbl-15");
+    
+    // Telemetry display panels
+    const globalLap = document.getElementById("global-lap-counter");
+    const valPos35 = document.getElementById("val-pos-35");
+    const valPos15 = document.getElementById("val-pos-15");
+    const valGap = document.getElementById("val-gap");
+
+    const valS1_35 = document.getElementById("val-s1-35");
+    const valS2_35 = document.getElementById("val-s2-35");
+    const valS3_35 = document.getElementById("val-s3-35");
+    const valS1_15 = document.getElementById("val-s1-15");
+    const valS2_15 = document.getElementById("val-s2-15");
+    const valS3_15 = document.getElementById("val-s3-15");
+    const insightModal = document.getElementById("insight-modal");
+    const insightText = document.getElementById("insight-text");
+    const telTitle = document.getElementById("tel-title");
+    const lblGapHeader = document.getElementById("lbl-gap-header");
+
+    const lblSecHeader = document.getElementById("lbl-sec-header");
+    const stratNotes = document.getElementById("strat-notes");
+
+    // Configure static translations
+    telTitle.textContent = "⏱️ " + i18n.lt_telemetry;
+    lblGapHeader.textContent = i18n.lt_gap;
+
+    lblSecHeader.textContent = i18n.lt_sec + " (LAST LAP)";
+
+    // Populate scenario selector dropdown
+    Object.keys(scenarios).forEach(key => {
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = scenarios[key].title;
+      select.appendChild(opt);
+    });
+
+    const pathLength = trackPath.getTotalLength();
+
+    // Simulation states
+    let currentScen = null;
+    let simTime = 0.0;
+    let isPlaying = false;
+    let speedMultiplier = 1.0;
+
+    function setScenario(scenId) {
+      currentScen = scenarios[scenId];
+      simTime = 0.0;
+      slider.max = currentScen.duration;
+      slider.value = 0;
+      stratNotes.textContent = currentScen.desc;
+      updateSimulation();
+    }
+
+    select.addEventListener("change", (e) => {
+      setScenario(e.target.value);
+    });
+
+    // Interpolation Helper
+    function interpolate(t, times, values) {
+      if (t <= times[0]) {
+        const dt = times[1] - times[0];
+        if (dt === 0 || isNaN(dt)) return values[0];
+        const alpha = (t - times[0]) / dt;
+        return values[0] + alpha * (values[1] - values[0]);
+      }
+      if (t >= times[times.length - 1]) return values[values.length - 1];
+      
+      let i = 0;
+      while (i < times.length - 1 && times[i + 1] < t) {
+        i++;
+      }
+      const t0 = times[i];
+      const t1 = times[i + 1];
+      const v0 = values[i];
+      const v1 = values[i + 1];
+      
+      const alpha = (t - t0) / (t1 - t0);
+      return v0 + alpha * (v1 - v0);
+    }
+
+
+
+    playPauseBtn.addEventListener("click", () => {
+      isPlaying = !isPlaying;
+      playPauseBtn.textContent = isPlaying ? "❚❚ Pause" : "▶ Play";
+    });
+    
+    const speeds = [1, 2, 5, 10];
+    speeds.forEach(s => {
+      const btn = document.getElementById("speed-" + s + "x");
+      btn.addEventListener("click", () => {
+        speeds.forEach(sp => document.getElementById("speed-" + sp + "x").classList.remove("active"));
+        btn.classList.add("active");
+        speedMultiplier = parseFloat(s);
+      });
+    });
+
+    slider.addEventListener("input", (e) => {
+      simTime = parseFloat(e.target.value);
+      updateSimulation();
+    });
+
+    let lastTimestamp = 0;
+    function loop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = (timestamp - lastTimestamp) / 1000.0;
+      lastTimestamp = timestamp;
+      
+      if (isPlaying) {
+        simTime += dt * speedMultiplier;
+        if (simTime > currentScen.duration) {
+          simTime = 0.0;
+        }
+        slider.value = simTime;
+        updateSimulation();
+      }
+      requestAnimationFrame(loop);
+    }
+    
+    function updateSimulation() {
+      timeDisplay.textContent = simTime.toFixed(1) + "s";
+      
+      const cData = currentScen.car_data;
+      
+      const pos35 = interpolate(simTime, cData['35'].times, cData['35'].laps);
+      const pos15 = interpolate(simTime, cData['15'].times, cData['15'].laps);
+      
+      const frac35 = pos35 % 1.0;
+      const frac15 = pos15 % 1.0;
+      
+      // O path do SVG não começa na Start/Finish.
+      // Offset ajustado para 0.20 (fino ajuste).
+      const TRACK_OFFSET = 0.20;
+      const visFrac35 = (frac35 + TRACK_OFFSET) % 1.0;
+      const visFrac15 = (frac15 + TRACK_OFFSET) % 1.0;
+      
+      const pt35 = trackPath.getPointAtLength(visFrac35 * pathLength);
+      const pt15 = trackPath.getPointAtLength(visFrac15 * pathLength);
+      
+      const cx = 118.39;
+      const cy = 184.87;
+      
+      const rx35 = cx - (pt35.y - cy);
+      const ry35 = cy + (pt35.x - cx);
+      car35.setAttribute("cx", rx35);
+      car35.setAttribute("cy", ry35);
+      lbl35.setAttribute("x", rx35);
+      lbl35.setAttribute("y", ry35 - 12);
+      
+      const rx15 = cx - (pt15.y - cy);
+      const ry15 = cy + (pt15.x - cx);
+      car15.setAttribute("cx", rx15);
+      car15.setAttribute("cy", ry15);
+      lbl15.setAttribute("x", rx15);
+      lbl15.setAttribute("y", ry15 - 12);
+      
+
+      
+      const s1_35 = interpolate(simTime, cData['35'].times, cData['35'].s1);
+      const s2_35 = interpolate(simTime, cData['35'].times, cData['35'].s2);
+      const s3_35 = interpolate(simTime, cData['35'].times, cData['35'].s3);
+      
+      const s1_15 = interpolate(simTime, cData['15'].times, cData['15'].s1);
+      const s2_15 = interpolate(simTime, cData['15'].times, cData['15'].s2);
+      const s3_15 = interpolate(simTime, cData['15'].times, cData['15'].s3);
+      
+      const leaderLap = Math.floor(Math.max(pos35, pos15)) + 1;
+      globalLap.textContent = "LAP " + leaderLap;
+      
+      const racePos35 = Math.round(interpolate(simTime, cData['35'].times, cData['35'].pos));
+      const racePos15 = Math.round(interpolate(simTime, cData['15'].times, cData['15'].pos));
+      
+      valPos35.textContent = isNaN(racePos35) ? "P-" : "P" + racePos35;
+      valPos15.textContent = isNaN(racePos15) ? "P-" : "P" + racePos15;
+      
+      valS1_35.textContent = s1_35.toFixed(3) + "s";
+      valS2_35.textContent = s2_35.toFixed(3) + "s";
+      valS3_35.textContent = s3_35.toFixed(3) + "s";
+      
+      valS1_15.textContent = s1_15.toFixed(3) + "s";
+      valS2_15.textContent = s2_15.toFixed(3) + "s";
+      valS3_15.textContent = s3_15.toFixed(3) + "s";
+      
+      let gapStr = "";
+      let gapColor = "";
+      let leaderCar = "";
+      
+      // Para evitar que o GAP encolha matematicamente após o fim dos dados do cenário:
+      const maxTime35 = cData['35'].times[cData['35'].times.length - 1] || 99999;
+      const maxTime15 = cData['15'].times[cData['15'].times.length - 1] || 99999;
+      const validSimTime = Math.min(simTime, maxTime35, maxTime15);
+      
+      if (pos35 >= pos15) {
+        const t15 = interpolate(pos35, cData['15'].laps, cData['15'].times);
+        const gapVal = t15 - validSimTime;
+        gapStr = "+" + gapVal.toFixed(2) + "s";
+        gapColor = "#00BCD4";
+      } else {
+        const t35 = interpolate(pos15, cData['35'].laps, cData['35'].times);
+        const gapVal = t35 - validSimTime;
+        gapStr = "+" + gapVal.toFixed(2) + "s";
+        gapColor = "#FFD700";
+      }
+      
+      valGap.textContent = gapStr;
+      valGap.style.color = gapColor;
+      
+      // Insight Modal Logic
+      let activeInsight = null;
+      if (currentScen.insights && currentScen.duration > 0) {
+        const pct = simTime / currentScen.duration;
+        for (let ins of currentScen.insights) {
+          if (pct >= ins.start && pct <= ins.end) {
+            activeInsight = ins.text;
+            break;
+          }
+        }
+      }
+      
+      if (activeInsight) {
+        insightText.textContent = activeInsight;
+        insightModal.classList.add("visible");
+      } else {
+        insightModal.classList.remove("visible");
+      }
+    }
+    
+    setScenario(select.value);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
+""".replace("__SCENARIOS_JSON__", scenarios_json).replace("__I18N_JSON__", i18n_json)
+
+# Render client-side HTML component
+st.components.v1.html(html_code, height=720)
 
 st.markdown("---")
 render_footer(lang)

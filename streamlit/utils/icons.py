@@ -13,7 +13,7 @@ def _svg(paths: str, size: int = 16, color: str = "currentColor", fill: str = "n
 
 
 # ── Navigation & Branding ──
-def icon_flag(size=18, color="#E63946"):
+def icon_flag(size=18, color="#FF6B35"):
     return _svg('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>'
                 '<line x1="4" y1="22" x2="4" y2="15"/>', size, color)
 
@@ -54,7 +54,7 @@ def icon_trending_up(size=20, color="#4CAF50"):
     return _svg('<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>'
                 '<polyline points="17 6 23 6 23 12"/>', size, color)
 
-def icon_trending_down(size=20, color="#E63946"):
+def icon_trending_down(size=20, color="#FF3366"):
     return _svg('<polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>'
                 '<polyline points="17 18 23 18 23 12"/>', size, color)
 
@@ -95,7 +95,7 @@ def icon_alert_triangle(size=20, color="#FF9800"):
                 'a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/>'
                 '<line x1="12" y1="17" x2="12.01" y2="17"/>', size, color)
 
-def icon_x_circle(size=20, color="#E63946"):
+def icon_x_circle(size=20, color="#FF3366"):
     return _svg('<circle cx="12" cy="12" r="10"/>'
                 '<line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>', size, color)
 
@@ -116,7 +116,7 @@ def icon_flame(size=20, color="#FF6B6B"):
     return _svg('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6'
                 ' .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>', size, color)
 
-def icon_skull(size=16, color="#E63946"):
+def icon_skull(size=16, color="#FF3366"):
     return _svg('<circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/>'
                 '<path d="M8 20v2h8v-2"/><path d="M12.5 17-.5-1h-1l-.5 1"/>'
                 '<path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/>', size, color)

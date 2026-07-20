@@ -12,6 +12,7 @@ import pandas as pd
 import numpy as np
 
 from utils.db import get_gap_evolution, get_stints, get_pit_stops_raw, get_dim_cars, query, SCHEMA_STAGING, SCHEMA_MARTS
+from utils.theme import COLORS, TEAM_COLORS, CAR_NUMBER_COLORS
 from utils.charts import (
     apply_theme, get_team_color, ALPINE_HIGHLIGHT, BMW_HIGHLIGHT,
     PIT_MARKER_COLOR, FCY_COLOR, GRID_COLOR, PLOT_BG,
@@ -24,9 +25,58 @@ st.set_page_config(page_title="Alpine Case Study — 6H São Paulo Analysis", pa
 
 lang = setup_page("alpine")
 
+# ---------------------------------------------------------------------------
+# Narrative Translations Override / Support
+# ---------------------------------------------------------------------------
+narrative_highlights = {
+    "en": {
+        "p1_title": "PHASE 1: THE STRATEGY",
+        "p1_desc": "Alpine pitted on lap 142. The bet: clean track = recovered time.",
+        "p2_title": "PHASE 2: THE HUNT",
+        "p2_desc": "BMW closes the gap under damp conditions. Adjust the slider below to witness the chase up to the critical moment.",
+        "p3_title": "PHASE 3: THE FALSE HOPE",
+        "p3_desc": "Milesi builds a massive 15s lead, but pushes the fuel consumption too high.",
+        "p4_title": "PHASE 4: THE COLLAPSE",
+        "p4_desc": "The 6th pit stop was a splash-and-dash fuel top-up. A victory projected becomes defeat.",
+        "slider_hunt": "Visualize chase up to lap:",
+        "overtake_ann": "BMW OVERTAKE POINT (Lap 152)",
+        "whatif_title": "WHAT-IF SIMULATION: ELIMINATE THE EXTRA PIT STOP",
+        "whatif_desc": "Adjust the slider to simulate the impact of avoiding or reducing the time lost in the 6th splash pit stop.",
+        "whatif_slider": "Time saved by avoiding the 6th pit (seconds)",
+        "win_projected": "Projected Victory:",
+        "loss_projected": "Projected Defeat:",
+        "ahead_winner": "ahead of BMW #15",
+        "behind_winner": "behind BMW #15",
+        "gap_pre_pit_title": "Pre-Pit Gap Evolution (Laps 100-142)",
+        "gap_hunt_title": "Chase Gap Evolution (Laps 130-180)",
+    },
+    "pt": {
+        "p1_title": "FASE 1: A ESTRATÉGIA",
+        "p1_desc": "Alpine parou na volta 142. A aposta: pista limpa = tempo recuperado.",
+        "p2_title": "FASE 2: A CAÇADA",
+        "p2_desc": "BMW reduz a diferença sob pista úmida. Ajuste o controle abaixo para acompanhar a caçada até o momento crítico.",
+        "p3_title": "FASE 3: A FALSA ESPERANÇA",
+        "p3_desc": "Milesi constrói uma liderança massiva de 15s, mas eleva demais o consumo de combustível.",
+        "p4_title": "FASE 4: O COLAPSO",
+        "p4_desc": "O 6º pit stop foi apenas um splash rápido de combustível. Uma vitória projetada que se tornou derrota.",
+        "slider_hunt": "Visualizar caçada até a volta:",
+        "overtake_ann": "PONTO DE ULTRAPASSAGEM DA BMW (Volta 152)",
+        "whatif_title": "SIMULAÇÃO WHAT-IF: ELIMINAR A PARADA EXTRA",
+        "whatif_desc": "Ajuste o controle para simular o impacto de evitar ou reduzir o tempo perdido no 6º pit stop (splash).",
+        "whatif_slider": "Tempo economizado ao evitar a 6ª parada (segundos)",
+        "win_projected": "Vitória projetada:",
+        "loss_projected": "Derrota projetada:",
+        "ahead_winner": "à frente da BMW #15",
+        "behind_winner": "atrás da BMW #15",
+        "gap_pre_pit_title": "Evolução do Gap Pré-Pit (Voltas 100-142)",
+        "gap_hunt_title": "Evolução do Gap na Caçada (Voltas 130-180)",
+    }
+}
+
+n_texts = narrative_highlights.get(lang if lang in narrative_highlights else "en")
 
 # ---------------------------------------------------------------------------
-# Data
+# Data Loading
 # ---------------------------------------------------------------------------
 gap_alpine = get_gap_evolution(["35"])
 gap_bmw = get_gap_evolution(["15"])
@@ -38,7 +88,7 @@ pits_bmw = all_pits[all_pits["car_number"] == "15"].sort_values("stop_number")
 cars = get_dim_cars()
 
 # ---------------------------------------------------------------------------
-# Hero
+# Hero Header
 # ---------------------------------------------------------------------------
 st.markdown(f"""
 <div class="alpine-hero">
@@ -63,394 +113,364 @@ with c5:
 
 st.markdown("---")
 
-# ---------------------------------------------------------------------------
-# 1. THE MAIN CHART — Gap Evolution Alpine #35 vs BMW #15
-# ---------------------------------------------------------------------------
-st.markdown(f"### {t('cs_gap_title', lang)}")
-st.markdown(f"*{t('cs_gap_sub', lang)}*")
 
-fig_gap = go.Figure()
+# ===========================================================================
+# FASE 1: A ESTRATÉGIA
+# ===========================================================================
+st.markdown(f"### {n_texts['p1_title']}")
 
-# Gap to BMW line
-fig_gap.add_trace(go.Scatter(
-    x=gap_alpine["lap_number"],
-    y=gap_alpine["gap_to_bmw15_s"],
-    mode="lines",
-    name="Gap to BMW #15",
-    line=dict(color=ALPINE_HIGHLIGHT, width=2.5),
-    fill="tozeroy",
-    fillcolor="rgba(0,133,202,0.08)",
-    hovertemplate=(
-        "<b>Lap %{x}</b><br>"
-        "Gap: %{y:.1f}s<br>"
-        "<extra>Alpine #35 vs BMW #15</extra>"
-    ),
-))
+col1_p1, col2_p1 = st.columns([1, 1.2])
 
-# Zero line (the tipping point)
-fig_gap.add_hline(
-    y=0, line_dash="solid", line_color="#FFFFFF", line_width=1.5,
-    annotation_text=t("cs_ann_equal", lang),
-    annotation_position="bottom right",
-    annotation_font_color="#FFFFFF",
-    annotation_font_size=10,
-)
+with col1_p1:
+    st.markdown(f"""
+    <div class="glass-card" style="margin-bottom: 20px; min-height: 240px; display: flex; flex-direction: column; justify-content: center;">
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <div style="background: rgba(255, 107, 53, 0.1); border: 1px solid #FF6B35; padding: 18px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    <path d="M2 12h20"/>
+                </svg>
+            </div>
+            <div>
+                <p style="margin: 0; font-size: 1.15rem; color: #FFFFFF; line-height: 1.6; font-weight: 500;">
+                    {n_texts['p1_desc']}
+                </p>
+                <p style="margin: 10px 0 0 0; font-size: 0.92rem; color: #8B8B9A; line-height: 1.5;">
+                    {t('cs_phase1_text', lang)}
+                </p>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-# Shade regions: Alpine leading (below 0) vs BMW leading (above 0)
-# Add subtle annotations for who's leading
-fig_gap.add_annotation(
-    x=80, y=-25,
-    text=t("cs_ann_alpine", lang),
-    showarrow=False,
-    font=dict(color=ALPINE_HIGHLIGHT, size=11, family="Inter"),
-    opacity=0.6,
-)
-fig_gap.add_annotation(
-    x=235, y=80,
-    text=t("cs_ann_bmw", lang),
-    showarrow=False,
-    font=dict(color=BMW_HIGHLIGHT, size=11, family="Inter"),
-    opacity=0.6,
-)
-
-# Mark Alpine pit stops
-alpine_pit_laps = gap_alpine[gap_alpine["is_pit_in"]]["lap_number"].tolist()
-for i, lap in enumerate(alpine_pit_laps):
-    gap_at_pit = gap_alpine.loc[gap_alpine["lap_number"] == lap, "gap_to_bmw15_s"].values[0]
-    is_fatal = (i == len(alpine_pit_laps) - 1)  # Last pit = the fatal one
-
-    fig_gap.add_trace(go.Scatter(
-        x=[lap], y=[gap_at_pit],
-        mode="markers",
-        marker=dict(
-            color=PIT_MARKER_COLOR if is_fatal else ALPINE_HIGHLIGHT,
-            size=14 if is_fatal else 10,
-            symbol="x" if is_fatal else "triangle-down",
-            line=dict(width=2, color="white") if is_fatal else dict(width=1, color="white"),
-        ),
-        name=f"PIT {i+1}" + (" [FATAL]" if is_fatal else ""),
-        showlegend=True,
-        hovertemplate=(
-            f"<b>{'FATAL ' if is_fatal else ''}PIT STOP #{i+1}</b><br>"
-            f"Lap {lap}<br>"
-            f"Gap: {gap_at_pit:.1f}s<extra></extra>"
-        ),
-    ))
-
-# Mark BMW pit stops
-bmw_pit_laps = gap_bmw[gap_bmw["is_pit_in"]]["lap_number"].tolist()
-for i, lap in enumerate(bmw_pit_laps):
-    fig_gap.add_trace(go.Scatter(
-        x=[lap], y=[0],  # BMW is the reference, always at 0 from their perspective
-        mode="markers",
-        marker=dict(
-            color=BMW_HIGHLIGHT,
-            size=8,
-            symbol="triangle-down",
-            line=dict(width=1, color="white"),
-        ),
-        name=f"BMW PIT {i+1}" if i == 0 else None,
-        showlegend=(i == 0),
-        hovertemplate=f"<b>BMW #15 PIT #{i+1}</b><br>Lap {lap}<extra></extra>",
-    ))
-
-# Fatal pit annotation — arrow points UP and to the RIGHT (away from what-if line)
-if len(alpine_pit_laps) >= 6:
-    fatal_lap = alpine_pit_laps[5]
-    fatal_gap = gap_alpine.loc[gap_alpine["lap_number"] == fatal_lap, "gap_to_bmw15_s"].values[0]
-    fig_gap.add_annotation(
-        x=fatal_lap, y=fatal_gap,
-        text=f"<b>{t('cs_ann_fatal', lang)}</b><br>{t('cs_ann_fatal_sub', lang)}",
-        showarrow=True,
-        arrowhead=2,
-        arrowsize=1.5,
-        arrowcolor=PIT_MARKER_COLOR,
-        ax=90, ay=-80,
-        font=dict(color=PIT_MARKER_COLOR, size=11),
-        bordercolor=PIT_MARKER_COLOR,
-        borderwidth=1,
-        borderpad=6,
-        bgcolor="rgba(230,57,70,0.15)",
-    )
-
-# What-if projection (dashed line without the 6th pit)
-# Calculate: without 6th pit, gap would decrease by ~71s (pit time + outlap loss)
-if len(alpine_pit_laps) >= 6:
-    whatif_start_lap = alpine_pit_laps[5]  # Lap 213
-    whatif_data = gap_alpine[gap_alpine["lap_number"] >= whatif_start_lap].copy()
-    # The 6th pit cost ~71s total (46s pit + 25s outlap delta)
-    whatif_data["projected_gap"] = whatif_data["gap_to_bmw15_s"] - 71.2
-
-    fig_gap.add_trace(go.Scatter(
-        x=whatif_data["lap_number"],
-        y=whatif_data["projected_gap"],
+with col2_p1:
+    gap_pre_pit = gap_alpine[(gap_alpine["lap_number"] >= 100) & (gap_alpine["lap_number"] <= 143)]
+    
+    fig_p1 = go.Figure()
+    fig_p1.add_trace(go.Scatter(
+        x=gap_pre_pit["lap_number"],
+        y=gap_pre_pit["gap_to_bmw15_s"],
         mode="lines",
-        name="What-If (no 6th pit)",
-        line=dict(color="#4CAF50", width=2, dash="dash"),
-        opacity=0.7,
-        hovertemplate=(
-            "<b>WHAT-IF Lap %{x}</b><br>"
-            "Projected gap: %{y:.1f}s<br>"
-            "<extra>Without 6th pit stop</extra>"
-        ),
+        name="Gap to BMW #15",
+        line=dict(color=ALPINE_HIGHLIGHT, width=3),
+        fill="tozeroy",
+        fillcolor="rgba(255, 107, 53, 0.08)",
+        hovertemplate="<b>Lap %{x}</b><br>Gap: %{y:.1f}s<extra></extra>",
     ))
-
-    # Final what-if annotation — positioned LEFT of the endpoint (away from fatal pit)
-    final_projected = whatif_data.iloc[-1]["projected_gap"]
-    fig_gap.add_annotation(
-        x=242, y=final_projected,
-        text=f"<b>{t('cs_ann_proj', lang)} {final_projected:.1f}s</b><br>{t('cs_ann_wins', lang)}",
-        showarrow=True,
-        arrowhead=2,
-        arrowcolor="#4CAF50",
-        ax=-90, ay=50,
-        font=dict(color="#4CAF50", size=11),
-        bordercolor="#4CAF50",
-        borderwidth=1,
-        borderpad=6,
-        bgcolor="rgba(76,175,80,0.15)",
+    
+    # Zero line
+    fig_p1.add_hline(y=0, line_dash="solid", line_color="#FFFFFF", line_width=1)
+    
+    fig_p1 = apply_theme(fig_p1)
+    fig_p1.update_layout(
+        height=260,
+        margin=dict(l=40, r=20, t=20, b=40),
+        xaxis=dict(title=t("ro_lap_number", lang)),
+        yaxis=dict(title=t("cs_axis_gap_bmw", lang)),
+        showlegend=False,
     )
+    st.plotly_chart(fig_p1, use_container_width=True)
 
-# FCY laps shading
-fcy_laps = gap_alpine[gap_alpine["flag"] == "FCY"]["lap_number"].tolist()
-if fcy_laps:
-    for fcy_start in fcy_laps:
-        fig_gap.add_vrect(
-            x0=fcy_start - 0.5, x1=fcy_start + 0.5,
-            fillcolor=FCY_COLOR, opacity=0.08,
-            line_width=0,
+st.markdown("---")
+
+
+# ===========================================================================
+# FASE 2: A CAÇADA
+# ===========================================================================
+st.markdown(f"### {n_texts['p2_title']}")
+
+col1_p2, col2_p2 = st.columns([1, 1.2])
+
+with col1_p2:
+    st.markdown(f"""
+    <div class="glass-card" style="margin-bottom: 20px; min-height: 240px; display: flex; flex-direction: column; justify-content: center;">
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <div style="background: rgba(0, 212, 170, 0.1); border: 1px solid #00D4AA; padding: 18px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                    <polyline points="17 6 23 6 23 12"/>
+                </svg>
+            </div>
+            <div>
+                <p style="margin: 0; font-size: 1.15rem; color: #FFFFFF; line-height: 1.6; font-weight: 500;">
+                    {n_texts['p2_desc']}
+                </p>
+                <p style="margin: 10px 0 0 0; font-size: 0.92rem; color: #8B8B9A; line-height: 1.5;">
+                    {t('cs_phase2_text', lang)}
+                </p>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col2_p2:
+    # Interactive Hunt Slider for animation/hunt progression
+    hunt_lap = st.slider(
+        n_texts["slider_hunt"],
+        min_value=130,
+        max_value=180,
+        value=180,
+        step=1,
+        key="hunt_slider"
+    )
+    
+    gap_hunt = gap_alpine[(gap_alpine["lap_number"] >= 130) & (gap_alpine["lap_number"] <= hunt_lap)]
+    
+    fig_p2 = go.Figure()
+    fig_p2.add_trace(go.Scatter(
+        x=gap_hunt["lap_number"],
+        y=gap_hunt["gap_to_bmw15_s"],
+        mode="lines" if len(gap_hunt) > 2 else "lines+markers",
+        name="Gap to BMW #15",
+        line=dict(color=ALPINE_HIGHLIGHT, width=3),
+        hovertemplate="<b>Lap %{x}</b><br>Gap: %{y:.1f}s<extra></extra>",
+    ))
+    
+    # Highlight Overtake Lap 152 if reach
+    if hunt_lap >= 152:
+        fig_p2.add_trace(go.Scatter(
+            x=[152],
+            y=[gap_alpine.loc[gap_alpine["lap_number"] == 152, "gap_to_bmw15_s"].values[0]],
+            mode="markers",
+            marker=dict(color=COLORS["danger"], size=12, symbol="x", line=dict(color="white", width=2)),
+            name="Overtake Point",
+            showlegend=False,
+            hovertemplate="<b>Overtake Point</b><br>Lap 152<extra></extra>"
+        ))
+        
+    fig_p2.add_hline(y=0, line_dash="solid", line_color="#FFFFFF", line_width=1)
+    
+    fig_p2 = apply_theme(fig_p2)
+    fig_p2.update_layout(
+        height=280,
+        margin=dict(l=40, r=20, t=10, b=40),
+        xaxis=dict(title=t("ro_lap_number", lang), range=[130, 180]),
+        yaxis=dict(title=t("cs_axis_gap_bmw", lang)),
+        showlegend=False,
+    )
+    st.plotly_chart(fig_p2, use_container_width=True)
+
+st.markdown("---")
+
+
+# ===========================================================================
+# FASE 3: A FALSA ESPERANÇA
+# ===========================================================================
+st.markdown(f"### {n_texts['p3_title']}")
+
+col1_p3, col2_p3 = st.columns([1, 1.2])
+
+with col1_p3:
+    st.markdown(f"""
+    <div class="glass-card" style="margin-bottom: 20px; min-height: 240px; display: flex; flex-direction: column; justify-content: center;">
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <div style="background: rgba(255, 215, 0, 0.1); border: 1px solid #FFD700; padding: 18px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+            </div>
+            <div>
+                <p style="margin: 0; font-size: 1.15rem; color: #FFFFFF; line-height: 1.6; font-weight: 500;">
+                    {n_texts['p3_desc']}
+                </p>
+                <p style="margin: 10px 0 0 0; font-size: 0.92rem; color: #8B8B9A; line-height: 1.5;">
+                    {t('cs_phase3_text', lang)}
+                </p>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col2_p3:
+    st.markdown(f"**{t('cs_stint_comparison', lang)}**")
+    tab_alpine, tab_bmw, tab_sidebyside = st.tabs(["Alpine #35", "BMW #15", "Side by Side"])
+    
+    def format_stint_table(stints_df):
+        df = stints_df.copy()
+        c_stint = t("cs_col_stint", lang)
+        c_laps = t("cs_col_laps", lang)
+        c_ct = t("cs_col_clean_total", lang)
+        c_pace = t("cs_col_avg_pace", lang)
+        c_best = t("cs_col_best_lap", lang)
+        c_deg = t("cs_col_degradation", lang)
+        c_fcy = t("cs_col_fcy", lang)
+        c_drv = t("cs_col_driver", lang)
+        df[c_stint] = df["stint_number"].apply(lambda x: f"{c_stint} {int(x)}")
+        df[c_laps] = df.apply(lambda r: f"V{int(r['stint_start_lap'])}–V{int(r['stint_end_lap'])}", axis=1)
+        df[c_ct] = df.apply(lambda r: f"{int(r['clean_laps'])}/{int(r['total_laps'])}", axis=1)
+        df[c_pace] = df["avg_pace_s"].apply(format_time)
+        df[c_best] = df["best_lap_s"].apply(format_time)
+        df[c_deg] = df["degradation_s"].apply(lambda x: f"+{x:.3f}s" if x > 0 else f"{x:.3f}s")
+        df[c_fcy] = df["fcy_laps"].apply(lambda x: int(x))
+        return df[[c_stint, "driver", c_laps, c_ct, c_pace, c_best, c_deg, c_fcy]].rename(columns={"driver": c_drv})
+
+    with tab_alpine:
+        st.dataframe(format_stint_table(stints_alpine), use_container_width=True, hide_index=True)
+        st.info(t("cs_obs_alpine", lang))
+        
+    with tab_bmw:
+        st.dataframe(format_stint_table(stints_bmw), use_container_width=True, hide_index=True)
+        st.info(t("cs_obs_bmw", lang))
+        
+    with tab_sidebyside:
+        fig_pace = go.Figure()
+        fig_pace.add_trace(go.Bar(
+            x=[f"S{int(s)}" for s in stints_alpine["stint_number"]],
+            y=stints_alpine["avg_pace_s"],
+            name="Alpine #35",
+            marker=dict(color=ALPINE_HIGHLIGHT, opacity=0.85),
+            text=[format_time(t) for t in stints_alpine["avg_pace_s"]],
+            textposition="outside",
+            textfont=dict(size=9),
+        ))
+        fig_pace.add_trace(go.Bar(
+            x=[f"S{int(s)}" for s in stints_bmw["stint_number"]],
+            y=stints_bmw["avg_pace_s"],
+            name="BMW #15",
+            marker=dict(color=BMW_HIGHLIGHT, opacity=0.85),
+            text=[format_time(t) for t in stints_bmw["avg_pace_s"]],
+            textposition="outside",
+            textfont=dict(size=9),
+        ))
+        
+        fig_pace = apply_theme(fig_pace)
+        fig_pace.update_layout(
+            height=280,
+            barmode="group",
+            margin=dict(l=40, r=20, t=10, b=40),
+            xaxis=dict(title=t("cs_col_stint", lang)),
+            yaxis=dict(title=t("cs_axis_pace_s", lang), range=[84, 92]),
         )
-
-fig_gap = apply_theme(fig_gap)
-fig_gap.update_layout(
-    height=600,
-    xaxis=dict(title=t("ro_lap_number", lang), range=[0, 245], dtick=20),
-    yaxis=dict(title=t("cs_axis_gap_bmw", lang)),
-    legend=dict(
-        orientation="h",
-        yanchor="top",
-        y=-0.12,
-        xanchor="center",
-        x=0.5,
-        font=dict(size=11),
-    ),
-)
-
-st.plotly_chart(fig_gap, use_container_width=True)
+        st.plotly_chart(fig_pace, use_container_width=True)
 
 st.markdown("---")
 
-# ---------------------------------------------------------------------------
-# 2. Race Phases — Narrative
-# ---------------------------------------------------------------------------
-st.markdown(f"### {t('cs_phases_title', lang)}")
 
-phase_row1_col1, phase_row1_col2 = st.columns(2)
-phase_row2_col1, phase_row2_col2 = st.columns(2)
+# ===========================================================================
+# FASE 4: O COLAPSO
+# ===========================================================================
+st.markdown(f"### {n_texts['p4_title']}")
 
-with phase_row1_col1:
+col1_p4, col2_p4 = st.columns([1, 1.2])
+
+with col1_p4:
     st.markdown(f"""
-    <div class="phase-card">
-        <h4>{t('cs_phase1_title', lang)}</h4>
-        <p>{t('cs_phase1_text', lang)}
-        <br><br><strong style="color: #0085CA;">{t('cs_phase1_hl', lang)}</strong></p>
+    <div class="glass-card" style="margin-bottom: 20px; min-height: 240px; display: flex; flex-direction: column; justify-content: center;">
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <div style="background: rgba(255, 51, 102, 0.1); border: 1px solid #FF3366; padding: 18px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FF3366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+            <div>
+                <p style="margin: 0; font-size: 1.15rem; color: #FFFFFF; line-height: 1.6; font-weight: 500;">
+                    {n_texts['p4_desc']}
+                </p>
+                <p style="margin: 10px 0 0 0; font-size: 0.92rem; color: #8B8B9A; line-height: 1.5;">
+                    {t('cs_phase4_text', lang)}
+                </p>
+            </div>
+        </div>
     </div>
     """, unsafe_allow_html=True)
 
-with phase_row1_col2:
-    st.markdown(f"""
-    <div class="phase-card">
-        <h4>{t('cs_phase2_title', lang)}</h4>
-        <p>{t('cs_phase2_text', lang)}
-        <br><br><strong style="color: #FFD700;">{t('cs_phase2_hl', lang)}</strong></p>
-    </div>
-    """, unsafe_allow_html=True)
-
-with phase_row2_col1:
-    st.markdown(f"""
-    <div class="phase-card">
-        <h4>{t('cs_phase3_title', lang)}</h4>
-        <p>{t('cs_phase3_text', lang)}
-        <br><br><strong style="color: #FF6F00;">{t('cs_phase3_hl', lang)}</strong></p>
-    </div>
-    """, unsafe_allow_html=True)
-
-with phase_row2_col2:
-    st.markdown(f"""
-    <div class="phase-card">
-        <h4>{t('cs_phase4_title', lang)}</h4>
-        <p>{t('cs_phase4_text', lang)}
-        <br><br><strong style="color: #E63946;">{t('cs_phase4_hl', lang)}</strong></p>
-    </div>
-    """, unsafe_allow_html=True)
-
-st.markdown("---")
-
-# ---------------------------------------------------------------------------
-# 3. Stint Comparison Table
-# ---------------------------------------------------------------------------
-st.markdown(f"### {t('cs_stint_comparison', lang)}")
-
-tab_alpine, tab_bmw, tab_sidebyside = st.tabs(["Alpine #35", "BMW #15", "Side by Side"])
-
-def format_stint_table(stints_df):
-    """Prepare stint dataframe for display."""
-    df = stints_df.copy()
-    c_stint = t("cs_col_stint", lang)
-    c_laps = t("cs_col_laps", lang)
-    c_ct = t("cs_col_clean_total", lang)
-    c_pace = t("cs_col_avg_pace", lang)
-    c_best = t("cs_col_best_lap", lang)
-    c_deg = t("cs_col_degradation", lang)
-    c_fcy = t("cs_col_fcy", lang)
-    c_drv = t("cs_col_driver", lang)
-    df[c_stint] = df["stint_number"].apply(lambda x: f"{c_stint} {int(x)}")
-    df[c_laps] = df.apply(lambda r: f"V{int(r['stint_start_lap'])}–V{int(r['stint_end_lap'])}", axis=1)
-    df[c_ct] = df.apply(lambda r: f"{int(r['clean_laps'])}/{int(r['total_laps'])}", axis=1)
-    df[c_pace] = df["avg_pace_s"].apply(format_time)
-    df[c_best] = df["best_lap_s"].apply(format_time)
-    df[c_deg] = df["degradation_s"].apply(
-        lambda x: f"+{x:.3f}s" if x > 0 else f"{x:.3f}s"
+with col2_p4:
+    st.markdown(f"**{n_texts['whatif_title']}**")
+    st.markdown(f"<small>{n_texts['whatif_desc']}</small>", unsafe_allow_html=True)
+    
+    # What-If Slider: Avoid extra stop / time saved
+    extra_pit_saved = st.slider(
+        n_texts["whatif_slider"],
+        min_value=0.0,
+        max_value=80.0,
+        value=71.2,
+        step=0.5,
+        key="whatif_slider"
     )
-    df[c_fcy] = df["fcy_laps"].apply(lambda x: int(x))
-    return df[[c_stint, "driver", c_laps, c_ct, c_pace,
-               c_best, c_deg, c_fcy]].rename(columns={"driver": c_drv})
-
-with tab_alpine:
-    st.dataframe(format_stint_table(stints_alpine), use_container_width=True, hide_index=True)
-    st.info(t("cs_obs_alpine", lang))
-
-with tab_bmw:
-    st.dataframe(format_stint_table(stints_bmw), use_container_width=True, hide_index=True)
-    st.info(t("cs_obs_bmw", lang))
-
-with tab_sidebyside:
-    col_a, col_b = st.columns(2)
-    with col_a:
-        st.markdown("#### Alpine #35")
-        st.markdown(f"**{len(stints_alpine)} {t('cs_stints_count', lang)}** (6 {t('cs_pit_stops_count', lang)})")
-        avg_stint_alpine = stints_alpine["clean_laps"].mean()
-        st.markdown(f"**{t('cs_avg_clean', lang)}** {avg_stint_alpine:.0f} {t('hover_laps', lang)}")
-        best_alpine = stints_alpine["best_lap_s"].min()
-        st.markdown(f"**{t('cs_best_lap_label', lang)}** {format_time(best_alpine)}")
-
-    with col_b:
-        st.markdown("#### BMW #15")
-        st.markdown(f"**{len(stints_bmw)} {t('cs_stints_count', lang)}** (5 {t('cs_pit_stops_count', lang)})")
-        avg_stint_bmw = stints_bmw["clean_laps"].mean()
-        st.markdown(f"**{t('cs_avg_clean', lang)}** {avg_stint_bmw:.0f} {t('hover_laps', lang)}")
-        best_bmw = stints_bmw["best_lap_s"].min()
-        st.markdown(f"**{t('cs_best_lap_label', lang)}** {format_time(best_bmw)}")
-
-    # Pace comparison chart
-    fig_pace = go.Figure()
-
-    fig_pace.add_trace(go.Bar(
-        x=[f"S{int(s)}" for s in stints_alpine["stint_number"]],
-        y=stints_alpine["avg_pace_s"],
-        name="Alpine #35",
-        marker=dict(color=ALPINE_HIGHLIGHT, opacity=0.85),
-        text=[format_time(t) for t in stints_alpine["avg_pace_s"]],
-        textposition="outside",
-        textfont=dict(size=10),
-    ))
-
-    fig_pace.add_trace(go.Bar(
-        x=[f"S{int(s)}" for s in stints_bmw["stint_number"]],
-        y=stints_bmw["avg_pace_s"],
-        name="BMW #15",
-        marker=dict(color=BMW_HIGHLIGHT, opacity=0.85),
-        text=[format_time(t) for t in stints_bmw["avg_pace_s"]],
-        textposition="outside",
-        textfont=dict(size=10),
-    ))
-
-    fig_pace = apply_theme(fig_pace)
-    fig_pace.update_layout(
-        height=400,
-        barmode="group",
-        xaxis=dict(title=t("cs_col_stint", lang)),
-        yaxis=dict(title=t("cs_axis_pace_s", lang), range=[84, 92]),
-    )
-
-    st.plotly_chart(fig_pace, use_container_width=True)
-
-st.markdown("---")
-
-# ---------------------------------------------------------------------------
-# 4. Lap-by-Lap Pace Overlay
-# ---------------------------------------------------------------------------
-st.markdown(f"### {t('cs_lap_pace', lang)}")
-
-gap_alpine_clean = gap_alpine[gap_alpine["is_clean_lap"]].copy()
-gap_bmw_clean = gap_bmw[gap_bmw["is_clean_lap"]].copy()
-
-fig_laps = go.Figure()
-
-fig_laps.add_trace(go.Scatter(
-    x=gap_alpine_clean["lap_number"],
-    y=gap_alpine_clean["lap_time_s"],
-    mode="markers",
-    name="Alpine #35",
-    marker=dict(color=ALPINE_HIGHLIGHT, size=4, opacity=0.6),
-    hovertemplate="<b>Alpine #35</b> Lap %{x}<br>Time: %{y:.3f}s<extra></extra>",
-))
-
-fig_laps.add_trace(go.Scatter(
-    x=gap_bmw_clean["lap_number"],
-    y=gap_bmw_clean["lap_time_s"],
-    mode="markers",
-    name="BMW #15",
-    marker=dict(color=BMW_HIGHLIGHT, size=4, opacity=0.6),
-    hovertemplate="<b>BMW #15</b> Lap %{x}<br>Time: %{y:.3f}s<extra></extra>",
-))
-
-# Rolling average (5-lap window)
-for car_data, color, name in [
-    (gap_alpine_clean, ALPINE_HIGHLIGHT, "Alpine #35 (5-lap avg)"),
-    (gap_bmw_clean, BMW_HIGHLIGHT, "BMW #15 (5-lap avg)"),
-]:
-    rolling = car_data.set_index("lap_number")["lap_time_s"].rolling(5, center=True).mean()
-    fig_laps.add_trace(go.Scatter(
-        x=rolling.index,
-        y=rolling.values,
+    
+    projected_final_gap = 57.0 - extra_pit_saved
+    
+    # Victory or defeat indicator
+    if projected_final_gap < 0:
+        st.markdown(
+            f"<h3 style='color: #00D4AA; margin: 5px 0 15px 0;'>🏆 {n_texts['win_projected']} {-projected_final_gap:.1f}s {n_texts['ahead_winner']}</h3>", 
+            unsafe_allow_html=True
+        )
+    else:
+        st.markdown(
+            f"<h3 style='color: #FF3366; margin: 5px 0 15px 0;'>❌ {n_texts['loss_projected']} +{projected_final_gap:.1f}s {n_texts['behind_winner']}</h3>", 
+            unsafe_allow_html=True
+        )
+        
+    # Render What-If chart
+    gap_collapse = gap_alpine[(gap_alpine["lap_number"] >= 180) & (gap_alpine["lap_number"] <= 242)].copy()
+    
+    proj_gaps = []
+    for idx, row in gap_collapse.iterrows():
+        lap = row["lap_number"]
+        gap = row["gap_to_bmw15_s"]
+        if lap >= 213:
+            proj_gaps.append(gap - extra_pit_saved)
+        else:
+            proj_gaps.append(gap)
+    gap_collapse["projected_gap"] = proj_gaps
+    
+    fig_p4 = go.Figure()
+    fig_p4.add_trace(go.Scatter(
+        x=gap_collapse["lap_number"],
+        y=gap_collapse["gap_to_bmw15_s"],
         mode="lines",
-        name=name,
-        line=dict(color=color, width=2.5),
+        name="Actual Gap (with 6th Pit)",
+        line=dict(color=COLORS["danger"], width=2.5),
+        hovertemplate="<b>Lap %{x}</b><br>Actual: %{y:.1f}s<extra></extra>",
     ))
-
-# Mark the fatal pit zone
-fig_laps.add_vrect(
-    x0=195, x1=213,
-    fillcolor=PIT_MARKER_COLOR, opacity=0.06,
-    line_width=0,
-    annotation_text="Stint 6 (19 laps)",
-    annotation_position="top left",
-    annotation_font_color=PIT_MARKER_COLOR,
-    annotation_font_size=10,
-)
-
-fig_laps = apply_theme(fig_laps)
-fig_laps.update_layout(
-    height=450,
-    xaxis=dict(title=t("ro_lap_number", lang), range=[0, 245]),
-    yaxis=dict(title=t("cs_axis_lap_time", lang), range=[83, 95]),
-)
-
-st.plotly_chart(fig_laps, use_container_width=True)
+    fig_p4.add_trace(go.Scatter(
+        x=gap_collapse["lap_number"],
+        y=gap_collapse["projected_gap"],
+        mode="lines",
+        name="Projected Gap (What-If)",
+        line=dict(color=COLORS["accent_secondary"], width=2.5, dash="dash"),
+        hovertemplate="<b>Lap %{x}</b><br>Projected: %{y:.1f}s<extra></extra>",
+    ))
+    
+    # Mark Fatal Pit Stop
+    fig_p4.add_trace(go.Scatter(
+        x=[213],
+        y=[gap_alpine.loc[gap_alpine["lap_number"] == 213, "gap_to_bmw15_s"].values[0]],
+        mode="markers",
+        marker=dict(color=COLORS["danger"], size=12, symbol="triangle-down", line=dict(color="white", width=1.5)),
+        name="Pit Stop #6",
+        showlegend=False,
+        hovertemplate="<b>Fatal Pit #6</b><br>Lap 213<extra></extra>"
+    ))
+    
+    fig_p4.add_hline(y=0, line_dash="solid", line_color="#FFFFFF", line_width=1)
+    
+    fig_p4 = apply_theme(fig_p4)
+    fig_p4.update_layout(
+        height=320,
+        margin=dict(l=40, r=20, t=10, b=40),
+        xaxis=dict(title=t("ro_lap_number", lang), range=[180, 245]),
+        yaxis=dict(title=t("cs_axis_gap_bmw", lang)),
+        legend=dict(orientation="h", yanchor="top", y=-0.15, xanchor="center", x=0.5),
+    )
+    st.plotly_chart(fig_p4, use_container_width=True)
 
 st.markdown("---")
 
-# ---------------------------------------------------------------------------
-# 5. ROOT CAUSE ANALYSIS — Data-driven forensics
-# ---------------------------------------------------------------------------
+
+# ===========================================================================
+# 5. ROOT CAUSE ANALYSIS & FORENSICS
+# ===========================================================================
 st.markdown(f"### {t('cs_root_cause', lang)}")
 st.markdown(f"*{t('cs_root_cause_sub', lang)}*")
 
-# ── 5a. Pace Pressure Chart (V140-V213) ──
+# Pace Pressure delta V140-V213
 st.markdown(f"#### {t('cs_pressure_title', lang)}")
 st.markdown(t("cs_pressure_desc", lang))
-
 
 pressure_data = query(f"""
     SELECT
@@ -472,8 +492,6 @@ pressure_data = query(f"""
 """)
 
 fig_pressure = go.Figure()
-
-# Pace delta (positive = Alpine faster)
 fig_pressure.add_trace(go.Bar(
     x=pressure_data["lap_number"],
     y=pressure_data["delta"],
@@ -484,8 +502,6 @@ fig_pressure.add_trace(go.Bar(
     ),
     hovertemplate="Lap %{x}<br>Alpine %{y:+.3f}s vs BMW<extra></extra>",
 ))
-
-# Gap overlay on secondary axis
 fig_pressure.add_trace(go.Scatter(
     x=pressure_data["lap_number"],
     y=pressure_data["gap"],
@@ -496,28 +512,27 @@ fig_pressure.add_trace(go.Scatter(
     hovertemplate="Lap %{x}<br>Gap: %{y:.1f}s<extra></extra>",
 ))
 
-# Annotations — point to the gap line (yaxis2)
+# Overtake/pressure Annotation
 fig_pressure.add_annotation(
     x=152, y=-0.4, yref="y2",
     text=f"<b>Gap = 0.4s</b><br>{t('cs_ann_pressure', lang)}",
-    showarrow=True, arrowhead=2, arrowcolor=PIT_MARKER_COLOR,
-    font=dict(color=PIT_MARKER_COLOR, size=11), ax=60, ay=-50,
+    showarrow=True, arrowhead=2, arrowcolor=COLORS["danger"],
+    font=dict(color=COLORS["danger"], size=11), ax=60, ay=-50,
 )
 
 fig_pressure = apply_theme(fig_pressure)
 fig_pressure.update_layout(
-    height=420,
+    height=380,
+    margin=dict(l=50, r=50, t=10, b=50),
     xaxis=dict(title=t("ro_lap_number", lang)),
     yaxis=dict(title=t("cs_axis_pace_delta", lang), zeroline=True, zerolinecolor="#555"),
-    yaxis2=dict(title=t("cs_axis_gap_bmw", lang), overlaying="y", side="right",
-                gridcolor="rgba(255,215,0,0.1)"),
+    yaxis2=dict(title=t("cs_axis_gap_bmw", lang), overlaying="y", side="right", gridcolor="rgba(255,215,0,0.1)"),
     legend=dict(orientation="h", yanchor="top", y=-0.15, xanchor="center", x=0.5),
     barmode="relative",
 )
-
 st.plotly_chart(fig_pressure, use_container_width=True)
 
-# ── 5b. The Pushing-Too-Hard Evidence ──
+# 5b. Over-Pushing Table
 st.markdown(f"#### {t('cs_push_title', lang)}")
 st.markdown(t("cs_push_desc", lang))
 
@@ -555,24 +570,20 @@ c_dl = t("cs_col_delta_lap", lang)
 c_tp = t("cs_col_total_push", lang)
 c_as = t("cs_col_assessment", lang)
 c_dr = t("cs_col_driver", lang)
+
 push_display[c_st] = push_display["stint_number"].apply(lambda x: f"S{int(x)}")
-push_display[c_lp] = push_display.apply(
-    lambda r: f"V{int(r['stint_start_lap'])}–V{int(r['stint_end_lap'])}", axis=1)
+push_display[c_lp] = push_display.apply(lambda r: f"V{int(r['stint_start_lap'])}–V{int(r['stint_end_lap'])}", axis=1)
 push_display[c_aa] = push_display["alpine_avg"].apply(format_time)
 push_display[c_ba] = push_display["bmw_avg"].apply(format_time)
-push_display[c_dl] = push_display["pace_delta"].apply(
-    lambda x: f"+{x:.3f}s" if x > 0 else f"{x:.3f}s")
-push_display[c_tp] = push_display["cumulative_push"].apply(
-    lambda x: f"+{x:.1f}s" if x > 0 else f"{x:.1f}s")
+push_display[c_dl] = push_display["pace_delta"].apply(lambda x: f"+{x:.3f}s" if x > 0 else f"{x:.3f}s")
+push_display[c_tp] = push_display["cumulative_push"].apply(lambda x: f"+{x:.1f}s" if x > 0 else f"{x:.1f}s")
 push_display[c_as] = push_display["pace_delta"].apply(
     lambda x: t("cs_assess_pushing", lang) if x > 0.3 else
               (t("cs_assess_slightly", lang) if x > 0 else
                (t("cs_assess_catching", lang) if x > -0.3 else t("cs_assess_faster", lang))))
 
 st.dataframe(
-    push_display[[c_st, "driver", c_lp, c_aa, c_ba,
-                   c_dl, c_tp, c_as]].rename(
-        columns={"driver": c_dr}),
+    push_display[[c_st, "driver", c_lp, c_aa, c_ba, c_dl, c_tp, c_as]].rename(columns={"driver": c_dr}),
     use_container_width=True, hide_index=True,
 )
 
@@ -585,50 +596,39 @@ st.warning(
 
 st.markdown("---")
 
-# ── 5c. The Cause Chain ──
+# 5c. The Cause Chain
 st.markdown(f"### {t('cs_cause_chain', lang)}")
-
 st.markdown(f"""
 <div class="phase-card">
-<p style="font-size: 1rem; line-height: 1.8;">
-
+<p style="font-size: 1rem; line-height: 1.8; margin: 0;">
 <strong style="color: #FFD700;">{t('cs_chain_1t', lang)}</strong><br>
 {t('cs_chain_1', lang)}<br><br>
-
 <strong style="color: #0085CA;">{t('cs_chain_2t', lang)}</strong><br>
 {t('cs_chain_2', lang)}<br><br>
-
 <strong style="color: #E63946;">{t('cs_chain_3t', lang)}</strong><br>
 {t('cs_chain_3', lang)}<br><br>
-
 <strong style="color: #FF6F00;">{t('cs_chain_4t', lang)}</strong><br>
 {t('cs_chain_4', lang)}<br><br>
-
 <strong style="color: #E63946;">{t('cs_chain_5t', lang)}</strong><br>
 {t('cs_chain_5', lang)}
-
 </p>
 </div>
 """, unsafe_allow_html=True)
 
 st.markdown("---")
 
-# ── 5d. The Verdict ──
-actual_gap = 57.0
-pit_cost = 71.2
-projected = actual_gap - pit_cost
-
+# 5d. The Verdict Box
 st.markdown(f"""
 <div class="verdict-box">
     <h2>{t('cs_verdict_title', lang)}</h2>
-    <p>
-        <strong>{t('cs_v_result', lang)}</strong> P10, +{actual_gap:.1f}s {t('cs_v_behind', lang)}<br>
-        <strong>{t('cs_v_cost', lang)}</strong> ~{pit_cost:.1f}s (46s stop + slow outlap)<br>
+    <p style="margin: 15px 0 0 0; line-height: 1.8;">
+        <strong>{t('cs_v_result', lang)}</strong> P10, +57.0s {t('cs_v_behind', lang)}<br>
+        <strong>{t('cs_v_cost', lang)}</strong> ~71.2s (46s stop + slow outlap)<br>
         <strong>{t('cs_v_proj', lang)}</strong>
-        <span style="color: #4CAF50; font-weight: 700;">{projected:.1f}s {t('cs_v_ahead', lang)}</span><br><br>
-        <span style="font-size: 1.2rem; color: #B0B0B0;">
+        <span style="color: #00D4AA; font-weight: 700;">14.2s {t('cs_v_ahead', lang)}</span><br><br>
+        <span style="font-size: 1.15rem; color: #B0B0B0;">
             {t('cs_v_concl1', lang)}<br>
-            {t('cs_v_concl2', lang)} <strong style="color:#E63946;">{t('cs_v_concl3', lang)}</strong>.
+            {t('cs_v_concl2', lang)} <strong style="color:#FF6B35;">{t('cs_v_concl3', lang)}</strong>.
         </span>
     </p>
 </div>

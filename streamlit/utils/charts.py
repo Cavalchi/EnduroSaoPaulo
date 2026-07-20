@@ -7,51 +7,34 @@ import plotly.graph_objects as go
 import plotly.io as pio
 
 # =====================================================================
-# Color Palette — Motorsport-inspired
+# Color Palette — Motorsport-inspired (Design System integrated)
 # =====================================================================
+from utils.theme import COLORS, TEAM_COLORS, CAR_NUMBER_COLORS
 
 # Primary team colors (key cars)
-TEAM_COLORS = {
-    "15":  "#1565C0",   # BMW — Deep blue
-    "35":  "#00BCD4",   # Alpine — Teal/Cyan (distinct from BMW)
-    "36":  "#00AEEF",   # Alpine #36 — Lighter cyan
-    "51":  "#DC0000",   # Ferrari — Scuderia red
-    "83":  "#FF2D2D",   # Ferrari #83 — Lighter red
-    "12":  "#FFD700",   # Cadillac — Gold
-    "38":  "#FFC107",   # Cadillac #38 — Amber
-    "007": "#006847",   # Aston Martin — British Racing Green
-    "009": "#00A651",   # Aston Martin #009 — Lighter green
-    "7":   "#EF3340",   # Toyota — Red-orange
-    "8":   "#CC0000",   # Toyota #8 — Darker red
-    "50":  "#8B0000",   # Ferrari #50 — Dark red
-    "20":  "#42A5F5",   # BMW #20 — Lighter blue
-    "17":  "#7B1FA2",   # Genesis — Purple
-    "19":  "#9C27B0",   # Genesis #19 — Lighter purple
-    "93":  "#FF6F00",   # Peugeot — Orange
-    "94":  "#FF8F00",   # Peugeot #94 — Lighter orange
-}
+TEAM_COLORS = CAR_NUMBER_COLORS
 
 # Fallback for unknown cars
 DEFAULT_COLOR = "#8E8E93"
 
 # Special highlight colors
-ALPINE_HIGHLIGHT = "#00BCD4"
-BMW_HIGHLIGHT = "#1565C0"
-PIT_MARKER_COLOR = "#E63946"
-FCY_COLOR = "#FFD700"
-GRID_COLOR = "#2A2D3A"
-ANNOTATION_COLOR = "#FAFAFA"
+ALPINE_HIGHLIGHT = CAR_NUMBER_COLORS["35"]
+BMW_HIGHLIGHT = CAR_NUMBER_COLORS["15"]
+PIT_MARKER_COLOR = COLORS["danger"]
+FCY_COLOR = COLORS["warning"]
+GRID_COLOR = COLORS["border"]
+ANNOTATION_COLOR = COLORS["text_primary"]
 
 # Class colors
 CLASS_COLORS = {
-    "HYPERCAR": "#E63946",
-    "LMGT3": "#4ECDC4",
+    "HYPERCAR": COLORS["danger"],
+    "LMGT3": COLORS["accent_secondary"],
 }
 
 # Background colors (matching Streamlit dark theme)
-BG_COLOR = "#0E1117"
-PAPER_COLOR = "#0E1117"
-PLOT_BG = "#151820"
+BG_COLOR = COLORS["bg"]
+PAPER_COLOR = COLORS["bg"]
+PLOT_BG = COLORS["surface"]
 
 
 def get_team_color(car_number: str) -> str:

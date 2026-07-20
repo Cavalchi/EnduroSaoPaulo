@@ -17,6 +17,9 @@ def inject_global_css():
     """Inject the premium global CSS. Must be called by every page."""
     st.markdown("""
 <style>
+    /* ── EnduroMetrics Design System Base ── */
+    .stApp { background-color: #0A0A0F; }
+
     /* ── Typography ── */
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
@@ -201,7 +204,7 @@ def inject_global_css():
         white-space: nowrap;
     }
     .site-header-brand span {
-        background: linear-gradient(135deg, #E63946, #FF6B6B);
+        background: linear-gradient(135deg, #FF6B35, #FF8F6B);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
@@ -226,8 +229,8 @@ def inject_global_css():
     }
     .site-nav a.active {
         color: #F1F5F9;
-        background: rgba(230,57,70,0.12);
-        border: 1px solid rgba(230,57,70,0.2);
+        background: rgba(255,107,53,0.12);
+        border: 1px solid rgba(255,107,53,0.2);
     }
     .site-header-right {
         display: flex;
@@ -235,43 +238,52 @@ def inject_global_css():
         gap: 10px;
     }
     .site-badge {
-        background: rgba(230,57,70,0.12);
-        color: #E63946;
+        background: rgba(255,107,53,0.12);
+        color: #FF6B35;
         font-size: 0.6rem;
         font-weight: 700;
         padding: 4px 10px;
         border-radius: 6px;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        border: 1px solid rgba(230,57,70,0.2);
+        border: 1px solid rgba(255,107,53,0.2);
     }
 
-    /* ── Metric cards — Liquid Glass ── */
-    [data-testid="stMetric"] {
-        background: linear-gradient(145deg, rgba(30,34,53,0.55) 0%, rgba(18,22,38,0.7) 100%);
-        backdrop-filter: blur(20px) saturate(1.4);
-        -webkit-backdrop-filter: blur(20px) saturate(1.4);
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 18px;
-        padding: 20px 24px;
-        box-shadow:
-            0 8px 32px rgba(0,0,0,0.35),
-            inset 0 1px 0 rgba(255,255,255,0.06);
+    /* ── Metric cards — Premium ── */
+    div[data-testid="stMetric"] {
+        background: linear-gradient(135deg, #141419, #1E1E26);
+        border: 1px solid #2A2A35;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.4);
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    [data-testid="stMetric"]:hover {
+    div[data-testid="stMetric"]:hover {
         transform: translateY(-2px);
-        border-color: rgba(255,255,255,0.12);
-        box-shadow: 0 12px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.1);
+        border-color: #FF6B35;
+        box-shadow: 0 8px 30px rgba(255, 107, 53, 0.15);
     }
-    [data-testid="stMetric"] label {
-        color: #64748B !important; font-size: 0.72rem !important;
+    div[data-testid="stMetric"] label {
+        color: #8B8B9A !important; font-size: 0.72rem !important;
         text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600 !important;
     }
-    [data-testid="stMetric"] [data-testid="stMetricValue"] {
-        font-size: 1.7rem !important; font-weight: 800 !important; color: #F1F5F9 !important;
+    div[data-testid="stMetricValue"] {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 2.2rem;
+        color: #FF6B35;
     }
-    [data-testid="stMetric"] [data-testid="stMetricDelta"] { font-size: 0.82rem !important; }
+    div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 2.2rem !important;
+        color: #FF6B35 !important;
+    }
+    div[data-testid="stMetric"] [data-testid="stMetricDelta"] { font-size: 0.82rem !important; }
+
+    /* ── Dark Plotly charts background ── */
+    .js-plotly-plot .plotly {
+        background-color: #141419 !important;
+    }
+
 
     /* ── Tabs ── */
     .stTabs [data-baseweb="tab-list"] {
@@ -283,8 +295,8 @@ def inject_global_css():
         transition: all 0.2s ease;
     }
     .stTabs [aria-selected="true"] {
-        background: linear-gradient(135deg, #E63946 0%, #C62828 100%) !important;
-        color: white !important; box-shadow: 0 4px 16px rgba(230,57,70,0.3);
+        background: linear-gradient(135deg, #FF6B35 0%, #FF8F6B 100%) !important;
+        color: white !important; box-shadow: 0 4px 16px rgba(255,107,53,0.3);
     }
 
     /* ── DataFrames ── */
@@ -355,17 +367,17 @@ def inject_global_css():
     .stat-card::after {
         content: ''; position: absolute; top: -50%; left: -50%;
         width: 200%; height: 200%;
-        background: radial-gradient(circle at 30% 30%, rgba(230,57,70,0.04) 0%, transparent 60%);
+        background: radial-gradient(circle at 30% 30%, rgba(255,107,53,0.04) 0%, transparent 60%);
         pointer-events: none;
     }
     .stat-card:hover {
-        transform: translateY(-4px); border-color: rgba(230,57,70,0.25);
+        transform: translateY(-4px); border-color: rgba(255,107,53,0.25);
         box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.1),
-                    0 0 30px rgba(230,57,70,0.06);
+                    0 0 30px rgba(255,107,53,0.06);
     }
     .stat-number {
         font-size: 2.6rem; font-weight: 900;
-        background: linear-gradient(135deg, #E63946 0%, #FF8A80 100%);
+        background: linear-gradient(135deg, #FF6B35 0%, #FFA07A 100%);
         -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1;
     }
     .stat-label {
@@ -424,12 +436,12 @@ def inject_global_css():
     .phase-card p { color: #94A3B8; margin: 0; font-size: 0.9rem; line-height: 1.6; }
 
     .verdict-box {
-        background: linear-gradient(135deg, #1A0A0A 0%, #2D0A0A 100%);
-        border: 2px solid #E63946; border-radius: 16px;
+        background: linear-gradient(135deg, #141419 0%, #1E1E26 100%);
+        border: 2px solid #FF3366; border-radius: 16px;
         padding: 28px; text-align: center; margin: 24px 0;
-        box-shadow: 0 0 40px rgba(230,57,70,0.1);
+        box-shadow: 0 0 40px rgba(255,51,102,0.1);
     }
-    .verdict-box h2 { color: #E63946; font-size: 1.8rem; margin: 0; }
+    .verdict-box h2 { color: #FF3366; font-size: 1.8rem; margin: 0; }
     .verdict-box p { color: #94A3B8; font-size: 1rem; margin-top: 12px; line-height: 1.7; }
 
     /* ── Mobile responsive ── */
@@ -453,11 +465,11 @@ def inject_global_css():
     .hero-container { padding: 20px 0 24px 0; }
     .hero-badge {
         display: inline-block;
-        background: linear-gradient(135deg, #E63946 0%, #B91C1C 100%);
+        background: linear-gradient(135deg, #FF6B35 0%, #D45B25 100%);
         color: white; font-size: 0.65rem; font-weight: 700;
         padding: 5px 14px; border-radius: 24px;
         text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 16px;
-        box-shadow: 0 4px 12px rgba(230,57,70,0.25);
+        box-shadow: 0 4px 12px rgba(255,107,53,0.25);
     }
     .hero-title {
         font-size: 3.8rem; font-weight: 900;
@@ -467,7 +479,7 @@ def inject_global_css():
     }
     .hero-accent {
         font-size: 3.8rem; font-weight: 900;
-        background: linear-gradient(135deg, #E63946 0%, #FF6B6B 100%);
+        background: linear-gradient(135deg, #FF6B35 0%, #FF8F6B 100%);
         -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         margin: 0; line-height: 1.05;
     }
@@ -507,7 +519,7 @@ def setup_page(active_page: str = "home") -> str:
         <div style="display: flex; align-items: center; gap: 10px;
                     font-size: 1.2rem; font-weight: 900; color: #F1F5F9;">
             {icon_flag()} 6H São Paulo
-            <span style="background: linear-gradient(135deg, #E63946, #FF6B6B);
+            <span style="background: linear-gradient(135deg, #FF6B35, #FF8F6B);
                          -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Analysis</span>
         </div>
         <span class="site-badge">RACE DATA</span>
@@ -523,11 +535,11 @@ def setup_page(active_page: str = "home") -> str:
     if st.session_state.selected_lang in lang_codes:
         current_idx = lang_codes.index(st.session_state.selected_lang)
 
-    # ── Navigation row: Home + 3 pages + Language selector ──
-    nav_cols = st.columns([0.7, 1, 1, 1, 0.9])
+    # ── Navigation row: Home + 4 pages + Language selector (6 columns total) ──
+    nav_cols = st.columns([0.6, 1, 1, 1, 1, 0.9])
 
-    # Language selector (column 5 — rightmost, rendered first to get lang)
-    with nav_cols[4]:
+    # Language selector (column 6 — rightmost, rendered first to get lang)
+    with nav_cols[5]:
         selected_display = st.selectbox(
             "Language",
             lang_display,
@@ -543,7 +555,7 @@ def setup_page(active_page: str = "home") -> str:
     with nav_cols[0]:
         st.page_link("app.py", label=t("nav_home", lang))
 
-    # Page links (columns 2–4)
+    # Page links (columns 2–5)
     for i, (page_id, page_file, i18n_key) in enumerate(_PAGE_LINKS):
         with nav_cols[i + 1]:
             st.page_link(page_file, label=t(i18n_key, lang))
