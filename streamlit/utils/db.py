@@ -8,7 +8,7 @@ import sys
 
 import pandas as pd
 import streamlit as st
-from sqlalchemy import create_engine, text
+
 
 # ---------------------------------------------------------------------------
 # Load .env from project root (two levels up from streamlit/)
