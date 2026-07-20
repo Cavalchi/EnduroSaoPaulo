@@ -75,7 +75,7 @@ def load_scenario_data(laps):
             car_number,
             lap_number,
             RANK() OVER (PARTITION BY lap_number ORDER BY elapsed_s ASC) as pos
-        FROM {os.getenv("DBT_SCHEMA_STAGING", "staging_staging")}.stg_laps
+        FROM stg_laps
     )
     select 
         t.car_number,
@@ -88,7 +88,7 @@ def load_scenario_data(laps):
         t.kph,
         t.pit_time_s,
         r.pos
-    from {os.getenv("DBT_SCHEMA_MARTS", "staging_marts")}.fct_stints t
+    from fct_stints t
     left join lap_ranks r on t.car_number = r.car_number and t.lap_number = r.lap_number
     where t.car_number in ('35', '15')
       and t.lap_number between {laps[0]} and {laps[1]}
@@ -104,7 +104,7 @@ def load_scenario_data(laps):
                 car_number,
                 lap_number,
                 RANK() OVER (PARTITION BY lap_number ORDER BY elapsed_s ASC) as pos
-            FROM {os.getenv("DBT_SCHEMA_STAGING", "staging_staging")}.stg_laps
+            FROM stg_laps
         )
         select 
             t.car_number,
@@ -117,7 +117,7 @@ def load_scenario_data(laps):
             t.kph,
             t.pit_time_s,
             r.pos
-        from {os.getenv("DBT_SCHEMA_STAGING", "staging_staging")}.stg_laps t
+        from stg_laps t
         left join lap_ranks r on t.car_number = r.car_number and t.lap_number = r.lap_number
         where t.car_number in ('35', '15')
           and t.lap_number between {laps[0]} and {laps[1]}

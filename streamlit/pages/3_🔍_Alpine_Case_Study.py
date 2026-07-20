@@ -480,10 +480,10 @@ pressure_data = query(f"""
         (l15.lap_time_s - l35.lap_time_s) as delta,
         g35.gap_to_bmw15_s as gap,
         l35.driver_name as alpine_driver
-    FROM {SCHEMA_STAGING}.stg_laps l35
-    JOIN {SCHEMA_STAGING}.stg_laps l15
+    FROM stg_laps l35
+    JOIN stg_laps l15
         ON l35.lap_number = l15.lap_number AND l15.car_number = '15'
-    JOIN {SCHEMA_MARTS}.fct_gap_evolution g35
+    JOIN fct_gap_evolution g35
         ON g35.car_number = '35' AND g35.lap_number = l35.lap_number
     WHERE l35.car_number = '35'
       AND l35.lap_number BETWEEN 140 AND 213
@@ -544,11 +544,11 @@ push_data = query(f"""
             s35.avg_pace_s as alpine_avg,
             s35.best_lap_s as alpine_best,
             (SELECT avg(l15.lap_time_s)
-             FROM {SCHEMA_STAGING}.stg_laps l15
+             FROM stg_laps l15
              WHERE l15.car_number = '15' AND l15.is_clean_lap
                AND l15.lap_number BETWEEN s35.stint_start_lap AND s35.stint_end_lap
             ) as bmw_avg_same_laps
-        FROM {SCHEMA_MARTS}.fct_stints s35
+        FROM fct_stints s35
         WHERE s35.car_number = '35'
     )
     SELECT stint_number, driver, stint_start_lap, stint_end_lap,

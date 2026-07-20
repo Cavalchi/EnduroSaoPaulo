@@ -55,7 +55,15 @@ def get_engine():
 def query(sql: str) -> pd.DataFrame:
     """Run a SQL query against the SQLite database and return a DataFrame."""
     conn = get_engine()
-    return pd.read_sql(sql, conn)
+    df = pd.read_sql(sql, conn)
+    
+    # SQLite converts Postgres booleans to 0/1 integers. Convert them back for Pandas indexing.
+    bool_cols = ["is_clean_lap", "is_pit_in", "is_pit_out"]
+    for col in bool_cols:
+        if col in df.columns:
+            df[col] = df[col].astype(bool)
+            
+    return df
 
 
 # ---------------------------------------------------------------------------
