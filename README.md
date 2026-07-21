@@ -217,8 +217,4 @@ EnduroSaoPaulo/
 
 **João Pedro Cavalchi de Carvalho** — Data Engineer & Race Strategy Analyst
 
----
 
-## 📝 License
-
-This project is for educational and portfolio purposes. Race data © Al Kamel Systems / FIA WEC.
