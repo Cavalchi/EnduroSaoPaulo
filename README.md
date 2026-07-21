@@ -46,8 +46,8 @@ Milesi pushed **+0.3-0.5s/lap faster than necessary** during stints 5-6. On a we
 ## 🏗️ Architecture
 
 ```
-Al Kamel Systems → Python ETL → PostgreSQL → dbt → Streamlit Dashboard
-       (CSV/PDF)     (extract)     (store)     (model)    (visualize)
+Al Kamel Systems → Python ETL → PostgreSQL → dbt → SQLite (Local/Cloud) → Streamlit Dashboard
+       (CSV/PDF)     (extract)     (store)     (model)    (export)         (visualize)
 ```
 
 ### Tech Stack
@@ -56,9 +56,9 @@ Al Kamel Systems → Python ETL → PostgreSQL → dbt → Streamlit Dashboard
 |-------|-----------|------|
 | **Source** | Al Kamel Systems | Official FIA WEC timing data (CSV + PDF) |
 | **Ingestion** | Python (requests, pdfplumber) | Download and parse raw timing sheets |
-| **Storage** | PostgreSQL 16 (Docker) | Raw data warehouse |
+| **Storage** | PostgreSQL 16 (Docker) | Raw data warehouse for ETL |
 | **Modeling** | dbt-postgres | Staging views → Analytical marts |
-| **Dashboard** | Streamlit + Plotly | Interactive race intelligence with 7-language i18n |
+| **Dashboard** | Streamlit + Plotly + SQLite | Interactive race intelligence, lightweight cloud deployment (Render) |
 
 ### Data Pipeline
 
@@ -189,7 +189,7 @@ EnduroSaoPaulo/
 
 ## 👤 Author
 
-**JP Cavalchi** — Data Engineer & Race Strategy Analyst
+**João Pedro Cavalchi de Carvalho** — Data Engineer & Race Strategy Analyst
 
 ---
 
