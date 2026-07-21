@@ -553,10 +553,10 @@ push_data = query(f"""
     )
     SELECT stint_number, driver, stint_start_lap, stint_end_lap,
            clean_laps,
-           round(alpine_avg::numeric, 3) as alpine_avg,
-           round(bmw_avg_same_laps::numeric, 3) as bmw_avg,
-           round((bmw_avg_same_laps - alpine_avg)::numeric, 3) as pace_delta,
-           round(((bmw_avg_same_laps - alpine_avg) * clean_laps)::numeric, 1) as cumulative_push
+           round(alpine_avg, 3) as alpine_avg,
+           round(bmw_avg_same_laps, 3) as bmw_avg,
+           round((bmw_avg_same_laps - alpine_avg), 3) as pace_delta,
+           round(((bmw_avg_same_laps - alpine_avg) * clean_laps), 1) as cumulative_push
     FROM stint_comparison
     ORDER BY stint_number
 """)

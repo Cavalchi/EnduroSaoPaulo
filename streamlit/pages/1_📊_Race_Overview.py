@@ -137,10 +137,9 @@ fig_pos = apply_theme(fig_pos)
 fig_pos.update_layout(
     height=550,
     yaxis=dict(
-        autorange="reversed",
         title=t("ro_position", lang),
         dtick=1,
-        range=[0.5, 20.5],
+        range=[20.5, 0.5],
     ),
     xaxis=dict(title=t("ro_hour", lang), dtick=1),
 )

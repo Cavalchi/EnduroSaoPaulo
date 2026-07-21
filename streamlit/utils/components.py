@@ -403,19 +403,19 @@ def inject_global_css():
         flex-wrap: wrap; gap: 16px;
     }
     .footer-brand {
-        font-size: 0.85rem; font-weight: 700; color: #475569;
+        font-size: 0.85rem; font-weight: 700; color: #FFFFFF;
         display: flex; align-items: center; gap: 8px;
     }
-    .footer-brand span { color: #64748B; }
+    .footer-brand span { color: #FFFFFF; }
     .footer-meta {
-        font-size: 0.72rem; color: #334155; text-align: center;
+        font-size: 0.72rem; color: #FFFFFF; text-align: center;
     }
-    .footer-meta a { color: #64748B; text-decoration: none; }
-    .footer-meta a:hover { color: #94A3B8; }
+    .footer-meta a { color: #FFFFFF; text-decoration: none; }
+    .footer-meta a:hover { color: #00BCD4; }
     .footer-stack { display: flex; gap: 6px; flex-wrap: wrap; }
     .footer-tag {
-        background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
-        border-radius: 6px; padding: 3px 8px; font-size: 0.65rem; color: #475569;
+        background: #00BCD4; border: 1px solid #00BCD4;
+        border-radius: 6px; padding: 3px 8px; font-size: 0.65rem; color: #FFFFFF; font-weight: 600;
     }
 
     /* ── Alpine page specific ── */
@@ -573,11 +573,11 @@ def render_footer(lang: str = "en"):
     <div class="site-footer">
         <div class="site-footer-inner">
             <div class="footer-brand">
-                {icon_flag(14, '#475569')} 6H São Paulo <span>Analysis</span>
+                {icon_flag(14, '#FFFFFF')} 6H São Paulo <span>Analysis</span>
             </div>
             <div class="footer-meta">
                 {t('footer_data', lang)}: Al Kamel Systems (FIA WEC)
-                &nbsp;·&nbsp; Built by <a href="#">JP Cavalchi</a>
+                &nbsp;·&nbsp; Built by <a href="#">João Pedro Cavalchi de Carvalho</a>
                 &nbsp;·&nbsp; 2026
             </div>
             <div class="footer-stack">

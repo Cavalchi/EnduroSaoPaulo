@@ -67,6 +67,7 @@ scenarios = {
 # ---------------------------------------------------------------------------
 # Data Loading & Checkpoint Computation
 # ---------------------------------------------------------------------------
+
 @st.cache_data(ttl=300, show_spinner=False)
 def load_scenario_data(laps):
     q_str = f"""
