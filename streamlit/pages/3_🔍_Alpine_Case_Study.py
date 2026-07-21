@@ -401,7 +401,44 @@ html_whatif = f"""
         .slider-container {{ margin-bottom: 20px; }}
         .slider-label {{ font-size: 0.85rem; color: #8B8B9A; margin-bottom: 8px; display: block; font-weight: 600; }}
         .slider-val {{ color: #F1F5F9; font-weight: 600; }}
-        input[type=range] {{ width: 100%; accent-color: #00D4AA; cursor: pointer; }}
+        
+        input[type=range] {{
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            cursor: pointer;
+        }}
+        input[type=range]::-webkit-slider-runnable-track {{
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }}
+        input[type=range]::-webkit-slider-thumb {{
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #007BFF;
+            margin-top: -7px;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+            border: 2px solid white;
+        }}
+        input[type=range]::-moz-range-track {{
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }}
+        input[type=range]::-moz-range-thumb {{
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #007BFF;
+            border: 2px solid white;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+        }}
+
         .result-text {{ margin: 5px 0 15px 0; font-size: 1.4rem; font-weight: 700; }}
         .win-text {{ color: #00D4AA; }}
         .loss-text {{ color: #FF3366; }}
@@ -535,13 +572,13 @@ html_whatif = f"""
             }};
 
             const layout = {{
-                height: 320,
-                margin: {{l: 40, r: 20, t: 10, b: 30}},
+                height: 350,
+                margin: {{l: 40, r: 20, t: 10, b: 60}},
                 paper_bgcolor: 'transparent',
                 plot_bgcolor: 'transparent',
                 xaxis: {{title: '{t("ro_lap_number", lang)}', range: [180, 245], gridcolor: 'rgba(255,255,255,0.05)', color: '#8B8B9A'}},
                 yaxis: {{title: '{t("cs_axis_gap_bmw", lang)}', gridcolor: 'rgba(255,255,255,0.05)', color: '#8B8B9A'}},
-                legend: {{orientation: 'h', yanchor: 'top', y: -0.15, xanchor: 'center', x: 0.5, font: {{color: '#8B8B9A'}}}},
+                legend: {{orientation: 'h', yanchor: 'top', y: -0.2, xanchor: 'center', x: 0.5, font: {{color: '#8B8B9A'}}}},
                 shapes: [{{type: 'line', x0: 180, x1: 245, y0: 0, y1: 0, line: {{color: 'white', width: 1}}}}]
             }};
 
