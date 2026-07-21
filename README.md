@@ -1,8 +1,34 @@
-# 🏁 EnduroMetrics — 6H São Paulo 2026 | Race Intelligence Platform
+<div align="center">
+  <!-- NOTE: Add a really cool cover image here -->
+  <!-- <img src="docs/cover.png" alt="EnduroMetrics" width="100%"> -->
+  
+  <h1>🏁 EnduroMetrics — 6H São Paulo 2026</h1>
+  <p><strong>Advanced Race Intelligence Platform & Strategic Forensics</strong></p>
 
-> *"They led 102 laps. They had the fastest car. They lost by 57 seconds."*
+  [![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=Streamlit&logoColor=white)](#)
+  [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](#)
+  [![dbt](https://img.shields.io/badge/dbt-FF694B?style=for-the-badge&logo=dbt&logoColor=white)](#)
+  [![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](#)
+  [![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](#)
 
-A **data engineering + race strategy case study** built on real FIA WEC data. End-to-end pipeline from raw CSV/PDF timing sheets to an interactive dashboard that dissects — lap by lap — how Alpine #35 threw away a race they were winning.
+  <br>
+  
+  *They led 102 laps. They had the fastest car. They lost by 57 seconds.*
+</div>
+
+---
+
+A **data engineering and telemetry forensics case study** built on official FIA WEC timing data. From raw Al Kamel Systems CSVs/PDFs to an interactive, 60fps-animated dashboard that dissects — lap by lap — how Alpine Endurance Team's #35 threw away a race they were destined to win.
+
+**👉 [View Live Dashboard](#) <!-- Put your deployed Render URL here -->**
+
+---
+
+## 🎥 Dashboard Preview
+
+> **[ACTION REQUIRED]** *Record a sleek 15-second screen capture of the Live Tracker running and the Alpine Case Study "What-If" slider moving. Convert it to a GIF or WebM and place it here.*
+> 
+> `![EnduroMetrics Demo](docs/demo.gif)`
 
 ---
 
