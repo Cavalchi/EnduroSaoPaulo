@@ -180,76 +180,196 @@ st.markdown("---")
 # ===========================================================================
 st.markdown(f"### {n_texts['p2_title']}")
 
-col1_p2, col2_p2 = st.columns([1, 1.2])
+gap_hunt_all = gap_alpine[(gap_alpine["lap_number"] >= 130) & (gap_alpine["lap_number"] <= 180)].copy()
+overtake_gap = gap_alpine.loc[gap_alpine["lap_number"] == 152, "gap_to_bmw15_s"].values[0]
 
-with col1_p2:
-    st.markdown(f"""
-    <div class="glass-card" style="margin-bottom: 20px; min-height: 240px; display: flex; flex-direction: column; justify-content: center;">
-        <div style="display: flex; align-items: center; gap: 20px;">
-            <div style="background: rgba(0, 212, 170, 0.1); border: 1px solid #00D4AA; padding: 18px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-                    <polyline points="17 6 23 6 23 12"/>
-                </svg>
-            </div>
-            <div>
-                <p style="margin: 0; font-size: 1.15rem; color: #FFFFFF; line-height: 1.6; font-weight: 500;">
-                    {n_texts['p2_desc']}
-                </p>
-                <p style="margin: 10px 0 0 0; font-size: 0.92rem; color: #8B8B9A; line-height: 1.5;">
-                    {t('cs_phase2_text', lang)}
-                </p>
+html_p2 = f"""
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        body {{
+            margin: 0;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: transparent;
+            color: white;
+            overflow: hidden;
+        }}
+        .phase-container {{
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }}
+        .col1 {{ flex: 1; }}
+        .col2 {{ flex: 1.2; }}
+        
+        .glass-card {{
+            background: linear-gradient(135deg, rgba(30,34,53,0.5) 0%, rgba(20,24,40,0.65) 100%);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px; padding: 28px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }}
+        .icon-box {{
+            padding: 18px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            background: rgba(0, 212, 170, 0.1); border: 1px solid #00D4AA;
+            transition: all 0.3s ease;
+        }}
+        
+        .slider-container {{ margin-bottom: 20px; }}
+        .slider-label {{ font-size: 0.85rem; color: #8B8B9A; margin-bottom: 8px; display: block; font-weight: 600; }}
+        .slider-val {{ color: #F1F5F9; font-weight: 600; }}
+        
+        input[type=range] {{
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            cursor: pointer;
+        }}
+        input[type=range]::-webkit-slider-runnable-track {{
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }}
+        input[type=range]::-webkit-slider-thumb {{
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #007BFF;
+            margin-top: -7px;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+            border: 2px solid white;
+        }}
+        input[type=range]::-moz-range-track {{
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }}
+        input[type=range]::-moz-range-thumb {{
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #007BFF;
+            border: 2px solid white;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+        }}
+        
+        @media (max-width: 768px) {{
+            .phase-container {{ flex-direction: column; }}
+        }}
+    </style>
+</head>
+<body>
+    <div class="phase-container">
+        <div class="col1">
+            <div class="glass-card" style="min-height: 240px; display: flex; flex-direction: column; justify-content: center;">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div class="icon-box">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                            <polyline points="17 6 23 6 23 12"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 1.15rem; color: #FFFFFF; line-height: 1.6; font-weight: 500;">
+                            {n_texts['p2_desc']}
+                        </p>
+                        <p style="margin: 10px 0 0 0; font-size: 0.92rem; color: #8B8B9A; line-height: 1.5;">
+                            {t('cs_phase2_text', lang)}
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col2_p2:
-    # Interactive Hunt Slider for animation/hunt progression
-    hunt_lap = st.slider(
-        n_texts["slider_hunt"],
-        min_value=130,
-        max_value=180,
-        value=180,
-        step=1,
-        key="hunt_slider"
-    )
-    
-    gap_hunt = gap_alpine[(gap_alpine["lap_number"] >= 130) & (gap_alpine["lap_number"] <= hunt_lap)]
-    
-    fig_p2 = go.Figure()
-    fig_p2.add_trace(go.Scatter(
-        x=gap_hunt["lap_number"],
-        y=gap_hunt["gap_to_bmw15_s"],
-        mode="lines" if len(gap_hunt) > 2 else "lines+markers",
-        name="Gap to BMW #15",
-        line=dict(color=ALPINE_HIGHLIGHT, width=3),
-        hovertemplate="<b>Lap %{x}</b><br>Gap: %{y:.1f}s<extra></extra>",
-    ))
-    
-    # Highlight Overtake Lap 152 if reach
-    if hunt_lap >= 152:
-        fig_p2.add_trace(go.Scatter(
-            x=[152],
-            y=[gap_alpine.loc[gap_alpine["lap_number"] == 152, "gap_to_bmw15_s"].values[0]],
-            mode="markers",
-            marker=dict(color=COLORS["danger"], size=12, symbol="x", line=dict(color="white", width=2)),
-            name="Overtake Point",
-            showlegend=False,
-            hovertemplate="<b>Overtake Point</b><br>Lap 152<extra></extra>"
-        ))
         
-    fig_p2.add_hline(y=0, line_dash="solid", line_color="#FFFFFF", line_width=1)
-    
-    fig_p2 = apply_theme(fig_p2)
-    fig_p2.update_layout(
-        height=280,
-        margin=dict(l=40, r=20, t=10, b=40),
-        xaxis=dict(title=t("ro_lap_number", lang), range=[130, 180]),
-        yaxis=dict(title=t("cs_axis_gap_bmw", lang)),
-        showlegend=False,
-    )
-    st.plotly_chart(fig_p2, use_container_width=True)
+        <div class="col2">
+            <div class="slider-container">
+                <label class="slider-label">{n_texts["slider_hunt"]} <span class="slider-val" id="val-display">V180</span></label>
+                <input type="range" id="hunt-slider" min="130" max="180" step="1" value="180">
+            </div>
+            <div id="plotly-chart"></div>
+        </div>
+    </div>
+
+    <script>
+        const laps = {gap_hunt_all["lap_number"].tolist()};
+        const gaps = {gap_hunt_all["gap_to_bmw15_s"].tolist()};
+        const overtakeLap = 152;
+        const overtakeGap = {overtake_gap};
+
+        const slider = document.getElementById('hunt-slider');
+        const valDisplay = document.getElementById('val-display');
+
+        function updateChart() {{
+            const targetLap = parseInt(slider.value);
+            valDisplay.textContent = 'V' + targetLap;
+
+            // Filter data based on selected lap
+            const activeLaps = [];
+            const activeGaps = [];
+            for (let i = 0; i < laps.length; i++) {{
+                if (laps[i] <= targetLap) {{
+                    activeLaps.push(laps[i]);
+                    activeGaps.push(gaps[i]);
+                }}
+            }}
+
+            // Show overtake point if targetLap >= 152
+            const traceMarkerX = targetLap >= 152 ? [overtakeLap] : [];
+            const traceMarkerY = targetLap >= 152 ? [overtakeGap] : [];
+
+            Plotly.update('plotly-chart', {{
+                x: [activeLaps, traceMarkerX],
+                y: [activeGaps, traceMarkerY]
+            }});
+        }}
+
+        const trace1 = {{
+            x: laps,
+            y: gaps,
+            mode: 'lines',
+            name: 'Gap to BMW #15',
+            line: {{color: '{ALPINE_HIGHLIGHT}', width: 3}},
+            hovertemplate: '<b>Lap %{{x}}</b><br>Gap: %{{y:.3f}}s<extra></extra>'
+        }};
+
+        const trace2 = {{
+            x: [overtakeLap],
+            y: [overtakeGap],
+            mode: 'markers',
+            marker: {{color: '{COLORS["danger"]}', size: 12, symbol: 'x', line: {{color: 'white', width: 2}}}},
+            name: '{n_texts["overtake_ann"]}',
+            showlegend: false,
+            hovertemplate: '<b>BMW Overtake</b><br>Lap 152<extra></extra>'
+        }};
+
+        const layout = {{
+            height: 300,
+            margin: {{l: 40, r: 20, t: 30, b: 40}},
+            paper_bgcolor: 'transparent',
+            plot_bgcolor: 'transparent',
+            xaxis: {{title: '{t("ro_lap_number", lang)}', range: [130, 180], gridcolor: 'rgba(255,255,255,0.05)', color: '#8B8B9A'}},
+            yaxis: {{title: '{t("cs_axis_gap_bmw", lang)}', gridcolor: 'rgba(255,255,255,0.05)', color: '#8B8B9A', tickformat: '.3f'}},
+            legend: {{orientation: 'h', yanchor: 'bottom', y: 1.02, xanchor: 'center', x: 0.5, font: {{color: '#8B8B9A'}}}},
+            shapes: [{{type: 'line', x0: 130, x1: 180, y0: 0, y1: 0, line: {{color: 'white', width: 1}}}}]
+        }};
+
+        Plotly.newPlot('plotly-chart', [trace1, trace2], layout, {{displayModeBar: false, responsive: true}});
+
+        slider.addEventListener('input', updateChart);
+        updateChart(); // Initialize
+    </script>
+</body>
+</html>
+"""
+
+st.components.v1.html(html_p2, height=440)
 
 st.markdown("---")
 
@@ -644,13 +764,14 @@ fig_pressure.add_trace(go.Scatter(
     mode="lines",
     line=dict(color="#FFD700", width=2.5),
     yaxis="y2",
-    hovertemplate="Lap %{x}<br>Gap: %{y:.1f}s<extra></extra>",
+    hovertemplate="Lap %{x}<br>Gap: %{y:.3f}s<extra></extra>",
 ))
 
 # Overtake/pressure Annotation
+overtake_gap_pressure = gap_alpine.loc[gap_alpine["lap_number"] == 152, "gap_to_bmw15_s"].values[0]
 fig_pressure.add_annotation(
-    x=152, y=-0.4, yref="y2",
-    text=f"<b>Gap = 0.4s</b><br>{t('cs_ann_pressure', lang)}",
+    x=152, y=overtake_gap_pressure, yref="y2",
+    text=f"<b>Gap = {overtake_gap_pressure:.3f}s</b><br>{t('cs_ann_pressure', lang)}",
     showarrow=True, arrowhead=2, arrowcolor=COLORS["danger"],
     font=dict(color=COLORS["danger"], size=11), ax=60, ay=-50,
 )
@@ -660,8 +781,8 @@ fig_pressure.update_layout(
     height=380,
     margin=dict(l=50, r=50, t=10, b=50),
     xaxis=dict(title=t("ro_lap_number", lang)),
-    yaxis=dict(title=t("cs_axis_pace_delta", lang), zeroline=True, zerolinecolor="#555"),
-    yaxis2=dict(title=t("cs_axis_gap_bmw", lang), overlaying="y", side="right", gridcolor="rgba(255,215,0,0.1)"),
+    yaxis=dict(title=t("cs_axis_pace_delta", lang), zeroline=True, zerolinecolor="#555", tickformat=".3f"),
+    yaxis2=dict(title=t("cs_axis_gap_bmw", lang), overlaying="y", side="right", gridcolor="rgba(255,215,0,0.1)", tickformat=".3f"),
     legend=dict(orientation="h", yanchor="top", y=-0.15, xanchor="center", x=0.5),
     barmode="relative",
 )
