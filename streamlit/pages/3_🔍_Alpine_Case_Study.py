@@ -381,83 +381,135 @@ with col2_p4:
     st.markdown(f"**{n_texts['whatif_title']}**")
     st.markdown(f"<small>{n_texts['whatif_desc']}</small>", unsafe_allow_html=True)
     
-    # What-If Slider: Avoid extra stop / time saved
-    extra_pit_saved = st.slider(
-        n_texts["whatif_slider"],
-        min_value=0.0,
-        max_value=80.0,
-        value=71.2,
-        step=0.5,
-        key="whatif_slider"
-    )
-    
-    projected_final_gap = 57.0 - extra_pit_saved
-    
-    # Victory or defeat indicator
-    if projected_final_gap < 0:
-        st.markdown(
-            f"<h3 style='color: #00D4AA; margin: 5px 0 15px 0;'>🏆 {n_texts['win_projected']} {-projected_final_gap:.1f}s {n_texts['ahead_winner']}</h3>", 
-            unsafe_allow_html=True
-        )
-    else:
-        st.markdown(
-            f"<h3 style='color: #FF3366; margin: 5px 0 15px 0;'>❌ {n_texts['loss_projected']} +{projected_final_gap:.1f}s {n_texts['behind_winner']}</h3>", 
-            unsafe_allow_html=True
-        )
-        
-    # Render What-If chart
     gap_collapse = gap_alpine[(gap_alpine["lap_number"] >= 180) & (gap_alpine["lap_number"] <= 242)].copy()
+    pit_gap = gap_alpine.loc[gap_alpine["lap_number"] == 213, "gap_to_bmw15_s"].values[0]
     
-    proj_gaps = []
-    for idx, row in gap_collapse.iterrows():
-        lap = row["lap_number"]
-        gap = row["gap_to_bmw15_s"]
-        if lap >= 213:
-            proj_gaps.append(gap - extra_pit_saved)
-        else:
-            proj_gaps.append(gap)
-    gap_collapse["projected_gap"] = proj_gaps
+    html_whatif = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+        <style>
+            body {{
+                margin: 0;
+                font-family: 'Inter', -apple-system, sans-serif;
+                background-color: transparent;
+                color: white;
+            }}
+            .slider-container {{
+                margin-bottom: 20px;
+            }}
+            .slider-label {{
+                font-size: 0.85rem;
+                color: #8B8B9A;
+                margin-bottom: 8px;
+                display: block;
+            }}
+            .slider-val {{
+                color: #F1F5F9;
+                font-weight: 600;
+            }}
+            input[type=range] {{
+                width: 100%;
+                accent-color: #00D4AA;
+                cursor: pointer;
+            }}
+            .result-text {{
+                margin: 5px 0 15px 0;
+                font-size: 1.4rem;
+                font-weight: 700;
+            }}
+            .win {{ color: #00D4AA; }}
+            .loss {{ color: #FF3366; }}
+        </style>
+    </head>
+    <body>
+        <div class="slider-container">
+            <label class="slider-label">{n_texts["whatif_slider"]}: <span class="slider-val" id="val-display">71.2s</span></label>
+            <input type="range" id="whatif-slider" min="0" max="80" step="0.5" value="71.2">
+        </div>
+        <div id="verdict" class="result-text win">🏆 {n_texts['win_projected']} 14.2s {n_texts['ahead_winner']}</div>
+        <div id="plotly-chart"></div>
+
+        <script>
+            const laps = {gap_collapse["lap_number"].tolist()};
+            const actualGaps = {gap_collapse["gap_to_bmw15_s"].tolist()};
+            const pitLap = 213;
+            const pitGap = {pit_gap};
+
+            const slider = document.getElementById('whatif-slider');
+            const valDisplay = document.getElementById('val-display');
+            const verdict = document.getElementById('verdict');
+
+            function updateChart() {{
+                const saved = parseFloat(slider.value);
+                valDisplay.textContent = saved.toFixed(1) + 's';
+
+                const projectedFinal = 57.0 - saved;
+                if (projectedFinal < 0) {{
+                    verdict.className = 'result-text win';
+                    verdict.innerHTML = '🏆 {n_texts["win_projected"]} ' + (-projectedFinal).toFixed(1) + 's {n_texts["ahead_winner"]}';
+                }} else {{
+                    verdict.className = 'result-text loss';
+                    verdict.innerHTML = '❌ {n_texts["loss_projected"]} +' + projectedFinal.toFixed(1) + 's {n_texts["behind_winner"]}';
+                }}
+
+                const projGaps = laps.map((lap, i) => lap >= 213 ? actualGaps[i] - saved : actualGaps[i]);
+
+                Plotly.update('plotly-chart', {{
+                    y: [actualGaps, projGaps, [pitGap]]
+                }});
+            }}
+
+            const trace1 = {{
+                x: laps,
+                y: actualGaps,
+                mode: 'lines',
+                name: 'Actual Gap (with 6th Pit)',
+                line: {{color: '#FF3366', width: 2.5}},
+                hovertemplate: '<b>Lap %{{x}}</b><br>Actual: %{{y:.1f}}s<extra></extra>'
+            }};
+
+            const projGapsInit = laps.map((lap, i) => lap >= 213 ? actualGaps[i] - 71.2 : actualGaps[i]);
+            const trace2 = {{
+                x: laps,
+                y: projGapsInit,
+                mode: 'lines',
+                name: 'Projected Gap (What-If)',
+                line: {{color: '#00D4AA', width: 2.5, dash: 'dash'}},
+                hovertemplate: '<b>Lap %{{x}}</b><br>Projected: %{{y:.1f}}s<extra></extra>'
+            }};
+
+            const trace3 = {{
+                x: [213],
+                y: [pitGap],
+                mode: 'markers',
+                marker: {{color: '#FF3366', size: 12, symbol: 'triangle-down', line: {{color: 'white', width: 1.5}}}},
+                name: 'Pit Stop #6',
+                showlegend: false,
+                hovertemplate: '<b>Fatal Pit #6</b><br>Lap 213<extra></extra>'
+            }};
+
+            const layout = {{
+                height: 320,
+                margin: {{l: 40, r: 20, t: 10, b: 30}},
+                paper_bgcolor: 'transparent',
+                plot_bgcolor: 'transparent',
+                xaxis: {{title: '{t("ro_lap_number", lang)}', range: [180, 245], gridcolor: 'rgba(255,255,255,0.05)', color: '#8B8B9A'}},
+                yaxis: {{title: '{t("cs_axis_gap_bmw", lang)}', gridcolor: 'rgba(255,255,255,0.05)', color: '#8B8B9A'}},
+                legend: {{orientation: 'h', yanchor: 'top', y: -0.15, xanchor: 'center', x: 0.5, font: {{color: '#8B8B9A'}}}},
+                shapes: [{{type: 'line', x0: 180, x1: 245, y0: 0, y1: 0, line: {{color: 'white', width: 1}}}}]
+            }};
+
+            Plotly.newPlot('plotly-chart', [trace1, trace2, trace3], layout, {{displayModeBar: false}});
+
+            slider.addEventListener('input', updateChart);
+        </script>
+    </body>
+    </html>
+    """
     
-    fig_p4 = go.Figure()
-    fig_p4.add_trace(go.Scatter(
-        x=gap_collapse["lap_number"],
-        y=gap_collapse["gap_to_bmw15_s"],
-        mode="lines",
-        name="Actual Gap (with 6th Pit)",
-        line=dict(color=COLORS["danger"], width=2.5),
-        hovertemplate="<b>Lap %{x}</b><br>Actual: %{y:.1f}s<extra></extra>",
-    ))
-    fig_p4.add_trace(go.Scatter(
-        x=gap_collapse["lap_number"],
-        y=gap_collapse["projected_gap"],
-        mode="lines",
-        name="Projected Gap (What-If)",
-        line=dict(color=COLORS["accent_secondary"], width=2.5, dash="dash"),
-        hovertemplate="<b>Lap %{x}</b><br>Projected: %{y:.1f}s<extra></extra>",
-    ))
-    
-    # Mark Fatal Pit Stop
-    fig_p4.add_trace(go.Scatter(
-        x=[213],
-        y=[gap_alpine.loc[gap_alpine["lap_number"] == 213, "gap_to_bmw15_s"].values[0]],
-        mode="markers",
-        marker=dict(color=COLORS["danger"], size=12, symbol="triangle-down", line=dict(color="white", width=1.5)),
-        name="Pit Stop #6",
-        showlegend=False,
-        hovertemplate="<b>Fatal Pit #6</b><br>Lap 213<extra></extra>"
-    ))
-    
-    fig_p4.add_hline(y=0, line_dash="solid", line_color="#FFFFFF", line_width=1)
-    
-    fig_p4 = apply_theme(fig_p4)
-    fig_p4.update_layout(
-        height=320,
-        margin=dict(l=40, r=20, t=10, b=40),
-        xaxis=dict(title=t("ro_lap_number", lang), range=[180, 245]),
-        yaxis=dict(title=t("cs_axis_gap_bmw", lang)),
-        legend=dict(orientation="h", yanchor="top", y=-0.15, xanchor="center", x=0.5),
-    )
-    st.plotly_chart(fig_p4, use_container_width=True)
+    st.components.v1.html(html_whatif, height=450)
 
 st.markdown("---")
 
