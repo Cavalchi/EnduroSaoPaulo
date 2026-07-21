@@ -352,158 +352,158 @@ st.markdown("---")
 # ===========================================================================
 st.markdown(f"### {n_texts['p4_title']}")
 
-    gap_collapse = gap_alpine[(gap_alpine["lap_number"] >= 180) & (gap_alpine["lap_number"] <= 242)].copy()
-    pit_gap = gap_alpine.loc[gap_alpine["lap_number"] == 213, "gap_to_bmw15_s"].values[0]
-    
-    win_title = "The 6th pit is avoided. A victory is secured." if lang == "en" else "A 6ª parada é evitada. A vitória está garantida."
-    win_desc = "By saving this time, Alpine crosses the line ahead of BMW. The aggressive early strategy pays off, securing P1." if lang == "en" else "Economizando esse tempo, o Alpine cruza a linha à frente da BMW. A estratégia agressiva inicial é recompensada com o P1."
-    
-    html_whatif = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
-        <style>
-            body {{
-                margin: 0;
-                font-family: 'Inter', -apple-system, sans-serif;
-                background-color: transparent;
-                color: white;
-            }}
-            .phase-container {{
-                display: flex;
-                gap: 20px;
-                align-items: center;
-            }}
-            .col1 {{ flex: 1; }}
-            .col2 {{ flex: 1.2; }}
-            
-            .glass-card {{
-                background: linear-gradient(135deg, rgba(30,34,53,0.5) 0%, rgba(20,24,40,0.65) 100%);
-                backdrop-filter: blur(20px) saturate(1.4);
-                -webkit-backdrop-filter: blur(20px) saturate(1.4);
-                border: 1px solid rgba(255,255,255,0.1);
-                border-radius: 20px; padding: 28px;
-                box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.2);
-                transition: all 0.3s ease;
-            }}
-            .icon-box {{
-                padding: 18px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-                transition: all 0.3s ease;
-            }}
-            .icon-box.loss {{
-                background: rgba(255, 51, 102, 0.1); border: 1px solid #FF3366;
-            }}
-            .icon-box.win {{
-                background: rgba(0, 212, 170, 0.1); border: 1px solid #00D4AA;
-            }}
-            
-            .slider-container {{ margin-bottom: 20px; }}
-            .slider-label {{ font-size: 0.85rem; color: #8B8B9A; margin-bottom: 8px; display: block; font-weight: 600; }}
-            .slider-val {{ color: #F1F5F9; font-weight: 600; }}
-            input[type=range] {{ width: 100%; accent-color: #00D4AA; cursor: pointer; }}
-            .result-text {{ margin: 5px 0 15px 0; font-size: 1.4rem; font-weight: 700; }}
-            .win-text {{ color: #00D4AA; }}
-            .loss-text {{ color: #FF3366; }}
-            
-            @media (max-width: 768px) {{
-                .phase-container {{ flex-direction: column; }}
-            }}
-        </style>
-    </head>
-    <body>
-        <div class="phase-container">
-            <div class="col1">
-                <div class="glass-card" id="glass-card" style="min-height: 240px; display: flex; flex-direction: column; justify-content: center;">
-                    <div style="display: flex; align-items: center; gap: 20px;">
-                        <div id="card-icon-box" class="icon-box loss">
-                            <svg id="card-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FF3366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"/>
-                                <line x1="12" y1="8" x2="12" y2="12"/>
-                                <line x1="12" y1="16" x2="12.01" y2="16"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <p id="card-title" style="margin: 0; font-size: 1.15rem; color: #FFFFFF; line-height: 1.6; font-weight: 500;">
-                                {n_texts['p4_desc']}
-                            </p>
-                            <p id="card-desc" style="margin: 10px 0 0 0; font-size: 0.92rem; color: #8B8B9A; line-height: 1.5;">
-                                {t('cs_phase4_text', lang)}
-                            </p>
-                        </div>
+gap_collapse = gap_alpine[(gap_alpine["lap_number"] >= 180) & (gap_alpine["lap_number"] <= 242)].copy()
+pit_gap = gap_alpine.loc[gap_alpine["lap_number"] == 213, "gap_to_bmw15_s"].values[0]
+
+win_title = "The 6th pit is avoided. A victory is secured." if lang == "en" else "A 6ª parada é evitada. A vitória está garantida."
+win_desc = "By saving this time, Alpine crosses the line ahead of BMW. The aggressive early strategy pays off, securing P1." if lang == "en" else "Economizando esse tempo, o Alpine cruza a linha à frente da BMW. A estratégia agressiva inicial é recompensada com o P1."
+
+html_whatif = f"""
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        body {{
+            margin: 0;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: transparent;
+            color: white;
+        }}
+        .phase-container {{
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }}
+        .col1 {{ flex: 1; }}
+        .col2 {{ flex: 1.2; }}
+        
+        .glass-card {{
+            background: linear-gradient(135deg, rgba(30,34,53,0.5) 0%, rgba(20,24,40,0.65) 100%);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px; padding: 28px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }}
+        .icon-box {{
+            padding: 18px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease;
+        }}
+        .icon-box.loss {{
+            background: rgba(255, 51, 102, 0.1); border: 1px solid #FF3366;
+        }}
+        .icon-box.win {{
+            background: rgba(0, 212, 170, 0.1); border: 1px solid #00D4AA;
+        }}
+        
+        .slider-container {{ margin-bottom: 20px; }}
+        .slider-label {{ font-size: 0.85rem; color: #8B8B9A; margin-bottom: 8px; display: block; font-weight: 600; }}
+        .slider-val {{ color: #F1F5F9; font-weight: 600; }}
+        input[type=range] {{ width: 100%; accent-color: #00D4AA; cursor: pointer; }}
+        .result-text {{ margin: 5px 0 15px 0; font-size: 1.4rem; font-weight: 700; }}
+        .win-text {{ color: #00D4AA; }}
+        .loss-text {{ color: #FF3366; }}
+        
+        @media (max-width: 768px) {{
+            .phase-container {{ flex-direction: column; }}
+        }}
+    </style>
+</head>
+<body>
+    <div class="phase-container">
+        <div class="col1">
+            <div class="glass-card" id="glass-card" style="min-height: 240px; display: flex; flex-direction: column; justify-content: center;">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div id="card-icon-box" class="icon-box loss">
+                        <svg id="card-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FF3366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p id="card-title" style="margin: 0; font-size: 1.15rem; color: #FFFFFF; line-height: 1.6; font-weight: 500;">
+                            {n_texts['p4_desc']}
+                        </p>
+                        <p id="card-desc" style="margin: 10px 0 0 0; font-size: 0.92rem; color: #8B8B9A; line-height: 1.5;">
+                            {t('cs_phase4_text', lang)}
+                        </p>
                     </div>
                 </div>
             </div>
-            
-            <div class="col2">
-                <strong style="font-size: 1rem; color: #F1F5F9;">{n_texts['whatif_title']}</strong><br>
-                <small style="color: #8B8B9A; font-size: 0.85rem;">{n_texts['whatif_desc']}</small>
-                
-                <div class="slider-container" style="margin-top: 15px;">
-                    <label class="slider-label">{n_texts["whatif_slider"]}: <span class="slider-val" id="val-display">71.2s</span></label>
-                    <input type="range" id="whatif-slider" min="0" max="80" step="0.5" value="71.2">
-                </div>
-                <div id="verdict" class="result-text win-text">🏆 {n_texts['win_projected']} 14.2s {n_texts['ahead_winner']}</div>
-                <div id="plotly-chart"></div>
-            </div>
         </div>
-
-        <script>
-            const laps = {gap_collapse["lap_number"].tolist()};
-            const actualGaps = {gap_collapse["gap_to_bmw15_s"].tolist()};
-            const pitLap = 213;
-            const pitGap = {pit_gap};
-
-            const slider = document.getElementById('whatif-slider');
-            const valDisplay = document.getElementById('val-display');
-            const verdict = document.getElementById('verdict');
+        
+        <div class="col2">
+            <strong style="font-size: 1rem; color: #F1F5F9;">{n_texts['whatif_title']}</strong><br>
+            <small style="color: #8B8B9A; font-size: 0.85rem;">{n_texts['whatif_desc']}</small>
             
-            const cardIconBox = document.getElementById('card-icon-box');
-            const cardIcon = document.getElementById('card-icon');
-            const cardTitle = document.getElementById('card-title');
-            const cardDesc = document.getElementById('card-desc');
-            const glassCard = document.getElementById('glass-card');
-            
-            const defaultTitle = `{n_texts['p4_desc']}`;
-            const defaultDesc = `{t('cs_phase4_text', lang)}`;
-            
-            const winTitle = `{win_title}`;
-            const winDesc = `{win_desc}`;
+            <div class="slider-container" style="margin-top: 15px;">
+                <label class="slider-label">{n_texts["whatif_slider"]}: <span class="slider-val" id="val-display">71.2s</span></label>
+                <input type="range" id="whatif-slider" min="0" max="80" step="0.5" value="71.2">
+            </div>
+            <div id="verdict" class="result-text win-text">🏆 {n_texts['win_projected']} 14.2s {n_texts['ahead_winner']}</div>
+            <div id="plotly-chart"></div>
+        </div>
+    </div>
 
-            function updateChart() {{
-                const saved = parseFloat(slider.value);
-                valDisplay.textContent = saved.toFixed(1) + 's';
+    <script>
+        const laps = {gap_collapse["lap_number"].tolist()};
+        const actualGaps = {gap_collapse["gap_to_bmw15_s"].tolist()};
+        const pitLap = 213;
+        const pitGap = {pit_gap};
 
-                const projectedFinal = 57.0 - saved;
-                if (projectedFinal < 0) {{
-                    verdict.className = 'result-text win-text';
-                    verdict.innerHTML = '🏆 {n_texts["win_projected"]} ' + (-projectedFinal).toFixed(1) + 's {n_texts["ahead_winner"]}';
-                    
-                    cardIconBox.className = 'icon-box win';
-                    cardIcon.setAttribute('stroke', '#00D4AA');
-                    cardIcon.innerHTML = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>';
-                    cardTitle.textContent = winTitle;
-                    cardDesc.textContent = winDesc;
-                    glassCard.style.borderColor = 'rgba(0, 212, 170, 0.4)';
-                    
-                }} else {{
-                    verdict.className = 'result-text loss-text';
-                    verdict.innerHTML = '❌ {n_texts["loss_projected"]} +' + projectedFinal.toFixed(1) + 's {n_texts["behind_winner"]}';
-                    
-                    cardIconBox.className = 'icon-box loss';
-                    cardIcon.setAttribute('stroke', '#FF3366');
-                    cardIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>';
-                    cardTitle.textContent = defaultTitle;
-                    cardDesc.textContent = defaultDesc;
-                    glassCard.style.borderColor = 'rgba(255, 255, 255, 0.1)';
-                }}
+        const slider = document.getElementById('whatif-slider');
+        const valDisplay = document.getElementById('val-display');
+        const verdict = document.getElementById('verdict');
+        
+        const cardIconBox = document.getElementById('card-icon-box');
+        const cardIcon = document.getElementById('card-icon');
+        const cardTitle = document.getElementById('card-title');
+        const cardDesc = document.getElementById('card-desc');
+        const glassCard = document.getElementById('glass-card');
+        
+        const defaultTitle = `{n_texts['p4_desc']}`;
+        const defaultDesc = `{t('cs_phase4_text', lang)}`;
+        
+        const winTitle = `{win_title}`;
+        const winDesc = `{win_desc}`;
 
-                const projGaps = laps.map((lap, i) => lap >= 213 ? actualGaps[i] - saved : actualGaps[i]);
+        function updateChart() {{
+            const saved = parseFloat(slider.value);
+            valDisplay.textContent = saved.toFixed(1) + 's';
 
-                Plotly.update('plotly-chart', {{
-                    y: [actualGaps, projGaps, [pitGap]]
-                }});
+            const projectedFinal = 57.0 - saved;
+            if (projectedFinal < 0) {{
+                verdict.className = 'result-text win-text';
+                verdict.innerHTML = '🏆 {n_texts["win_projected"]} ' + (-projectedFinal).toFixed(1) + 's {n_texts["ahead_winner"]}';
+                
+                cardIconBox.className = 'icon-box win';
+                cardIcon.setAttribute('stroke', '#00D4AA');
+                cardIcon.innerHTML = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>';
+                cardTitle.textContent = winTitle;
+                cardDesc.textContent = winDesc;
+                glassCard.style.borderColor = 'rgba(0, 212, 170, 0.4)';
+                
+            }} else {{
+                verdict.className = 'result-text loss-text';
+                verdict.innerHTML = '❌ {n_texts["loss_projected"]} +' + projectedFinal.toFixed(1) + 's {n_texts["behind_winner"]}';
+                
+                cardIconBox.className = 'icon-box loss';
+                cardIcon.setAttribute('stroke', '#FF3366');
+                cardIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>';
+                cardTitle.textContent = defaultTitle;
+                cardDesc.textContent = defaultDesc;
+                glassCard.style.borderColor = 'rgba(255, 255, 255, 0.1)';
             }}
+
+            const projGaps = laps.map((lap, i) => lap >= 213 ? actualGaps[i] - saved : actualGaps[i]);
+
+            Plotly.update('plotly-chart', {{
+                y: [actualGaps, projGaps, [pitGap]]
+            }});
+        }}
 
             const trace1 = {{
                 x: laps,
