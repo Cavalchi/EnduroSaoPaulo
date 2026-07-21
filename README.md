@@ -5,7 +5,7 @@
   <h1>🏁 EnduroMetrics — 6H São Paulo 2026</h1>
   <p><strong>Advanced Race Intelligence Platform & Strategic Forensics</strong></p>
 
-  [![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=Streamlit&logoColor=white)](#)
+  [![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=Streamlit&logoColor=white)](https://endurosaopaulo.onrender.com)
   [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](#)
   [![dbt](https://img.shields.io/badge/dbt-FF694B?style=for-the-badge&logo=dbt&logoColor=white)](#)
   [![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](#)
@@ -20,7 +20,7 @@
 
 A **data engineering and telemetry forensics case study** built on official FIA WEC timing data. From raw Al Kamel Systems CSVs/PDFs to an interactive, 60fps-animated dashboard that dissects — lap by lap — how Alpine Endurance Team's #35 threw away a race they were destined to win.
 
-**👉 [View Live Dashboard](#) <!-- Put your deployed Render URL here -->**
+**👉 [View Live Dashboard](https://endurosaopaulo.onrender.com)**
 
 ---
 
