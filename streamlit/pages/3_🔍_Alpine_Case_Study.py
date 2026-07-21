@@ -369,11 +369,12 @@ html_whatif = f"""
             font-family: 'Inter', -apple-system, sans-serif;
             background-color: transparent;
             color: white;
+            overflow: hidden;
         }}
         .phase-container {{
             display: flex;
             gap: 20px;
-            align-items: center;
+            align-items: flex-start;
         }}
         .col1 {{ flex: 1; }}
         .col2 {{ flex: 1.2; }}
@@ -572,17 +573,17 @@ html_whatif = f"""
             }};
 
             const layout = {{
-                height: 350,
-                margin: {{l: 40, r: 20, t: 10, b: 60}},
+                height: 320,
+                margin: {{l: 40, r: 20, t: 30, b: 40}},
                 paper_bgcolor: 'transparent',
                 plot_bgcolor: 'transparent',
                 xaxis: {{title: '{t("ro_lap_number", lang)}', range: [180, 245], gridcolor: 'rgba(255,255,255,0.05)', color: '#8B8B9A'}},
                 yaxis: {{title: '{t("cs_axis_gap_bmw", lang)}', gridcolor: 'rgba(255,255,255,0.05)', color: '#8B8B9A'}},
-                legend: {{orientation: 'h', yanchor: 'top', y: -0.2, xanchor: 'center', x: 0.5, font: {{color: '#8B8B9A'}}}},
+                legend: {{orientation: 'h', yanchor: 'bottom', y: 1.02, xanchor: 'center', x: 0.5, font: {{color: '#8B8B9A'}}}},
                 shapes: [{{type: 'line', x0: 180, x1: 245, y0: 0, y1: 0, line: {{color: 'white', width: 1}}}}]
             }};
 
-            Plotly.newPlot('plotly-chart', [trace1, trace2, trace3], layout, {{displayModeBar: false}});
+            Plotly.newPlot('plotly-chart', [trace1, trace2, trace3], layout, {{displayModeBar: false, responsive: true}});
 
             slider.addEventListener('input', updateChart);
             updateChart(); // Initialize correctly based on default slider value
@@ -591,7 +592,7 @@ html_whatif = f"""
     </html>
 """
 
-st.components.v1.html(html_whatif, height=480)
+st.components.v1.html(html_whatif, height=460)
 
 st.markdown("---")
 
