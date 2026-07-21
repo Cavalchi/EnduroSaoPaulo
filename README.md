@@ -26,9 +26,9 @@ A **data engineering and telemetry forensics case study** built on official FIA 
 
 ## 🎥 Dashboard Preview
 
-> **[ACTION REQUIRED]** *Record a sleek 15-second screen capture of the Live Tracker running and the Alpine Case Study "What-If" slider moving. Convert it to a GIF or WebM and place it here.*
-> 
-> `![EnduroMetrics Demo](docs/demo.gif)`
+Here is a preview of the **Live Tracker** interactive replay engine in action:
+
+![EnduroMetrics Live Tracker Demo](docs/livetracker.gif)
 
 ---
 
