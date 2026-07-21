@@ -552,9 +552,9 @@ html_whatif = f"""
         </script>
     </body>
     </html>
-    """
-    
-    st.components.v1.html(html_whatif, height=480)
+"""
+
+st.components.v1.html(html_whatif, height=480)
 
 st.markdown("---")
 
