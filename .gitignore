@@ -43,11 +43,10 @@ alpine_output.txt
 *.log
 scratch/
 
-# Ignore raw data folders but allow the production SQLite DB
-data/
-!streamlit/data/
-streamlit/data/*
-!streamlit/data/endurometrics.db
+# Raw timing downloads live in /data (already tracked files stay tracked).
+# The site dataset (site/data) and the SQLite snapshot (db/) are published.
+/data/
+!/site/data/
 
 # Documentação interna (Ignorar markdowns locais, exceto README)
 *.md

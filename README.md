@@ -1,220 +1,138 @@
 <div align="center">
-  <!-- NOTE: Add a really cool cover image here -->
-  <!-- <img src="docs/cover.png" alt="EnduroMetrics" width="100%"> -->
-  
-  <h1>🏁 EnduroMetrics — 6H São Paulo 2026</h1>
-  <p><strong>Advanced Race Intelligence Platform & Strategic Forensics</strong></p>
 
-  [![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=Streamlit&logoColor=white)](https://endurosaopaulo.onrender.com)
-  [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](#)
-  [![dbt](https://img.shields.io/badge/dbt-FF694B?style=for-the-badge&logo=dbt&logoColor=white)](#)
-  [![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](#)
-  [![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](#)
+# 🏁 EnduroMetrics — 6H São Paulo 2026
 
-  <br>
-  
-  *They led 102 laps. They had the fastest car. They lost by 57 seconds.*
+**How Alpine #35 led 102 laps and finished tenth — a case study on official FIA WEC timing data**
+
+[![Live site](https://img.shields.io/badge/Live-endurosaopaulo.onrender.com-FF6B35?style=for-the-badge)](https://endurosaopaulo.onrender.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](#architecture)
+[![dbt](https://img.shields.io/badge/dbt-FF694B?style=for-the-badge&logo=dbt&logoColor=white)](#architecture)
+[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](#architecture)
+
+*They led 102 laps. They finished +57.0s behind the winner, in P10.*
+
 </div>
 
 ---
 
-A **data engineering and telemetry forensics case study** built on official FIA WEC timing data. From raw Al Kamel Systems CSVs/PDFs to an interactive, 60fps-animated dashboard that dissects — lap by lap — how Alpine Endurance Team's #35 threw away a race they were destined to win.
+An end-to-end data project: official Al Kamel Systems timing sheets → Python ETL → PostgreSQL → dbt → a static, bilingual (EN/PT) site with a lap-by-lap race timeline, a what-if simulator and an animated replay on the Interlagos layout.
 
-**👉 [View Live Dashboard](https://endurosaopaulo.onrender.com)**
+## The case
 
----
+Alpine #35 (Habsburg / Félix da Costa / Milesi) led more laps than any other car. The timing data shows the race wasn't lost at the end — the decisive moment was **lap 27**.
 
-## 🎥 Dashboard Preview
+| Chapter | Laps | What the data shows |
+|---|---|---|
+| **1 · The offset** | 1–130 | Alpine made its first stop on **lap 27**; the rest of the Hypercar field ran ~43 laps. Alpine was now 16 laps out of sync: it led for ~25 laps after every BMW stop. That rhythm produced the 102 laps led. |
+| **2 · The hunt** | 130–153 | 16 laps deeper into his stint, Félix da Costa saw BMW cut the lead from 4.73s to 0.40s in 22 laps. |
+| **3 · False hope** | 154–210 | Milesi rebuilt a 14.8s lead and was 1.6s *faster* than BMW on the clean laps that followed. The lead fell to 1.2s in the pit lane: Alpine's 5th stop took 82.7s, BMW's 68.9s. |
+| **4 · The extra stop** | 211–242 | A 46.2s stop on lap 213 — Alpine's 6th, one more than BMW. It cost 50.5s (in-lap + out-lap). Final gap: +57.0s, P10. |
 
-Here is a preview of the **Live Tracker** interactive replay engine in action:
+### Why the sixth stop was unavoidable
 
-![EnduroMetrics Live Tracker Demo](docs/livetracker.gif)
+After the opening stint, **no Hypercar ran more than 43 laps on one stop** (8 of 72 stints reached it). From lap 27, Alpine had 215 laps left: five stops in total required five stints of *exactly* 43 laps. It ran 42, 42, 42, 41 — by lap 69 a sixth stop was mathematically certain.
 
----
+### Where the 57.0s went
 
-## 📊 The Case: Alpine #35 — The Race That Slipped Away
+| | Seconds |
+|---|---:|
+| Pit lane, stops 1–5 (Alpine vs BMW) | −5.4 |
+| Pit lane, 6th stop | +46.2 |
+| On track, six hours (incl. in/out laps) | +16.2 |
+| **Final gap** | **+57.0** |
 
-Alpine Endurance Team's #35 (Habsburg / Félix da Costa / Milesi) ran the most aggressive strategy on the grid: **stop first, lead longer**. It worked like clockwork for 130 laps. Then the data tells a different story.
+### Verdict
 
-### The Timeline
+Alpine didn't lose because a driver pushed too hard, and the track was dry all race (0 of 311 weather readings recorded rain). The early first stop made a sixth stop unavoidable. Without it Alpine would have finished ≈6.5s behind BMW — **P3 (by 0.2s over Cadillac #12), not the win**. The offset bought 102 laps in the lead and cost a podium.
 
-| Phase | What Happened |
-|-------|---------------|
-| **V1-V130** | Strategy works perfectly. Alpine leads comfortably, rotating pits ~14 laps before BMW |
-| **V130-V152** | BMW closes from **-4.73s to -0.40s** — 22 laps of relentless erosion |
-| **V153** | Alpine pits (4th stop), swaps to Milesi. Exits ~P10, 91s behind |
-| **V154-V180** | Milesi rebuilds a **15s lead** on fresh tires |
-| **V194** | Alpine pits (5th stop). Still leading by ~8s |
-| **V209** | BMW finally pits. Alpine leads again... but by only **1.2s** |
-| **V210-V212** | Milesi leads for 3 laps. The tank is almost empty |
-| **V213** | **6th pit — fuel splash only (46s).** A tire change takes ~80s. This was survival mode |
-| **V214-V242** | Gap explodes from -2.9s to +57s. Finishes **P10** |
-
-### The Numbers
-
-| Metric | Alpine #35 | BMW #15 (Winner) |
-|--------|-----------|------------------|
-| Laps Led | **102** | — |
-| Pit Stops | 6 | 5 |
-| Total Pit Time | 428.3s | 387.5s |
-| Gap at V210 | **Leading by 1.2s** | — |
-| Gap at V214 (post-pit) | +47.5s | — |
-| Final Result | P10 (+57.0s) | **P1** |
-
-### Root Cause
-
-Milesi pushed **+0.3-0.5s/lap faster than necessary** during stints 5-6. On a wet track (60-92% humidity), that extra pace burned fuel the model didn't account for. By V213, the tank was empty — 19 laps into a stint that should have lasted 30+.
-
-**Without the 6th pit, Alpine wins by ~14 seconds.** The data proves it.
+**What the timing data can't tell us:** why Alpine stopped on lap 27 (strategy, damage or tyres look the same in the feed), real fuel/energy use, which stops changed tyres, and how the final 19 + 29 lap split was chosen.
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
-Al Kamel Systems → Python ETL → PostgreSQL → dbt → SQLite (Local/Cloud) → Streamlit Dashboard
-       (CSV/PDF)     (extract)     (store)     (model)    (export)         (visualize)
+Al Kamel Systems → Python ETL → PostgreSQL → dbt → SQLite snapshot → JSON → static site
+   (CSV / PDF)       (ingest)    (warehouse)  (model)   (export)       (build)   (publish)
 ```
-
-### Tech Stack
 
 | Layer | Technology | Role |
-|-------|-----------|------|
-| **Source** | Al Kamel Systems | Official FIA WEC timing data (CSV + PDF) |
-| **Ingestion** | Python (requests, pdfplumber) | Download and parse raw timing sheets |
-| **Storage** | PostgreSQL 16 (Docker) | Raw data warehouse for ETL |
-| **Modeling** | dbt-postgres | Staging views → Analytical marts |
-| **Dashboard** | Streamlit + Plotly + SQLite | Interactive race intelligence, lightweight cloud deployment (Render) |
+|---|---|---|
+| Source | Al Kamel Systems | Official FIA WEC timing (CSV + PDF), hour by hour |
+| Ingestion | Python — `requests`, `pdfplumber` | Download and parse the timing sheets |
+| Warehouse | PostgreSQL 16 (Docker) | Raw schema |
+| Modeling | dbt-postgres | Staging views → analytical marts |
+| Export | SQLite + one JSON file | Snapshot the marts; compute every number the story quotes |
+| Site | HTML / CSS / JS, ECharts | Static, bilingual, no server — hosted on Render |
 
-### Data Pipeline
+### dbt models
 
-```mermaid
-graph LR
-    A[Al Kamel Systems] -->|CSV/PDF| B[download_race_data.py]
-    B --> C[data/race/]
-    C -->|extract| D[extract_pdfs.py]
-    C -->|load| E[load_to_postgres.py]
-    E --> F[(PostgreSQL)]
-    F -->|staging| G[dbt views]
-    G -->|marts| H[dbt tables]
-    H --> I[Streamlit Dashboard]
-```
+| Layer | Model | Rows |
+|---|---|---:|
+| staging | `stg_laps` — lap and sector times, `is_clean_lap` flag | 8,015 |
+| staging | `stg_pit_stops` — pit stops with driver changes | 184 |
+| staging | `stg_classification` — hourly classification | 210 |
+| marts | `dim_cars` — car dimension with final result and pit summary | 35 |
+| marts | `fct_stints` — stints with pace, degradation, clean laps | 215 |
+| marts | `fct_gap_evolution` — lap-by-lap gap to leader and to BMW #15 | 8,015 |
+| marts | `fct_pit_strategy` — Hypercar pit strategy comparison | 17 |
 
-### dbt Model Lineage
+### Definitions
 
-| Layer | Model | What It Does | Rows |
-|-------|-------|-------------|------|
-| **staging** | `stg_laps` | Clean lap timing, `is_clean_lap` flag (strips pit/FCY/formation laps) | 8,015 |
-| **staging** | `stg_pit_stops` | Normalized pit stops with driver change detection | 184 |
-| **staging** | `stg_classification` | Hourly classification with numeric gap parsing | 210 |
-| **marts** | `dim_cars` | Car dimension — team, class, final position, pit summary | 35 |
-| **marts** | `fct_stints` | Race stints with avg pace, degradation rate, and clean lap counts | 215 |
-| **marts** | `fct_gap_evolution` | Lap-by-lap gap to leader + gap to BMW #15 (for Alpine analysis) | 8,015 |
-| **marts** | `fct_pit_strategy` | Hypercar pit strategy comparison across all LMGT3/Hypercar entries | 17 |
+- **Gap to BMW** — difference in cumulative race time at the end of each lap (negative = Alpine ahead).
+- **Clean lap** — green flag, not an in-lap or out-lap, not lap 1.
+- **Extra-stop cost** — in-lap + out-lap minus twice the median clean lap of that stint.
+- **Stint ceiling** — longest stint any Hypercar ran, excluding opening and final stints (observed, not a published rule).
+- **Projection** — removes the measured cost of the sixth stop; everything else unchanged.
 
 ---
 
-## 🖥️ Dashboard Pages
+## Run it
 
-| Page | What You See |
-|------|-------------|
-| **Home** | Race overview KPIs, featured Alpine case study teaser |
-| **Race Overview** | Hourly leader progression, lap-time distributions, position evolution |
-| **Pit Strategy** | Side-by-side pit timeline, strategy comparison table across all Hypercars |
-| **Alpine Case Study** | 4-phase narrative, gap evolution charts, stint analysis, cause chain, what-if projection |
-| **Live Tracker** | Real-time animated track replay on Interlagos SVG spline with interactive telemetry board & physical gap interpolation |
-
-### i18n Support
-The entire dashboard supports **7 languages**: 🇬🇧 English, 🇧🇷 Português, 🇮🇹 Italiano, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇯🇵 日本語
-
----
-
-## 🚀 Quick Start
+**Just the site** (uses the committed dataset):
 
 ```bash
-# 1. Clone
-git clone https://github.com/Cavalchi/EnduroSaoPaulo.git
-cd EnduroSaoPaulo
+python -m http.server 8600 --directory site
+```
 
-# 2. Setup environment
+**Full pipeline:**
+
+```bash
 cp .env.example .env
 pip install -r requirements.txt
-
-# 3. Start PostgreSQL
-docker compose up -d
-
-# 4. Load data
-python scraping/load_to_postgres.py
-
-# 5. Run dbt models
-cd dbt
-pip install dbt-postgres
-dbt run --profiles-dir . --project-dir .
-
-# 6. Launch dashboard
-cd ../streamlit
-streamlit run app.py
+docker compose up -d                          # PostgreSQL on port 5433
+python scripts/download_race_data.py          # timing sheets → data/race/
+python scraping/load_to_postgres.py           # CSV → raw schema
+cd dbt && dbt run --profiles-dir . --project-dir . && cd ..
+python scripts/export_sqlite.py               # marts → db/endurometrics.db
+python scripts/build_site_data.py             # SQLite → site/data/race.json
 ```
 
----
-
-## 📁 Project Structure
+## Project structure
 
 ```
-EnduroSaoPaulo/
-├── data/
-│   ├── race/
-│   │   ├── 01_hour_1/          # Hourly classification + timing CSVs
-│   │   ├── ...
-│   │   └── 06_hour_6/          # Final hour data (Analysis, Pit Stops, Weather)
-│   └── championship/           # Championship standings
+├── data/                     # Raw Al Kamel timing sheets (CSV / PDF / extracted text)
 ├── db/
-│   └── init.sql                # PostgreSQL schema (raw/staging/marts)
-├── dbt/
-│   ├── models/
-│   │   ├── staging/            # stg_laps, stg_pit_stops, stg_classification
-│   │   ├── marts/              # dim_cars, fct_stints, fct_gap_evolution, fct_pit_strategy
-│   │   └── sources.yml
-│   ├── dbt_project.yml
-│   └── profiles.yml
+│   ├── init.sql              # PostgreSQL schemas
+│   └── endurometrics.db      # SQLite snapshot of the dbt models
+├── dbt/models/               # staging/ and marts/
 ├── scraping/
-│   └── load_to_postgres.py     # CSV/PDF → PostgreSQL loader
+│   └── load_to_postgres.py   # CSV → PostgreSQL loader
 ├── scripts/
-│   └── alpine_analysis.py      # Standalone analysis (gap dynamics, stint comparison)
-├── streamlit/
-│   ├── app.py                  # Landing page with KPIs and case study teaser
-│   ├── pages/
-│   │   ├── 1_📊_Race_Overview.py   # Leader progression, lap distributions
-│   │   ├── 2_⛽_Pit_Strategy.py    # Pit timeline, strategy comparison table
-│   │   ├── 3_🔍_Alpine_Case_Study.py  # 4-phase narrative, cause chain, verdict
-│   │   └── 4_⏱️_Live_Tracker.py    # High-speed circuit replay & live telemetry
-│   └── utils/
-│       ├── db.py               # Database connection + query helper
-│       ├── charts.py           # Plotly chart builders
-│       ├── components.py       # Reusable UI components (header, footer, KPIs)
-│       ├── i18n.py             # 7-language translation dictionary
-│       └── icons.py            # SVG icon definitions
+│   ├── download_race_data.py # Fetch timing sheets from Al Kamel
+│   ├── extract_pdfs.py       # PDF → text
+│   ├── export_sqlite.py      # PostgreSQL marts → SQLite
+│   ├── build_site_data.py    # SQLite → site/data/race.json (all narrative facts)
+│   └── alpine_analysis.py    # Exploratory lap-by-lap analysis
+├── site/                     # The published static site
+│   ├── index.html
+│   ├── assets/               # styles, i18n (EN/PT), charts, replay, app
+│   └── data/race.json
 ├── docker-compose.yml
-├── requirements.txt
-└── .env.example
+├── render.yaml               # Render static-site blueprint
+└── requirements.txt          # Pipeline dependencies
 ```
 
----
-
-## 📈 Key Findings
-
-1. **Alpine's raw pace was elite** — 2nd fastest theoretical lap across the entire field (1:25.718)
-2. **The "stop first" strategy worked** — For 130 laps, Alpine's rotation of fresh tires vs old rubber gave them consistent track position
-3. **BMW's pressure was the catalyst** — 22 laps of closing 0.2-0.4s/lap forced Alpine into a reactive pit window
-4. **15s of advantage evaporated to 1.2s** — Milesi attacked when he should have managed. Every extra tenth burned fuel on a wet track
-5. **The 6th pit was fuel-only (46s)** — Not a tire change (~80s). Pure splash-and-dash to survive to the flag
-6. **Wet conditions amplified everything** — 60-92% humidity meant higher fuel consumption than the team's dry-calibrated model predicted
-7. **Without the 6th pit, Alpine wins by ~14s** — The what-if projection confirms it
-
----
-
-## 👤 Author
+## Author
 
 **João Pedro Cavalchi de Carvalho** — Data Engineer & Race Strategy Analyst
-
-

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnduroMetrics — Alpine #35 at the 6H São Paulo 2026</title>
+  <meta name="description" content="How Alpine #35 led 102 laps of the 2026 6 Hours of São Paulo and finished tenth — a case study on official FIA WEC timing data.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FF6B35'/%3E%3Cpath d='M9 23V9h14M9 16h10' stroke='%230B0C10' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=3">
+</head>
+<body>
+
+<header class="nav" id="top">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="EnduroMetrics">
+      <span class="brand-mark">E</span><span class="brand-name">EnduroMetrics</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#timeline" data-i18n="nav.timeline"></a>
+      <a href="#story" data-i18n="nav.story"></a>
+      <a href="#race" data-i18n="nav.race"></a>
+      <a href="#strategy" data-i18n="nav.strategy"></a>
+      <a href="#replay" data-i18n="nav.replay"></a>
+      <a href="#method" data-i18n="nav.method"></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="pt">PT</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ─────────────── HERO ─────────────── -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="hero.eyebrow"></p>
+      <h1 data-i18n="hero.title"></h1>
+      <p class="hero-lead" data-i18n="hero.lead"></p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#story" data-i18n="hero.cta1"></a>
+        <a class="btn btn-ghost" href="#replay" data-i18n="hero.cta2"></a>
+      </div>
+      <div class="stats" id="hero-stats"></div>
+    </div>
+  </section>
+
+  <!-- ─────────────── TIMELINE ─────────────── -->
+  <section class="section" id="timeline">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker" data-i18n="tl.kicker"></p>
+        <h2 data-i18n="tl.title"></h2>
+        <p class="section-sub" data-i18n="tl.sub"></p>
+      </header>
+      <div class="card timeline-card">
+        <div id="race-timeline" class="race-timeline"></div>
+        <div class="legend" id="timeline-legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── STORY ─────────────── -->
+  <section class="section" id="story">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker" data-i18n="story.kicker"></p>
+        <h2 data-i18n="story.title"></h2>
+        <p class="section-sub" data-i18n="story.sub"></p>
+      </header>
+
+      <article class="chapter" id="ch1">
+        <div class="chapter-text">
+          <div class="chapter-meta"><span class="chapter-num">01</span><span class="chip" data-i18n="c1.laps"></span></div>
+          <h3 data-i18n="c1.title"></h3>
+          <p class="chapter-lead" data-i18n="c1.lead"></p>
+          <p data-i18n="c1.body"></p>
+        </div>
+        <figure class="card chart-card">
+          <figcaption data-i18n="c1.chart"></figcaption>
+          <div class="chart" id="chart-first-stints" style="height:420px"></div>
+        </figure>
+      </article>
+
+      <article class="chapter" id="ch2">
+        <div class="chapter-text">
+          <div class="chapter-meta"><span class="chapter-num">02</span><span class="chip" data-i18n="c2.laps"></span></div>
+          <h3 data-i18n="c2.title"></h3>
+          <p class="chapter-lead" data-i18n="c2.lead"></p>
+          <p data-i18n="c2.body"></p>
+        </div>
+        <figure class="card chart-card">
+          <figcaption data-i18n="c2.chart"></figcaption>
+          <div class="chart" id="chart-hunt" style="height:320px"></div>
+        </figure>
+      </article>
+
+      <article class="chapter" id="ch3">
+        <div class="chapter-text">
+          <div class="chapter-meta"><span class="chapter-num">03</span><span class="chip" data-i18n="c3.laps"></span></div>
+          <h3 data-i18n="c3.title"></h3>
+          <p class="chapter-lead" data-i18n="c3.lead"></p>
+          <p data-i18n="c3.body"></p>
+        </div>
+        <figure class="card chart-card">
+          <figcaption data-i18n="c3.chart"></figcaption>
+          <div class="chart" id="chart-swing" style="height:320px"></div>
+        </figure>
+      </article>
+
+      <article class="chapter chapter-wide" id="ch4">
+        <div class="chapter-text">
+          <div class="chapter-meta"><span class="chapter-num">04</span><span class="chip" data-i18n="c4.laps"></span></div>
+          <h3 data-i18n="c4.title"></h3>
+          <p class="chapter-lead" data-i18n="c4.lead"></p>
+          <p data-i18n="c4.body"></p>
+        </div>
+        <div class="card whatif">
+          <div class="whatif-head">
+            <h4 data-i18n="wi.title"></h4>
+            <p class="muted small" data-i18n="wi.desc"></p>
+          </div>
+          <div class="whatif-grid">
+            <div class="whatif-controls">
+              <label class="slider-label" for="wi-slider"><span data-i18n="wi.saved"></span> <b class="mono" id="wi-value"></b></label>
+              <input type="range" id="wi-slider" min="0" max="80" step="0.1">
+              <button type="button" class="link-btn" id="wi-reset" data-i18n="wi.reset"></button>
+              <div class="wi-result">
+                <span class="muted small" data-i18n="wi.result"></span>
+                <div class="wi-pos mono" id="wi-pos"></div>
+                <div class="wi-gap" id="wi-gap"></div>
+                <div class="wi-verdict" id="wi-verdict"></div>
+              </div>
+              <p class="muted small" data-i18n="wi.order"></p>
+              <ol class="wi-order" id="wi-order"></ol>
+            </div>
+            <figure class="whatif-chart">
+              <figcaption data-i18n="wi.chart"></figcaption>
+              <div class="chart" id="chart-whatif" style="height:340px"></div>
+            </figure>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ─────────────── EVIDENCE ─────────────── -->
+  <section class="section section-alt" id="evidence">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker" data-i18n="ev.kicker"></p>
+        <h2 data-i18n="ev.title"></h2>
+      </header>
+
+      <div class="evidence-grid">
+        <div class="card">
+          <h4><span class="ev-num">1</span><span data-i18n="ev1.title"></span></h4>
+          <p data-i18n="ev1.body"></p>
+          <figure>
+            <figcaption data-i18n="ev1.chart"></figcaption>
+            <div class="chart" id="chart-stint-hist" style="height:220px"></div>
+          </figure>
+          <div class="table-wrap"><table class="data" id="table-budget"></table></div>
+        </div>
+        <div class="card">
+          <h4><span class="ev-num">2</span><span data-i18n="ev2.title"></span></h4>
+          <p data-i18n="ev2.body"></p>
+          <div class="chart" id="chart-gap-waterfall" style="height:300px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4><span class="ev-num">3</span><span data-i18n="ev3.title"></span></h4>
+        <p data-i18n="ev3.body"></p>
+        <div class="table-wrap"><table class="data" id="table-pace"></table></div>
+      </div>
+
+      <div class="limits card">
+        <h4 data-i18n="lim.title"></h4>
+        <ul>
+          <li data-i18n="lim.1"></li><li data-i18n="lim.2"></li>
+          <li data-i18n="lim.3"></li><li data-i18n="lim.4"></li>
+        </ul>
+      </div>
+
+      <div class="verdict">
+        <p class="kicker" data-i18n="verdict.kicker"></p>
+        <h3 data-i18n="verdict.title"></h3>
+        <p data-i18n="verdict.body"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── RACE ─────────────── -->
+  <section class="section" id="race">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker" data-i18n="race.kicker"></p>
+        <h2 data-i18n="race.title"></h2>
+        <p class="section-sub" data-i18n="race.sub"></p>
+      </header>
+      <div class="race-grid">
+        <div class="card">
+          <div class="tabs" role="tablist" id="class-tabs">
+            <button type="button" role="tab" data-class="HYPERCAR" data-i18n="race.hyper"></button>
+            <button type="button" role="tab" data-class="LMGT3" data-i18n="race.gt3"></button>
+          </div>
+          <div class="table-wrap"><table class="data classification" id="table-classification"></table></div>
+        </div>
+        <aside class="card conditions">
+          <h4 data-i18n="race.wx"></h4>
+          <dl id="conditions"></dl>
+        </aside>
+      </div>
+      <figure class="card chart-card">
+        <figcaption><span data-i18n="race.bump"></span><small data-i18n="race.bump.sub"></small></figcaption>
+        <div class="chart" id="chart-bump" style="height:460px"></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ─────────────── STRATEGY ─────────────── -->
+  <section class="section section-alt" id="strategy">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker" data-i18n="st.kicker"></p>
+        <h2 data-i18n="st.title"></h2>
+        <p class="section-sub" data-i18n="st.sub"></p>
+      </header>
+      <figure class="card chart-card">
+        <div class="chart" id="chart-pit-map" style="height:560px"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><span data-i18n="st.total"></span><small data-i18n="st.total.sub"></small></figcaption>
+        <div class="chart" id="chart-pit-total" style="height:460px"></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ─────────────── REPLAY ─────────────── -->
+  <section class="section" id="replay">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker" data-i18n="rp.kicker"></p>
+        <h2 data-i18n="rp.title"></h2>
+        <p class="section-sub" data-i18n="rp.sub"></p>
+      </header>
+      <div class="scenarios" id="rp-scenarios" role="tablist"></div>
+      <div class="card replay">
+        <div class="replay-map">
+          <svg id="rp-svg" viewBox="0 0 400 260" role="img" aria-label="Interlagos circuit"></svg>
+          <p class="muted tiny rp-note" data-i18n="rp.note"></p>
+        </div>
+        <div class="replay-side">
+          <div class="rp-clock">
+            <span class="muted small" data-i18n="rp.clock"></span>
+            <span class="mono" id="rp-clock">0:00:00</span>
+          </div>
+          <div class="rp-cars" id="rp-cars"></div>
+          <div class="rp-interval">
+            <span class="muted small" data-i18n="rp.interval"></span>
+            <span class="mono" id="rp-interval">—</span>
+          </div>
+        </div>
+        <div class="replay-controls">
+          <button type="button" class="play" id="rp-play" aria-label="Play">
+            <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z"/></svg>
+            <svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          </button>
+          <div class="scrub">
+            <input type="range" id="rp-scrub" min="0" max="1000" step="1" value="0" aria-label="Scrub">
+            <div class="scrub-ticks" id="rp-ticks"></div>
+          </div>
+          <div class="speeds" role="group" aria-label="Speed" id="rp-speeds">
+            <button type="button" data-speed="5">5×</button>
+            <button type="button" data-speed="15">15×</button>
+            <button type="button" data-speed="40">40×</button>
+          </div>
+        </div>
+        <div class="replay-feed">
+          <p class="muted small" data-i18n="rp.events"></p>
+          <ol id="rp-feed"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── METHOD ─────────────── -->
+  <section class="section section-alt" id="method">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker" data-i18n="me.kicker"></p>
+        <h2 data-i18n="me.title"></h2>
+        <p class="section-sub" data-i18n="me.sub"></p>
+      </header>
+      <ol class="pipeline">
+        <li><b data-i18n="me.p1.t"></b><span data-i18n="me.p1.d"></span></li>
+        <li><b data-i18n="me.p2.t"></b><span data-i18n="me.p2.d"></span></li>
+        <li><b data-i18n="me.p3.t"></b><span data-i18n="me.p3.d"></span></li>
+        <li><b data-i18n="me.p4.t"></b><span data-i18n="me.p4.d"></span></li>
+        <li><b data-i18n="me.p5.t"></b><span data-i18n="me.p5.d"></span></li>
+        <li><b data-i18n="me.p6.t"></b><span data-i18n="me.p6.d"></span></li>
+      </ol>
+      <div class="method-grid">
+        <div class="card">
+          <h4 data-i18n="me.def"></h4>
+          <ul class="defs">
+            <li data-i18n="me.d1"></li><li data-i18n="me.d2"></li><li data-i18n="me.d3"></li>
+            <li data-i18n="me.d4"></li><li data-i18n="me.d5"></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 data-i18n="me.models"></h4>
+          <ul class="models mono">
+            <li><span>stg_laps</span><em>8,015</em></li>
+            <li><span>stg_pit_stops</span><em>184</em></li>
+            <li><span>stg_classification</span><em>210</em></li>
+            <li><span>dim_cars</span><em>35</em></li>
+            <li><span>fct_stints</span><em>215</em></li>
+            <li><span>fct_gap_evolution</span><em>8,015</em></li>
+            <li><span>fct_pit_strategy</span><em>17</em></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span><span class="brand-mark sm">E</span> EnduroMetrics</span>
+    <span class="muted" data-i18n="footer.data"></span>
+    <span class="muted"><span data-i18n="footer.by"></span> João Pedro Cavalchi de Carvalho ·
+      <a href="https://github.com/Cavalchi/EnduroSaoPaulo">GitHub</a></span>
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="assets/i18n.js?v=3"></script>
+<script src="assets/charts.js?v=3"></script>
+<script src="assets/replay.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
+</body>
+</html>

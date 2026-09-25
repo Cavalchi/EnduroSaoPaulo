@@ -1,0 +1,10 @@
+# Render blueprint: EnduroMetrics is a static site served from /site.
+services:
+  - type: web
+    name: endurosaopaulo
+    runtime: static
+    staticPublishPath: ./site
+    headers:
+      - path: /data/*
+        name: Cache-Control
+        value: public, max-age=3600

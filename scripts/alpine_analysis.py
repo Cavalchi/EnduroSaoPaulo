@@ -7,7 +7,7 @@ import csv
 import os
 from collections import defaultdict
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 ANALYSIS_CSV = os.path.join(DATA_DIR, "race", "06_hour_6", "23_Analysis_Race_Hour_6.CSV")
 
 
