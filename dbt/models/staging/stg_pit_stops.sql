@@ -1,6 +1,6 @@
 -- ============================================
 -- stg_pit_stops: Normalized pit stop records
--- Source: PDF extraction (raw.pit_stops)
+-- Source: Analysis CSV, one row per PIT_TIME lap (raw.pit_stops)
 -- ============================================
 
 with source as (

@@ -1,0 +1,3 @@
+# Only used when the whole repo folder is drag-and-dropped on Netlify:
+# serve /site as the root. A Git deploy publishes /site (netlify.toml) and never sees this file.
+/*  /site/:splat  200

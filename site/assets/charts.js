@@ -143,14 +143,15 @@
     },
 
     gapWaterfall(F, T) {
-      const s1 = F.pit_delta_1_5, s2 = F.extra_stop_pit_lane, s3 = F.on_track_delta, tot = F.final_gap;
+      // Exact split of Alpine − BMW: pace + pit cycles + FCY + lap 1/other = final gap
+      const s1 = F.gap_pace, s2 = F.gap_pits, s3 = F.gap_fcy + F.gap_rest, tot = F.final_gap;
       const fmt = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}s`;
       return waterfall("chart-gap-waterfall", [
-        { label: T("ev2.stops"), from: 0, to: s1, color: C.good, text: fmt(s1) },
+        { label: T("ev2.stops"), from: 0, to: s1, color: C.bad, text: fmt(s1) },
         { label: T("ev2.extra"), from: s1, to: s1 + s2, color: C.bad, text: fmt(s2) },
-        { label: T("ev2.track"), from: s1 + s2, to: s1 + s2 + s3, color: C.bad, text: fmt(s3) },
+        { label: T("ev2.track"), from: s1 + s2, to: s1 + s2 + s3, color: C.good, text: fmt(s3) },
         { label: T("ev2.total"), from: 0, to: tot, color: C.alpine, text: fmt(tot) },
-      ], "s", -10, 70);
+      ], "s", 0, 90);
     },
 
     stintHist(F, T) {

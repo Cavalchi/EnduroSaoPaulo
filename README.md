@@ -4,7 +4,7 @@
 
 **How Alpine #35 led 102 laps and finished tenth — a case study on official FIA WEC timing data**
 
-[![Live site](https://img.shields.io/badge/Live-endurosaopaulo.onrender.com-FF6B35?style=for-the-badge)](https://endurosaopaulo.onrender.com)
+[![Live site](https://img.shields.io/badge/Live-wecsp.netlify.app-FF6B35?style=for-the-badge)](https://wecsp.netlify.app)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](#architecture)
 [![dbt](https://img.shields.io/badge/dbt-FF694B?style=for-the-badge&logo=dbt&logoColor=white)](#architecture)
 [![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](#architecture)
@@ -26,7 +26,7 @@ Alpine #35 (Habsburg / Félix da Costa / Milesi) led more laps than any other ca
 | **1 · The offset** | 1–130 | Alpine made its first stop on **lap 27**; the rest of the Hypercar field ran ~43 laps. Alpine was now 16 laps out of sync: it led for ~25 laps after every BMW stop. That rhythm produced the 102 laps led. |
 | **2 · The hunt** | 130–153 | 16 laps deeper into his stint, Félix da Costa saw BMW cut the lead from 4.73s to 0.40s in 22 laps. |
 | **3 · False hope** | 154–210 | Milesi rebuilt a 14.8s lead and was 1.6s *faster* than BMW on the clean laps that followed. The lead fell to 1.2s in the pit lane: Alpine's 5th stop took 82.7s, BMW's 68.9s. |
-| **4 · The extra stop** | 211–242 | A 46.2s stop on lap 213 — Alpine's 6th, one more than BMW. It cost 50.5s (in-lap + out-lap). Final gap: +57.0s, P10. |
+| **4 · The extra stop** | 211–242 | A 46.2s stop on lap 213 — Alpine's 6th, one more than BMW. Gross cost 50.5s (in-lap + out-lap), of which ~41s is the fixed cost of a stop; the rest is energy any strategy needs. Final gap: +57.0s, P10. |
 
 ### Why the sixth stop was unavoidable
 
@@ -34,16 +34,23 @@ After the opening stint, **no Hypercar ran more than 43 laps on one stop** (8 of
 
 ### Where the 57.0s went
 
-| | Seconds |
-|---|---:|
-| Pit lane, stops 1–5 (Alpine vs BMW) | −5.4 |
-| Pit lane, 6th stop | +46.2 |
-| On track, six hours (incl. in/out laps) | +16.2 |
-| **Final gap** | **+57.0** |
+Exact lap-by-lap split of Alpine − BMW (the pipeline asserts it closes on the official gap):
+
+| | Laps | Seconds |
+|---|---:|---:|
+| Pace — laps where both cars were clean (+0.18 s/lap; Habsburg alone +40.9) | 218 | +39.7 |
+| Pit cycles — in-laps and out-laps, six stops vs five | 22 | +39.2 |
+| Full Course Yellow (lap 46) | 1 | −22.1 |
+| Lap 1 | 1 | +0.2 |
+| **Final gap** | 242 | **+57.0** |
 
 ### Verdict
 
-Alpine didn't lose because a driver pushed too hard, and the track was dry all race (0 of 311 weather readings recorded rain). The early first stop made a sixth stop unavoidable. Without it Alpine would have finished ≈6.5s behind BMW — **P3 (by 0.2s over Cadillac #12), not the win**. The offset bought 102 laps in the lead and cost a podium.
+The track was dry all race (0 of 311 weather readings recorded rain). The lap-27 stop — an energy-only stop by its pit-lane time (53.6s vs a 77.5s median tyre stop) — made a sixth stop unavoidable. A stop's fixed cost, fitted on 13 energy-only Hypercar stops, is **41.3s** (leave-one-out range 35.3–44.2s). Without it Alpine finishes ≈15.7s behind BMW (+12.8 to +21.7s): **P5, not a podium** (that needed 50.3s). The other half of the deficit was pace, concentrated in Habsburg's opening double stint, and a lucky FCY hid 22s of it. The offset bought 102 laps in the lead; it never cost a podium, because there wasn't one.
+
+A full engineering debrief (PT) is on the site: [`site/relatorio.html`](site/relatorio.html).
+
+> **Erratum (Dec 2026).** Earlier versions said "P3 without the extra stop": that charged the stop's gross 50.5s, including energy any strategy must put in the car. Also fixed: the pit-stop PDF parser dropped stops at page breaks (#36, #33, #34, #23 — 184 → 188 stops); stops now come from the official lap CSV and match the official classification for all 35 cars.
 
 **What the timing data can't tell us:** why Alpine stopped on lap 27 (strategy, damage or tyres look the same in the feed), real fuel/energy use, which stops changed tyres, and how the final 19 + 29 lap split was chosen.
 
@@ -63,14 +70,14 @@ Al Kamel Systems → Python ETL → PostgreSQL → dbt → SQLite snapshot → J
 | Warehouse | PostgreSQL 16 (Docker) | Raw schema |
 | Modeling | dbt-postgres | Staging views → analytical marts |
 | Export | SQLite + one JSON file | Snapshot the marts; compute every number the story quotes |
-| Site | HTML / CSS / JS, ECharts | Static, bilingual, no server — hosted on Render |
+| Site | HTML / CSS / JS, ECharts | Static, bilingual, no server — hosted on Netlify (`netlify.toml` publishes `site/`) |
 
 ### dbt models
 
 | Layer | Model | Rows |
 |---|---|---:|
 | staging | `stg_laps` — lap and sector times, `is_clean_lap` flag | 8,015 |
-| staging | `stg_pit_stops` — pit stops with driver changes | 184 |
+| staging | `stg_pit_stops` — pit stops with driver changes (from the lap CSV) | 188 |
 | staging | `stg_classification` — hourly classification | 210 |
 | marts | `dim_cars` — car dimension with final result and pit summary | 35 |
 | marts | `fct_stints` — stints with pace, degradation, clean laps | 215 |
@@ -81,9 +88,9 @@ Al Kamel Systems → Python ETL → PostgreSQL → dbt → SQLite snapshot → J
 
 - **Gap to BMW** — difference in cumulative race time at the end of each lap (negative = Alpine ahead).
 - **Clean lap** — green flag, not an in-lap or out-lap, not lap 1.
-- **Extra-stop cost** — in-lap + out-lap minus twice the median clean lap of that stint.
+- **Stop cost** — in-lap + out-lap minus twice the local median clean lap (±8 laps). Fitted on energy-only stops as fixed + k × laps refilled; the fixed part is the cost of one more stop.
 - **Stint ceiling** — longest stint any Hypercar ran, excluding opening and final stints (observed, not a published rule).
-- **Projection** — removes the measured cost of the sixth stop; everything else unchanged.
+- **Projection** — removes the fixed cost of the sixth stop (not the energy refilled); everything else unchanged. Range = leave-one-out.
 
 ---
 
@@ -126,9 +133,11 @@ python scripts/build_site_data.py             # SQLite → site/data/race.json
 │   └── alpine_analysis.py    # Exploratory lap-by-lap analysis
 ├── site/                     # The published static site
 │   ├── index.html
+│   ├── relatorio.html        # Engineering debrief (PT)
 │   ├── assets/               # styles, i18n (EN/PT), charts, replay, app
 │   └── data/race.json
 ├── docker-compose.yml
+├── netlify.toml              # Netlify: publish site/ (no build step)
 ├── render.yaml               # Render static-site blueprint
 └── requirements.txt          # Pipeline dependencies
 ```

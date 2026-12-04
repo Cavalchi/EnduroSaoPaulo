@@ -1,0 +1,9 @@
+# Netlify (Git deploy): the static site lives in /site, there is no build step.
+[build]
+  publish = "site"
+  command = ""
+
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"

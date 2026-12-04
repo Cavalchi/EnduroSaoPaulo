@@ -15,6 +15,7 @@ import os
 import re
 import sqlite3
 
+import numpy as np
 import pandas as pd
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -81,6 +82,59 @@ def positions_by_lap(laps: pd.DataFrame) -> pd.DataFrame:
     return laps
 
 
+def stop_losses(laps: pd.DataFrame, stints: pd.DataFrame, pits: pd.DataFrame, cars: set) -> pd.DataFrame:
+    """Time lost by every stop: in-lap + out-lap minus twice the local clean pace (±8 laps)."""
+    rows = []
+    for car in cars:
+        L = laps[laps["car_number"] == car].set_index("lap_number")
+        S = stints[stints["car_number"] == car].sort_values("stint_number")["total_laps"].astype(int).tolist()
+        P = pits[pits["car_number"] == car].sort_values("stop_number").reset_index(drop=True)
+        for i, (lin, p) in enumerate(zip(L.index[L["is_pit_in"]], P.itertuples())):
+            if lin + 1 not in L.index or i >= len(S):
+                continue
+            win = L.loc[lin - 8:lin + 9]
+            ref = win[win["is_clean_lap"]]["lap_time_s"].median()
+            rows.append({"car": car, "stop": i + 1, "lap": int(lin), "pit": p.pit_duration_s,
+                         "loss": L.loc[lin, "lap_time_s"] + L.loc[lin + 1, "lap_time_s"] - 2 * ref,
+                         "refill": S[i], "change": bool(p.is_driver_change),
+                         "green": set(L.loc[lin - 1:lin + 1, "flag"]) <= {"GF"}})
+    return pd.DataFrame(rows)
+
+
+def stop_cost_model(sl: pd.DataFrame) -> tuple[float, float, int, float, float]:
+    """Fit loss = fixed + k * laps_refilled on energy-only stops (green, no driver change,
+    40-75s in the pit lane: longer = tyres too, shorter = drive-through). The fixed part is
+    what one more stop costs when the total energy put in the car stays the same."""
+    e = sl[sl["green"] & ~sl["change"] & sl["pit"].between(40, 75)
+           & (sl["loss"] - sl["pit"]).between(0, 15)]  # drop stops whose laps don't match the pit record
+    k, fixed = np.polyfit(e["refill"], e["loss"], 1)
+    loo = [np.polyfit(e.drop(i)["refill"], e.drop(i)["loss"], 1)[1] for i in e.index]  # leave-one-out range
+    return float(fixed), float(k), len(e), float(min(loo)), float(max(loo))
+
+
+def gap_decomposition(a: pd.DataFrame, b: pd.DataFrame) -> dict:
+    """Split Alpine − BMW elapsed time lap by lap into exclusive buckets. Exact: sums to the final gap."""
+    j = pd.DataFrame({"d": a["lap_time_s"] - b["lap_time_s"],
+                      "pit": a["is_pit_in"] | a["is_pit_out"] | b["is_pit_in"] | b["is_pit_out"],
+                      "flag": ~a["flag"].isin(["GF", "FF"]) | ~b["flag"].isin(["GF", "FF"]),  # FF = chequered flag
+                      "clean": a["is_clean_lap"] & b["is_clean_lap"], "drv": a["driver_name"]})
+    pit = j["pit"]
+    lap1 = ~pit & (j.index == 1)
+    fcy = ~pit & ~lap1 & j["flag"]
+    clean = ~pit & ~lap1 & ~fcy & j["clean"]
+    other = ~(pit | lap1 | fcy | clean)
+    by_driver = j[clean].groupby("drv")["d"].agg(["count", "mean", "sum"])
+    return {
+        "pace": float(j.loc[clean, "d"].sum()), "pace_laps": int(clean.sum()),
+        "pace_per_lap": float(j.loc[clean, "d"].mean()),
+        "pits": float(j.loc[pit, "d"].sum()), "fcy": float(j.loc[fcy, "d"].sum()),
+        "fcy_laps": j.index[fcy].astype(int).tolist(),
+        "rest": float(j.loc[lap1 | other, "d"].sum()),
+        "drivers": [{"driver": drv, "laps": int(x["count"]), "per_lap": r(x["mean"]), "total": r(x["sum"], 1)}
+                    for drv, x in by_driver.iterrows()],
+    }
+
+
 def build_facts(d: dict) -> dict:
     laps, cars, stints, pits, gap = d["laps"], d["cars"], d["stints"], d["pits"], d["gap"]
     hyper = set(cars[cars["class"] == "HYPERCAR"]["car_number"])
@@ -114,7 +168,15 @@ def build_facts(d: dict) -> dict:
 
     alpine_row = cars[cars["car_number"] == ALPINE].iloc[0]
     final_gap = alpine_row["gap_s"]
-    projected_gap = final_gap - extra_cost
+
+    # The gross cost above includes refilling 19 laps of energy, which a five-stop race needs
+    # too. The counterfactual removes only the fixed cost of a stop, fitted on the whole field.
+    sl = stop_losses(laps, stints, pits, hyper)
+    stop_fixed, refill_rate, n_fit, fixed_lo, fixed_hi = stop_cost_model(sl)
+    projected_gap = final_gap - stop_fixed
+    dec = gap_decomposition(a_laps, b_laps)
+    assert abs(dec["pace"] + dec["pits"] + dec["fcy"] + dec["rest"] - final_gap) < 0.01, "gap decomposition must close"
+    tyre_stops = sl[sl["green"] & ~sl["change"] & sl["pit"].between(74, 84)]["pit"]
     rivals = cars[(cars["car_number"] != ALPINE) & cars["gap_s"].notna()]
     projected_pos = 1 + int((rivals["gap_s"] < projected_gap).sum())
 
@@ -162,8 +224,21 @@ def build_facts(d: dict) -> dict:
         "bmw_last_stint": RACE_LAPS - b_stop_laps[4],
         "extra_stop_pit_lane": r(a_pits[5], 1),
         "extra_stop_cost": r(extra_cost, 1),
+        "extra_stop_fixed": r(stop_fixed, 1),
+        "extra_stop_energy": r(extra_cost - stop_fixed, 1),
+        "refill_rate": r(refill_rate, 2), "stop_model_n": n_fit,
+        "extra_stop_fixed_lo": r(fixed_lo, 1), "extra_stop_fixed_hi": r(fixed_hi, 1),
+        "projected_gap_lo": r(final_gap - fixed_hi, 1), "projected_gap_hi": r(final_gap - fixed_lo, 1),
+        "p4_needs": r(final_gap - rivals["gap_s"].sort_values().iloc[3], 1),
         "projected_gap": r(projected_gap, 1),
         "projected_position": projected_pos,
+        "podium_needs": r(final_gap - rivals["gap_s"].sort_values().iloc[2], 1),
+        "gap_pace": r(dec["pace"], 1), "gap_pace_laps": dec["pace_laps"], "gap_pace_per_lap": r(dec["pace_per_lap"], 2),
+        "gap_pits": r(dec["pits"], 1), "gap_fcy": r(dec["fcy"], 1), "fcy_laps": dec["fcy_laps"],
+        "gap_rest": r(dec["rest"], 1),
+        "pace_by_driver": dec["drivers"],
+        "stop1_pit": r(a_pits[0], 1), "tyre_stop_median": r(tyre_stops.median(), 1),
+        "stint2_deg": r(a_st.iloc[1]["degradation_s"], 1),
         "gap_at_130": r(gap.loc[130, "gap_to_bmw15_s"], 2),
         "gap_at_148": r(gap.loc[148, "gap_to_bmw15_s"], 2),
         "gap_at_152": r(gap.loc[152, "gap_to_bmw15_s"], 2),
@@ -250,7 +325,7 @@ def main():
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     print(f"Wrote {OUT_PATH} ({os.path.getsize(OUT_PATH) / 1024:.0f} KB)")
-    for k in ("laps_led", "final_gap", "extra_stop_cost", "projected_gap", "projected_position", "max_stint"):
+    for k in ("laps_led", "final_gap", "extra_stop_cost", "extra_stop_fixed", "refill_rate", "stop_model_n", "projected_gap", "projected_position", "podium_needs", "gap_pace", "gap_pits", "gap_fcy", "gap_rest", "pace_by_driver", "stop1_pit", "tyre_stop_median", "stint2_deg"):
         print(f"  {k:20s} {data['facts'][k]}")
 
 

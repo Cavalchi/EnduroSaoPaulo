@@ -136,7 +136,7 @@
   let saved = null;
   function renderWhatIf() {
     const F = D.facts;
-    if (saved == null) saved = F.extra_stop_cost;
+    if (saved == null) saved = F.extra_stop_fixed;
     const slider = document.getElementById("wi-slider");
     slider.value = saved;
     const projected = F.final_gap - saved;
@@ -206,7 +206,7 @@
       Replay.render(T);
     }));
     document.getElementById("wi-slider").addEventListener("input", (e) => { saved = Number(e.target.value); renderWhatIf(); });
-    document.getElementById("wi-reset").addEventListener("click", () => { saved = D.facts.extra_stop_cost; renderWhatIf(); });
+    document.getElementById("wi-reset").addEventListener("click", () => { saved = D.facts.extra_stop_fixed; renderWhatIf(); });
     document.querySelectorAll("#class-tabs button").forEach((b) => b.addEventListener("click", () => { raceClass = b.dataset.class; renderClassification(); }));
     let w = window.innerWidth;
     window.addEventListener("resize", () => {
