@@ -51,3 +51,6 @@ scratch/
 # Documentação interna (Ignorar markdowns locais, exceto README)
 *.md
 !README.md
+
+# Hallmark lint records and screenshots
+.hallmark/

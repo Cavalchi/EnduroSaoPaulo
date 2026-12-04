@@ -1,0 +1,175 @@
+/* Hallmark · shape: Stat-Led opening into a results sheet · genre: editorial · theme: Sport (deal 1/3, seed post-race-performance-engineering-report-470e·86c453d3·2026-12-04·r0) · redesign: full
+ * hero: Banner · nav: the site's shared header (edge-aligned: mark, back link, language, theme) · footer: colophon · imagery: none, the race data drawn as charts and tables · signature: the 57 seconds split into bars, drawn to scale
+ * axes: light/display-condensed/ink-only · posture: restrained · accent: none, ink only; colour is reserved for the cars (Alpine racing blue, BMW M blue) and the pit marks in yellow · contrast: pass · fold: pass · job: read the verdict · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: E, the waterfall and the stint strip are hand-built; both were checked at 375 and 1440 */
+/* Hallmark · numbers in Albert Sans tabular, not JetBrains Mono · its dotted zero read as an 8 at strip size (40 looked like 48), and a figures report cannot misread a lap count */
+/* Hallmark · dismissed 23 · the two yellow blocks in the stint strip are 46 of 242 laps on a 48px row, well under 5% of the screen; they mark the early stop and the short stint it forced */
+/* Hallmark · dismissed F25 · the eleven-car results sheet (8 columns) and the driver table scroll sideways on a phone with the naming columns pinned by sticky cells */
+/* Hallmark · dismissed 58 · a redesign of an engineering report; the owner asked for shorter, plainer words, cut from 1,953 to 1,259 visible words (tables included), and every fact kept */
+@import url("./tokens.css?v=11");
+@import url("./base.css?v=11");
+
+/* chrome */
+b, strong { font-weight: 500; color: var(--color-ink); }
+.text-link { text-decoration: underline; text-decoration-color: var(--color-rule); transition: text-decoration-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.text-link:hover { text-decoration-color: var(--color-accent-deep); }
+.text-link:active { color: var(--color-ink-2); }
+
+/* hero */
+.hero { padding-block: var(--space-3xl) var(--space-2xl); }
+.hero h1 { text-transform: uppercase; line-height: 1.02; max-width: 22ch; }
+.hero .lead { margin-top: var(--space-lg); color: var(--color-ink-2); }
+.byline { margin-top: var(--space-md); max-width: 72ch; font-size: var(--text-sm); color: var(--color-muted); }
+.actions { margin-top: var(--space-xl); }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: var(--space-sm) var(--space-lg); border: var(--rule-bar) solid transparent; border-radius: var(--radius-card); font: var(--display-weight) var(--text-md)/1.25 var(--font-display); text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.btn--primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn--primary:hover { background: var(--color-accent-deep); color: var(--color-on-deep); }
+.btn--primary:active { transform: translateY(1px); }
+
+/* figures: the race in four numbers */
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-2xl); border-top: var(--rule-bar) solid var(--color-rule-2); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.figures > div { padding: var(--space-lg) var(--space-lg) var(--space-lg); border-left: var(--rule-hair) solid var(--color-rule); }
+.figures > div:first-child { border-left: 0; padding-left: 0; }
+.figures > div.hot { background: var(--color-accent); color: var(--color-accent-ink); padding-left: var(--space-lg); }
+.figures dt { order: 2; font-size: var(--text-sm); color: var(--color-muted); max-width: 22ch; }
+.figures .hot dt { color: var(--color-accent-ink); }
+.figures dd { margin: 0; font: var(--display-weight) var(--text-display)/0.95 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-display); }
+.figures > div { display: flex; flex-direction: column; gap: var(--space-xs); }
+
+/* sections */
+.section { padding-block: var(--section-gap-s); }
+.section--tight { padding-top: var(--space-3xl); }
+.head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: end; margin-bottom: var(--space-2xl); }
+.head h2 { text-transform: uppercase; }
+.head .lead { color: var(--color-ink-2); }
+.bar-rule { border-top: var(--rule-bar) solid var(--color-rule-2); }
+
+/* the 57 seconds */
+.wf { margin: 0; }
+.wf-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(0, 1.4fr); column-gap: var(--space-lg); }
+.wf-row { display: contents; }
+.wf-row > * { padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.wf-label { font-weight: 500; }
+.wf-label small { display: block; font-weight: 400; font-size: var(--text-sm); color: var(--color-muted); }
+.wf-track { position: relative; align-self: stretch; background-image: linear-gradient(to right, var(--color-rule) 1px, transparent 1px); background-size: 25% 100%; background-repeat: repeat-x; }
+.wf-bar { position: absolute; top: calc(50% - var(--space-sm)); height: 24px; left: calc(var(--from) / 80 * 100%); width: max(2px, calc((var(--to) - var(--from)) / 80 * 100%)); background: var(--color-alpine); border-radius: 0 2px 2px 0; }
+.wf-bar.gain { background: var(--color-paper); outline: var(--rule-bar) solid var(--color-ink); outline-offset: -2px; border-radius: 2px 0 0 2px; }
+.wf-row.total > * { border-top: var(--rule-bar) solid var(--color-rule-2); }
+.wf-row.total .wf-bar { background: var(--color-ink); }
+.wf-row.total .wf-label { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-title); text-transform: uppercase; }
+.wf-val { font: 500 var(--text-lg)/1.2 var(--font-body); font-variant-numeric: tabular-nums; text-align: right; }
+.wf-axis { grid-column: 2; display: flex; justify-content: space-between; padding-top: var(--space-xs); font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.wf figcaption { margin-top: var(--space-xl); font-size: var(--text-lead); max-width: 52ch; }
+
+/* the stint strip */
+.strip-wrap { background: var(--color-paper-2); border-top: var(--rule-bar) solid var(--color-rule-2); padding: var(--space-xl); }
+.strip-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 10fr); gap: var(--space-lg); align-items: center; }
+.strip-row + .strip-row { margin-top: var(--space-md); }
+.strip-car { font: var(--display-weight) var(--text-title)/1 var(--font-display); text-transform: uppercase; }
+.strip { display: flex; gap: var(--space-2xs); }
+.strip span { display: flex; align-items: center; justify-content: center; min-width: 0; height: 48px; border-radius: 2px; font: 500 var(--text-sm)/1 var(--font-body); font-variant-numeric: tabular-nums; }
+.strip--a span { background: var(--color-alpine); color: var(--color-on-alpine); }
+.strip--b span { background: var(--color-bmw); color: var(--color-on-bmw); }
+.strip--a span.mark { background: var(--color-mark); color: var(--color-on-mark); }
+.strip-scale { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 10fr); gap: var(--space-lg); margin-top: var(--space-sm); font-size: var(--text-xs); color: var(--color-muted); }
+.strip-scale div { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.strip-note { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: var(--space-2xl) 0 0; }
+.facts > div { border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-md); display: flex; flex-direction: column; gap: var(--space-xs); }
+.facts dt { font: var(--display-weight) var(--text-display-s)/1 var(--font-display); font-variant-numeric: tabular-nums; order: 1; }
+.facts dd { margin: 0; order: 2; color: var(--color-ink-2); max-width: 36ch; }
+
+/* tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+caption { caption-side: bottom; text-align: left; padding-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); max-width: 70ch; }
+thead th { border-bottom: var(--rule-bar) solid var(--color-rule-2); }
+tbody tr:last-child td { border-bottom: var(--rule-bar) solid var(--color-rule-2); }
+th { padding: var(--space-sm) var(--space-md) var(--space-sm) 0; text-align: left; font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); white-space: nowrap; }
+td { padding: var(--space-md) var(--space-md) var(--space-md) 0; border-top: var(--rule-hair) solid var(--color-rule); vertical-align: baseline; }
+td.n, th.n { text-align: right; }
+td.n { font: 500 var(--text-md)/1.4 var(--font-body); }
+tr.lift td { background: var(--color-paper-3); font-weight: 500; }
+td .pos { display: inline-block; min-width: 3.2em; padding: var(--space-3xs) var(--space-xs); border-radius: 2px; text-align: center; font: var(--display-weight) var(--text-lg)/1.1 var(--font-display); }
+td .pos.hot { background: var(--color-accent); color: var(--color-accent-ink); }
+.sheet td:first-child { font: var(--display-weight) var(--text-lg)/1 var(--font-display); width: 3em; }
+
+/* the ink band */
+.band { background: var(--color-band); color: var(--color-band-text); padding-block: var(--section-gap-s); }
+.band .statement { font: var(--display-weight) var(--text-display-s)/1.04 var(--font-display); text-transform: uppercase; max-width: 22ch; text-wrap: balance; }
+.band .sub { margin-top: var(--space-lg); color: var(--color-band-muted); max-width: 60ch; }
+.drivers { margin-top: var(--space-2xl); }
+.drivers th { color: var(--color-band-muted); }
+.drivers thead th { border-bottom-color: var(--color-band-muted); }
+.drivers td { border-top-color: var(--color-band-rule); }
+.drivers tbody tr:last-child td { border-bottom-color: var(--color-band-muted); }
+.drivers td.good { color: var(--color-band-text); font-weight: 500; }
+.drivers caption { color: var(--color-band-muted); }
+.band-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xl); margin-top: var(--space-2xl); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-band-rule); }
+.band-notes p { color: var(--color-band-muted); max-width: 60ch; }
+.band-notes b { color: var(--color-band-text); }
+
+/* pit notes as rows under the sheet */
+.pit-rows { margin: var(--space-2xl) 0 0; }
+.pit-rows > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); padding-block: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
+.pit-rows > div:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.pit-rows dt { font: var(--display-weight) var(--text-title)/1.1 var(--font-display); text-transform: uppercase; }
+.pit-rows dd { margin: 0; color: var(--color-ink-2); max-width: 60ch; }
+
+/* verdict */
+.verdict .statement { font: var(--display-weight) var(--text-display)/1.02 var(--font-display); text-transform: uppercase; max-width: 18ch; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+.verdict-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); margin-top: var(--space-2xl); }
+.verdict-body p + p { margin-top: var(--space-md); }
+.verdict-body h3 { text-transform: uppercase; margin-bottom: var(--space-md); }
+.todo { margin: 0; padding: 0; list-style: none; counter-reset: rec; }
+.todo li { counter-increment: rec; display: grid; grid-template-columns: 2.5em minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.todo li::before { content: counter(rec); font: var(--display-weight) var(--text-2xl)/1 var(--font-display); }
+.todo b { display: block; }
+
+/* notes */
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xl); }
+.notes h3 { text-transform: uppercase; margin-bottom: var(--space-md); }
+.notes ul { margin: 0; padding-left: var(--space-lg); }
+.notes li { margin-bottom: var(--space-sm); color: var(--color-ink-2); max-width: 60ch; }
+
+/* footer */
+.colophon { border-top: var(--rule-bar) solid var(--color-rule-2); padding-block: var(--space-xl) var(--space-2xl); font-size: var(--text-sm); color: var(--color-muted); }
+.colophon p { max-width: 72ch; }
+.colophon p + p { margin-top: var(--space-xs); }
+
+@media (max-width: 60rem) {
+  .head, .verdict-body, .notes { grid-template-columns: minmax(0, 1fr); }
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figures > div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .figures > div:nth-child(n+3) { border-top: var(--rule-hair) solid var(--color-rule); }
+  .facts, .band-notes, .pit-rows > div { grid-template-columns: minmax(0, 1fr); }
+  .pit-rows > div { gap: var(--space-xs); }
+  .drivers { min-width: 34rem; }
+  .drivers td:first-child, .drivers th:first-child { position: sticky; left: 0; z-index: var(--z-raised); background: var(--color-band); box-shadow: 1px 0 0 var(--color-band-rule); }
+  .wf-grid { display: block; }
+  .wf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); padding-block: var(--space-md); }
+  .wf-row.total { border-top: var(--rule-bar) solid var(--color-rule-2); }
+  .wf-row > *, .wf-row.total > * { border-top: 0; padding-block: 0; }
+  .wf-track { grid-column: 1 / -1; grid-row: 2; min-height: 32px; margin-top: var(--space-sm); }
+  .wf-axis { padding-top: var(--space-xs); }
+  .strip-wrap { padding: var(--space-md); }
+  .strip-row, .strip-scale { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+  .strip span { font-size: var(--text-xs); }
+  th { white-space: normal; padding-right: var(--space-xs); }
+  td { padding-right: var(--space-xs); }
+  td.n { font-size: var(--text-sm); }
+  td .pos { min-width: 2.6em; }
+  /* the results sheet scrolls sideways on a phone; position and car stay pinned */
+  .sheet td:nth-child(-n+2), .sheet th:nth-child(-n+2) { position: sticky; z-index: var(--z-raised); background: var(--color-paper); }
+  .sheet td:first-child, .sheet th:first-child { left: 0; }
+  .sheet td:nth-child(2), .sheet th:nth-child(2) { left: 2.75em; min-width: 9em; box-shadow: 1px 0 0 var(--color-rule); }
+  .sheet tr.lift td:nth-child(-n+2) { background: var(--color-paper-3); }
+  .sheet td:first-child { width: 2.75em; min-width: 2.75em; }
+}
+@media print {
+  .actions { display: none; }
+  .band { background: var(--color-paper); color: var(--color-ink); }
+  .band .sub, .band-notes p, .drivers th, .drivers caption { color: var(--color-ink-2); }
+  .band-notes b { color: var(--color-ink); }
+}

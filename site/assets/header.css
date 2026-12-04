@@ -1,0 +1,81 @@
+/* Site header, shared by the case study and the report so the language and theme
+   controls sit in exactly the same spot on every page. Theme: data-theme on <html>. */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+@media print { :root, :root[data-theme] { color-scheme: light; } .site-header { display: none; } }
+
+:root {
+  --hd-bg: light-dark(#F5F2EC, #0B0C10);
+  --hd-text: light-dark(#121A2E, #ECEEF2);
+  --hd-muted: light-dark(#4A5263, #A3A9B5);
+  --hd-line: light-dark(rgba(18, 26, 46, 0.12), rgba(255, 255, 255, 0.08));
+  --hd-hover: light-dark(rgba(18, 26, 46, 0.06), rgba(255, 255, 255, 0.07));
+  --hd-on: light-dark(#121A2E, #ECEEF2);
+  --hd-on-text: light-dark(#F5F2EC, #0B0C10);
+  --hd-focus: light-dark(#1E4FD8, #5EB8FF);
+  --hd-font: "Albert Sans", "Inter", system-ui, sans-serif;
+  --hd-brand-font: "Saira Condensed", "Inter", system-ui, sans-serif;
+  --hd-h: 60px;
+  --hd-mask: #000; /* mask alpha only, not a visible colour */
+}
+html { scroll-padding-top: calc(var(--hd-h) + 12px); }
+
+.site-header {
+  position: sticky; top: 0; z-index: 300;
+  background: color-mix(in srgb, var(--hd-bg) 90%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hd-line);
+  color: var(--hd-text); font-family: var(--hd-font);
+}
+.site-header__in { display: flex; align-items: center; gap: var(--space-lg, 24px); height: var(--hd-h); padding-inline: var(--space-lg, 24px); }
+
+.brandmark { display: inline-flex; align-items: center; gap: var(--space-xs, 8px); flex-shrink: 0; color: var(--hd-text); text-decoration: none; }
+.brandmark svg { width: 26px; height: 26px; flex-shrink: 0; }
+.brandmark .mk-bg { fill: var(--hd-text); }
+.brandmark .mk-bars { fill: var(--hd-bg); }
+.brandmark span { font: 800 1.25rem/1 var(--hd-brand-font); text-transform: uppercase; letter-spacing: -0.01em; }
+
+.hd-links { display: flex; gap: var(--space-3xs, 2px); margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.hd-links::-webkit-scrollbar { display: none; }
+.hd-links a {
+  padding: var(--space-xs, 8px) var(--space-sm, 12px); border-radius: 6px; white-space: nowrap; text-decoration: none;
+  color: var(--hd-muted); font: 500 0.875rem/1.2 var(--hd-font);
+  transition: color 0.15s, background-color 0.15s;
+}
+.hd-links a:hover, .hd-links a.active { color: var(--hd-text); background: var(--hd-hover); }
+
+.hd-controls { display: flex; align-items: center; gap: var(--space-xs, 8px); flex-shrink: 0; }
+.lang { display: flex; height: 34px; border: 1px solid var(--hd-line); border-radius: 6px; overflow: hidden; }
+.lang button, .lang a {
+  display: grid; place-items: center; width: 40px; padding: 0; border: 0; background: none;
+  color: var(--hd-muted); font: 600 0.75rem/1 var(--hd-font); text-decoration: none; cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+.lang button:hover, .lang a:hover { color: var(--hd-text); background: var(--hd-hover); }
+.lang .active, .lang [aria-current] { background: var(--hd-on); color: var(--hd-on-text); }
+.lang .active:hover, .lang [aria-current]:hover { background: var(--hd-on); color: var(--hd-on-text); }
+
+.theme-btn {
+  display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+  border: 1px solid var(--hd-line); border-radius: 6px; background: none; color: var(--hd-text); cursor: pointer;
+  transition: background-color 0.15s;
+}
+.theme-btn:hover { background: var(--hd-hover); }
+.theme-btn:active { transform: scale(0.96); }
+.theme-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.theme-btn[hidden] { display: none; }
+.theme-btn svg { width: 18px; height: 18px; }
+:root[data-theme="dark"] .theme-btn .i-moon, :root:not([data-theme="dark"]) .theme-btn .i-sun { display: none; }
+
+.site-header a:focus-visible, .site-header button:focus-visible { outline: 2px solid var(--hd-focus); outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .site-header__in { gap: var(--space-sm, 12px); padding-inline: var(--space-md, 16px); }
+  .brandmark span { display: none; }
+  .hd-links { -webkit-mask-image: linear-gradient(90deg, var(--hd-mask) 85%, transparent); mask-image: linear-gradient(90deg, var(--hd-mask) 85%, transparent); }
+  .hd-links a { padding: var(--space-xs, 8px); font-size: 0.84rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd-links a, .lang button, .lang a, .theme-btn { transition: none; }
+}

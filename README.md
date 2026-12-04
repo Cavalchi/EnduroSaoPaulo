@@ -48,7 +48,7 @@ Exact lap-by-lap split of Alpine − BMW (the pipeline asserts it closes on the 
 
 The track was dry all race (0 of 311 weather readings recorded rain). The lap-27 stop — an energy-only stop by its pit-lane time (53.6s vs a 77.5s median tyre stop) — made a sixth stop unavoidable. A stop's fixed cost, fitted on 13 energy-only Hypercar stops, is **41.3s** (leave-one-out range 35.3–44.2s). Without it Alpine finishes ≈15.7s behind BMW (+12.8 to +21.7s): **P5, not a podium** (that needed 50.3s). The other half of the deficit was pace, concentrated in Habsburg's opening double stint, and a lucky FCY hid 22s of it. The offset bought 102 laps in the lead; it never cost a podium, because there wasn't one.
 
-A full engineering debrief (PT) is on the site: [`site/relatorio.html`](site/relatorio.html).
+A full engineering debrief is on the site, in English at [`/report/`](site/report/index.html) and Portuguese at [`/relatorio/`](site/relatorio/index.html).
 
 > **Erratum (Dec 2026).** Earlier versions said "P3 without the extra stop": that charged the stop's gross 50.5s, including energy any strategy must put in the car. Also fixed: the pit-stop PDF parser dropped stops at page breaks (#36, #33, #34, #23 — 184 → 188 stops); stops now come from the official lap CSV and match the official classification for all 35 cars.
 
@@ -133,7 +133,8 @@ python scripts/build_site_data.py             # SQLite → site/data/race.json
 │   └── alpine_analysis.py    # Exploratory lap-by-lap analysis
 ├── site/                     # The published static site
 │   ├── index.html
-│   ├── relatorio.html        # Engineering debrief (PT)
+│   ├── report/index.html     # Engineering debrief (EN), served at /report/
+│   ├── relatorio/index.html  # Engineering debrief (PT), served at /relatorio/
 │   ├── assets/               # styles, i18n (EN/PT), charts, replay, app
 │   └── data/race.json
 ├── docker-compose.yml

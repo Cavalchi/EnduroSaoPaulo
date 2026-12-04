@@ -3,13 +3,31 @@
  */
 (function () {
   const C = {
-    alpine: "#FF6B35", bmw: "#3B82F6", other: "#3A3F4B", otherLine: "#4B5160",
-    good: "#2DD4BF", bad: "#F43F5E", gold: "#FBBF24",
+    alpine: "#3D7BFF", bmw: "#5EB8FF", other: "#3A3F4B", otherLine: "#4B5160",
+    good: "#2DD4BF", bad: "#F43F5E", gold: "#FACC15",
     text: "#ECEEF2", text2: "#A3A9B5", muted: "#6E7582", line: "rgba(255,255,255,0.07)",
     lineStrong: "rgba(255,255,255,0.14)", surface2: "#1A1D26",
+    alpine2: "#2A5FD6", bmw2: "#3B97E3", onAlpine: "#FFFFFF", onBmw: "#0A1E3C",
+    bg: "#0B0C10", dim: "#343945", wash: "rgba(255,255,255,0.035)", tipBg: "#1F2230", shadow: "0 10px 30px rgba(0,0,0,.4)",
   };
+  /* Pull the palette from the CSS tokens so the charts follow the light/dark theme. */
+  const VARS = { alpine: "--alpine", bmw: "--bmw", alpine2: "--alpine-2", bmw2: "--bmw-2", onAlpine: "--on-alpine", onBmw: "--on-bmw", other: "--other", otherLine: "--other-line", good: "--good", bad: "--bad", gold: "--gold",
+    text: "--text", text2: "--text-2", muted: "--muted", line: "--line", lineStrong: "--line-strong", surface2: "--surface-2",
+    bg: "--bg", dim: "--dim", wash: "--wash", tipBg: "--tip-bg", shadow: "--shadow" };
+  function syncTheme() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k in VARS) { const v = cs.getPropertyValue(VARS[k]).trim(); if (v) C[k] = v; }
+    axisCommon.axisLine.lineStyle.color = C.lineStrong;
+    axisCommon.axisLabel.color = C.muted;
+    axisCommon.splitLine.lineStyle.color = C.line;
+    axisCommon.nameTextStyle.color = C.muted;
+    Object.assign(tooltipBase, { backgroundColor: C.tipBg, borderColor: C.lineStrong, extraCssText: "border-radius:8px;box-shadow:" + C.shadow });
+    tooltipBase.textStyle.color = C.text;
+  }
   const MONO = "JetBrains Mono, ui-monospace, monospace";
   const FONT = "Inter, system-ui, sans-serif";
+  /* "#RRGGBB" + opacity → rgba(), for ECharts gradients */
+  const alpha = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
   const carColor = (car) => car === "35" ? C.alpine : car === "15" ? C.bmw : C.otherLine;
 
   const registry = new Map();
@@ -35,7 +53,7 @@
     nameTextStyle: { color: C.muted, fontFamily: FONT, fontSize: 11 },
   };
   const tooltipBase = {
-    backgroundColor: "#1F2230", borderColor: C.lineStrong, borderWidth: 1,
+    backgroundColor: C.tipBg, borderColor: C.lineStrong, borderWidth: 1,
     textStyle: { color: C.text, fontFamily: FONT, fontSize: 12 }, extraCssText: "border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.4)",
   };
   const base = (extra) => Object.assign({
@@ -120,9 +138,9 @@
         series: [{
           type: "line", data: pts, showSymbol: false, smooth: 0.2,
           lineStyle: { color: C.alpine, width: 3 },
-          areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: "rgba(255,107,53,0.35)" }, { offset: 1, color: "rgba(255,107,53,0)" }]) },
+          areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: alpha(C.alpine, 0.35) }, { offset: 1, color: alpha(C.alpine, 0) }]) },
           markPoint: {
-            symbol: "circle", symbolSize: 9, itemStyle: { color: C.alpine, borderColor: "#0B0C10", borderWidth: 2 },
+            symbol: "circle", symbolSize: 9, itemStyle: { color: C.alpine, borderColor: C.bg, borderWidth: 2 },
             label: { show: true, position: "top", color: C.text, fontFamily: MONO, fontSize: 12, fontWeight: 700, formatter: (p) => p.value.toFixed(2) + "s", distance: 8 },
             data: [{ coord: pts[2], value: pts[2][1] }, { coord: pts[pts.length - 1], value: pts[pts.length - 1][1] }],
           },
@@ -193,7 +211,7 @@
         series: [
           { name: T("wi.actual"), type: "line", data: pts, showSymbol: false, lineStyle: { color: C.bad, width: 2.5 }, itemStyle: { color: C.bad },
             markLine: { silent: true, symbol: "none", lineStyle: { color: C.lineStrong }, label: { show: false }, data: [{ yAxis: 0 }] },
-            markArea: { silent: true, itemStyle: { color: "rgba(255,255,255,0.03)" }, data: [[{ xAxis: 213 }, { xAxis: 214 }]] } },
+            markArea: { silent: true, itemStyle: { color: C.wash }, data: [[{ xAxis: 213 }, { xAxis: 214 }]] } },
           { name: T("wi.projected"), type: "line", data: proj, showSymbol: false, lineStyle: { color: C.good, width: 2.5, type: "dashed" }, itemStyle: { color: C.good } },
         ],
       }));
@@ -212,8 +230,8 @@
         return {
           name: "#" + car.car, type: "line", data, z: hi ? 10 : 2, smooth: 0.25,
           symbol: "circle", symbolSize: hi ? 9 : 5,
-          lineStyle: { width: hi ? 3.5 : 1.5, color: hi ? carColor(car.car) : "#343945" },
-          itemStyle: { color: hi ? carColor(car.car) : "#4B5160" },
+          lineStyle: { width: hi ? 3.5 : 1.5, color: hi ? carColor(car.car) : C.dim },
+          itemStyle: { color: hi ? carColor(car.car) : C.otherLine },
           emphasis: { focus: "series", lineStyle: { width: 3.5, color: C.text }, itemStyle: { color: C.text } },
           endLabel: { show: true, formatter: "#" + car.car, color: hi ? carColor(car.car) : C.muted, fontFamily: MONO, fontSize: 11, fontWeight: hi ? 700 : 400 },
         };
@@ -237,7 +255,7 @@
       const serie = (name, list, color) => ({
         name, type: "scatter", data: list.map((p) => ({ value: [p.lap, idx.get(p.car)], p })),
         symbolSize: (v, prm) => size(prm.data.p.dur),
-        itemStyle: { color, opacity: 0.9, borderColor: "#0B0C10", borderWidth: 1 },
+        itemStyle: { color, opacity: 0.9, borderColor: C.bg, borderWidth: 1 },
       });
       const others = pits.filter((p) => p.car !== "35" && p.car !== "15");
       return mount("chart-pit-map", base({
@@ -252,7 +270,7 @@
           rich: {},
           formatter: (v) => v,
         }, splitLine: { show: true, lineStyle: { color: C.line } } }),
-        series: [serie("other", others, "#5B6170"), serie("#15", mk("15"), C.bmw), serie("#35", mk("35"), C.alpine)],
+        series: [serie("other", others, C.otherLine), serie("#15", mk("15"), C.bmw), serie("#35", mk("35"), C.alpine)],
       }));
     },
 
@@ -302,13 +320,13 @@
       // Chapter brackets
       const chapters = [[0, 130, 1], [130, 153, 2], [153, 210, 3], [210, 242, 4]];
       chapters.forEach(([a, b, n]) => {
-        add("rect", { x: x(a) + 1, y: rows.ch, width: x(b) - x(a) - 2, height: 26, rx: 5, fill: "rgba(255,255,255,0.035)", stroke: "rgba(255,255,255,0.08)" });
+        add("rect", { x: x(a) + 1, y: rows.ch, width: x(b) - x(a) - 2, height: 26, rx: 5, fill: C.wash, stroke: C.line });
         const label = compact && b - a < 70 ? String(n) : `${n} · ${T("ch." + n)}`;
-        add("text", { x: (x(a) + x(b)) / 2, y: rows.ch + 17, "text-anchor": "middle", "font-size": fs, "font-weight": 600, fill: "#A3A9B5" }, label);
+        add("text", { x: (x(a) + x(b)) / 2, y: rows.ch + 17, "text-anchor": "middle", "font-size": fs, "font-weight": 600, fill: C.text2 }, label);
       });
 
       // Row labels
-      const label = (y, t, color) => add("text", { x: 0, y, "font-size": fs, "font-weight": 600, fill: color || "#A3A9B5" }, t);
+      const label = (y, t, color) => add("text", { x: 0, y, "font-size": fs, "font-weight": 600, fill: color || C.text2 }, t);
       label(rows.lead + 13, T("tl.leader"));
       label(rows.a + 16, compact ? "#35" : T("tl.alpine"), C.alpine);
       label(rows.b + 16, compact ? "#15" : T("tl.bmw"), C.bmw);
@@ -331,8 +349,8 @@
           if (x1 - x0 > 18) add("text", { x: (x0 + x1) / 2, y: y + 16, "text-anchor": "middle", "font-size": fs - 1, "font-family": MONO, "font-weight": 700, fill: ink }, s.laps);
         });
       };
-      stintRow("35", rows.a, [C.alpine, "#E5592A"], "#0B0C10");
-      stintRow("15", rows.b, [C.bmw, "#2F6FD8"], "#FFFFFF");
+      stintRow("35", rows.a, [C.alpine, C.alpine2], C.onAlpine);
+      stintRow("15", rows.b, [C.bmw, C.bmw2], C.onBmw);
 
       // Callouts on the two stops that matter
       [[F.first_stop_lap, "L" + F.first_stop_lap], [F.alpine_stop_laps[5], "L" + F.alpine_stop_laps[5]]].forEach(([lap, t]) => {
@@ -341,22 +359,22 @@
       });
 
       // Axis: laps and hours
-      add("line", { x1: L, x2: W - R, y1: rows.axis, y2: rows.axis, stroke: "rgba(255,255,255,0.14)" });
+      add("line", { x1: L, x2: W - R, y1: rows.axis, y2: rows.axis, stroke: C.lineStrong });
       const step = compact ? 60 : 20;
       for (let lap = 0; lap <= N; lap += step) {
-        add("line", { x1: x(lap), x2: x(lap), y1: rows.axis, y2: rows.axis + 4, stroke: "rgba(255,255,255,0.3)" });
-        add("text", { x: x(lap), y: rows.axis + 17, "text-anchor": "middle", "font-size": fs - 1, "font-family": MONO, fill: "#6E7582" }, lap);
+        add("line", { x1: x(lap), x2: x(lap), y1: rows.axis, y2: rows.axis + 4, stroke: C.muted });
+        add("text", { x: x(lap), y: rows.axis + 17, "text-anchor": "middle", "font-size": fs - 1, "font-family": MONO, fill: C.muted }, lap);
       }
-      add("text", { x: 0, y: rows.axis + 17, "font-size": fs - 1, fill: "#6E7582" }, T("tl.tip.lap"));
+      add("text", { x: 0, y: rows.axis + 17, "font-size": fs - 1, fill: C.muted }, T("tl.tip.lap"));
       // Hour marks from the leader's lap count at each hour
       for (let h = 1; h <= 5; h++) {
         const laps = Math.max(...D.hourly.filter((r) => r.h === h).map((r) => r.laps));
-        add("line", { x1: x(laps), x2: x(laps), y1: rows.lead - 4, y2: rows.b + rowH.bar + 4, stroke: "rgba(255,255,255,0.10)", "stroke-dasharray": "2 3" });
-        add("text", { x: x(laps) + 3, y: rows.b + rowH.bar + 13, "font-size": fs - 2, "font-family": MONO, fill: "#6E7582" }, h + "h");
+        add("line", { x1: x(laps), x2: x(laps), y1: rows.lead - 4, y2: rows.b + rowH.bar + 4, stroke: C.lineStrong, "stroke-dasharray": "2 3" });
+        add("text", { x: x(laps) + 3, y: rows.b + rowH.bar + 13, "font-size": fs - 2, "font-family": MONO, fill: C.muted }, h + "h");
       }
 
       // Hover
-      const cursor = add("line", { class: "tl-hover", x1: 0, x2: 0, y1: rows.lead - 4, y2: rows.b + rowH.bar + 4, stroke: "#ECEEF2", "stroke-width": 1, opacity: 0 });
+      const cursor = add("line", { class: "tl-hover", x1: 0, x2: 0, y1: rows.lead - 4, y2: rows.b + rowH.bar + 4, stroke: C.text, "stroke-width": 1, opacity: 0 });
       const hit = add("rect", { x: L, y: 0, width: W - L - R, height: H, fill: "transparent", style: "cursor:crosshair" });
       const a = D.duel["35"];
       const move = (ev) => {
@@ -384,5 +402,6 @@
     },
   };
 
+  Charts.syncTheme = syncTheme;
   window.Charts = Charts;
 })();

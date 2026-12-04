@@ -43,6 +43,7 @@
     document.title = T("meta.title");
     document.querySelectorAll("[data-i18n]").forEach((n) => { n.innerHTML = T(n.dataset.i18n); });
     document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+    document.getElementById("report-link").href = lang === "pt" ? "/relatorio/" : "/report/";
   }
 
   function renderStats() {
@@ -179,6 +180,7 @@
   }
 
   function renderAll() {
+    Charts.syncTheme();
     applyText();
     renderStats();
     renderLegend();
@@ -208,6 +210,7 @@
     document.getElementById("wi-slider").addEventListener("input", (e) => { saved = Number(e.target.value); renderWhatIf(); });
     document.getElementById("wi-reset").addEventListener("click", () => { saved = D.facts.extra_stop_fixed; renderWhatIf(); });
     document.querySelectorAll("#class-tabs button").forEach((b) => b.addEventListener("click", () => { raceClass = b.dataset.class; renderClassification(); }));
+    document.addEventListener("em-theme", renderAll);
     let w = window.innerWidth;
     window.addEventListener("resize", () => {
       if (Math.abs(window.innerWidth - w) < 4) return;

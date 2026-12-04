@@ -12,7 +12,7 @@
   const SECTOR_END = [0.30, 0.72];     // approx. share of the lap at the end of S1 and S2
   const CARS = ["35", "15"];
   const NAMES = { "35": "Alpine #35", "15": "BMW #15" };
-  const COLORS = { "35": "#FF6B35", "15": "#3B82F6" };
+  const COLORS = { "35": "var(--alpine)", "15": "var(--bmw)" };   // CSS values: used in style attributes only
   const SCENARIOS = [
     { id: "s1", laps: [146, 154] },
     { id: "s2", laps: [193, 210] },
@@ -108,46 +108,85 @@
         parent.appendChild(n); return n;
       };
       const g = el("g", { transform: `rotate(90 ${ROT_C[0]} ${ROT_C[1]})` });
-      el("path", { d: TRACK_D, fill: "none", stroke: "#1E222C", "stroke-width": 11, "stroke-linejoin": "round" }, g);
-      this.path = el("path", { d: TRACK_D, fill: "none", stroke: "#3A3F4B", "stroke-width": 5, "stroke-linejoin": "round" }, g);
+      // Track: kerb-coloured edge, asphalt, and a faint centre line
+      el("path", { d: TRACK_D, fill: "none", class: "rp-edge", "stroke-width": 15, "stroke-linejoin": "round" }, g);
+      this.path = el("path", { d: TRACK_D, fill: "none", class: "rp-road", "stroke-width": 10, "stroke-linejoin": "round" }, g);
+      el("path", { d: TRACK_D, fill: "none", class: "rp-centre", "stroke-width": 0.6, "stroke-dasharray": "3 5" }, g);
       this.len = this.path.getTotalLength();
 
-      // Fit the rotated track in the viewBox
+      // Fit the rotated track in the viewBox, with room for the corner names
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
       for (let i = 0; i <= 200; i++) {
         const [x, y] = this.pointAt(i / 200);
         minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
       }
-      const pad = 24;
-      svg.setAttribute("viewBox", `${minX - pad} ${minY - pad} ${maxX - minX + 2 * pad} ${maxY - minY + 2 * pad + 14}`);
+      const pad = 34;
+      svg.setAttribute("viewBox", `${minX - pad} ${minY - pad} ${maxX - minX + 2 * pad} ${maxY - minY + 2 * pad}`);
 
-      // Sector boundaries and start/finish
-      const tick = (frac, color, w) => {
+      const normal = (frac) => {
         const [x, y] = this.pointAt(frac); const [x2, y2] = this.pointAt(frac + 0.002);
-        const ang = Math.atan2(y2 - y, x2 - x) + Math.PI / 2;
-        const dx = Math.cos(ang) * 9, dy = Math.sin(ang) * 9;
-        el("line", { x1: x - dx, y1: y - dy, x2: x + dx, y2: y + dy, stroke: color, "stroke-width": w, "stroke-linecap": "round" });
-        return [x + dx * 1.9, y + dy * 1.9];
+        const ang = Math.atan2(y2 - y, x2 - x);
+        return { x, y, ang, nx: Math.cos(ang + Math.PI / 2), ny: Math.sin(ang + Math.PI / 2) };
       };
-      const [sx, sy] = tick(0, "#ECEEF2", 3);
-      this.sfLabel = el("text", { x: sx, y: sy, "text-anchor": "middle", "font-size": 9, "font-weight": 600, fill: "#A3A9B5", "font-family": "Inter, sans-serif" });
-      SECTOR_END.forEach((f, i) => {
-        const [lx, ly] = tick(f, "#6E7582", 1.5);
-        const t = el("text", { x: lx, y: ly + 3, "text-anchor": "middle", "font-size": 8, fill: "#6E7582", "font-family": "JetBrains Mono, monospace" });
-        t.textContent = "S" + (i + 2);
+
+      // Sector boundaries: a short bar across the track
+      SECTOR_END.forEach((f) => {
+        const p = normal(f);
+        el("line", { class: "rp-sector", x1: p.x - p.nx * 8, y1: p.y - p.ny * 8, x2: p.x + p.nx * 8, y2: p.y + p.ny * 8, "stroke-width": 1.6, "stroke-linecap": "round" });
       });
+      // Sector names at the middle of each sector, set off the track
+      [[0.17, 1, "S1"], [0.40, -1, "S2"], [0.83, 1, "S3"]].forEach(([f, side, name]) => {
+        const p = normal(f);
+        const t = el("text", { class: "rp-sector-label", x: p.x + p.nx * 17 * side, y: p.y + p.ny * 17 * side + 3, "text-anchor": "middle", "font-size": 8.5, "font-weight": 700, "font-family": "JetBrains Mono, monospace" });
+        t.textContent = name;
+      });
+
+      // Corner names (Interlagos runs from the start line down to the Senna S)
+      const CORNERS = [
+        [0.088, -1, "S do Senna"], [0.148, -1, "Curva do Sol"], [0.255, 1, "Reta Oposta"], [0.352, 1, "Descida do Lago"],
+        [0.497, 1, "Ferradura"], [0.555, -1, "Laranjinha"], [0.604, 1, "Pinheirinho"], [0.655, -1, "Bico de Pato"],
+        [0.712, 1, "Mergulho"], [0.768, -1, "Junção"], [0.925, 1, "Subida dos Boxes"],
+      ];
+      CORNERS.forEach(([f, side, name]) => {
+        const p = normal(f);
+        const lx = p.x + p.nx * 14 * side, ly = p.y + p.ny * 14 * side;
+        const anchor = Math.abs(p.nx) < 0.35 ? "middle" : (p.nx * side > 0 ? "start" : "end");
+        const t = el("text", { class: "rp-corner", x: lx, y: ly + 3, "text-anchor": anchor, "font-size": 7.5, "font-family": "Inter, sans-serif" });
+        t.textContent = name;
+      });
+
+      // Start/finish: a chequered strip across the track, plus the driving direction
+      const sf = normal(0);
+      const deg = (sf.ang * 180) / Math.PI;
+      const flag = el("g", { transform: `translate(${sf.x} ${sf.y}) rotate(${deg})` });
+      for (let r = 0; r < 2; r++) for (let c = -4; c < 4; c++) {
+        el("rect", { class: (r + c) % 2 ? "rp-chk-a" : "rp-chk-b", x: -2.4 + r * 2.4, y: c * 2.2, width: 2.4, height: 2.2 }, flag);
+      }
+      const dir = normal(0.03);
+      el("path", { class: "rp-dir", d: "M -3 -3.5 L 2 0 L -3 3.5", fill: "none", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round",
+        transform: `translate(${dir.x} ${dir.y}) rotate(${(dir.ang * 180) / Math.PI})` });
+      this.sfLabel = el("text", { class: "rp-label", x: sf.x + sf.nx * 20, y: sf.y + sf.ny * 20 + 3, "text-anchor": "middle", "font-size": 8.5, "font-weight": 600, "font-family": "Inter, sans-serif" });
 
       // Trails and cars (leader drawn on top later by re-appending)
       this.nodes = {};
       CARS.forEach((car) => {
-        const trail = el("polyline", { fill: "none", stroke: COLORS[car], "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.35 });
+        const trail = el("polyline", { class: "rp-trail rp-c" + car, fill: "none", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" });
         const grp = el("g", {});
-        el("circle", { r: 12, fill: COLORS[car], opacity: 0.18 }, grp);
-        el("circle", { r: 8, fill: COLORS[car], stroke: "#0B0C10", "stroke-width": 1.5 }, grp);
-        const txt = el("text", { "text-anchor": "middle", y: 2.8, "font-size": 7.5, "font-weight": 800, fill: "#0B0C10", "font-family": "JetBrains Mono, monospace" }, grp);
+        if (car === "15") {
+          // BMW M tricolour ring
+          const r = 11.5, len = 2 * Math.PI * r, seg = len / 3;
+          ["rp-m1", "rp-m2", "rp-m3"].forEach((cls, k) => el("circle", { class: cls, r, fill: "none", "stroke-width": 2.4,
+            "stroke-dasharray": `${seg} ${len - seg}`, "stroke-dashoffset": -seg * k, transform: "rotate(-90)" }, grp));
+        } else {
+          el("circle", { class: "rp-halo rp-c" + car, r: 11.5, fill: "none", "stroke-width": 2.4 }, grp);
+        }
+        el("circle", { class: "rp-dot rp-fill" + car, r: 9, "stroke-width": 1.5 }, grp);
+        const txt = el("text", { class: "rp-num" + car, "text-anchor": "middle", y: 3, "font-size": 8, "font-weight": 800, "font-family": "JetBrains Mono, monospace" }, grp);
         txt.textContent = car;
-        const badge = el("text", { "text-anchor": "middle", y: -15, "font-size": 8, "font-weight": 800, fill: "#FBBF24", "font-family": "JetBrains Mono, monospace", opacity: 0 }, grp);
-        badge.textContent = "PIT";
+        const badge = el("g", { opacity: 0 }, grp);
+        el("rect", { class: "rp-pit-bg", x: -11, y: -27, width: 22, height: 10, rx: 3 }, badge);
+        const bt = el("text", { class: "rp-pit-text", "text-anchor": "middle", y: -19.3, "font-size": 7, "font-weight": 800, "font-family": "JetBrains Mono, monospace" }, badge);
+        bt.textContent = "PIT";
         this.nodes[car] = { trail, grp, badge, hist: [] };
       });
     },
@@ -265,7 +304,7 @@
         prog[c] = p;
         const [x, y] = this.pointAt(p % 1);
         n.grp.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
-        n.hist.push([x, y]); if (n.hist.length > 26) n.hist.shift();
+        n.hist.push([x, y]); if (n.hist.length > 34) n.hist.shift();
         n.trail.setAttribute("points", n.hist.map((q) => q.join(",")).join(" "));
 
         const lap = Math.min(Math.floor(p) + 1, d.lap[d.lap.length - 1]);

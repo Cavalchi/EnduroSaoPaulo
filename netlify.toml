@@ -7,3 +7,9 @@
   for = "/data/*"
   [headers.values]
     Cache-Control = "public, max-age=3600"
+
+# Clean addresses: the report moved from /relatorio.html to /relatorio/ (EN: /report/)
+[[redirects]]
+  from = "/relatorio.html"
+  to = "/relatorio/"
+  status = 301

@@ -1,3 +1,4 @@
 # Only used when the whole repo folder is drag-and-dropped on Netlify:
 # serve /site as the root. A Git deploy publishes /site (netlify.toml) and never sees this file.
+/relatorio.html  /relatorio/  301
 /*  /site/:splat  200
